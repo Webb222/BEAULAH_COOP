@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 
 from jose import JWTError, jwt
-from passlib.context import CryptContext
+import bcrypt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -20,24 +20,23 @@ SECRET_KEY  = os.getenv("SECRET_KEY", "coop-super-secret-key-change-in-productio
 ALGORITHM   = "HS256"
 TOKEN_EXPIRE_DAYS = int(os.getenv("TOKEN_EXPIRE_DAYS", "7"))  # ✅ Tokens expire after 7 days
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
 
 # ── Password helpers ──────────────────────────────────────────────────────────
 
 def hash_password(plain: str) -> str:
-    # Truncate password to 72 characters to stay within bcrypt's byte limit
+    """Hash password using bcrypt (truncates to 72 chars automatically)"""
     if len(plain) > 72:
         plain = plain[:72]
-    return pwd_context.hash(plain)
+    return bcrypt.hashpw(plain.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    # Truncate password to 72 characters to stay within bcrypt's byte limit
+    """Verify password against bcrypt hash"""
     if len(plain) > 72:
         plain = plain[:72]
-    return pwd_context.verify(plain, hashed)
+    return bcrypt.checkpw(plain.encode('utf-8'), hashed.encode('utf-8'))
 
 
 # ── JWT helpers ───────────────────────────────────────────────────────────────
