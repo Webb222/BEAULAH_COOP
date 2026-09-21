@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shares - Coop Union</title>
+    <link rel="stylesheet" href="/css/module.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">💰</div>
+                <div class="brand-text">
+                    <h2>Coop Union</h2>
+                    <p>Member Portal</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">MENU</div>
+                <nav class="sidebar-menu">
+                    <a href="/" class="sidebar-link">
+                        <span class="sidebar-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">FINANCIALS</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/deposits.html" class="sidebar-link">
+                        <span class="sidebar-icon">💵</span>
+                        <span>Deposits</span>
+                    </a>
+                    <a href="/pages/savings.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏦</span>
+                        <span>Savings</span>
+                    </a>
+                    <a href="/pages/loans.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏠</span>
+                        <span>Loans</span>
+                    </a>
+                    <a href="/pages/shares.html" class="sidebar-link active">
+                        <span class="sidebar-icon">📈</span>
+                        <span>Shares</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">ACCOUNT</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/profile.html" class="sidebar-link">
+                        <span class="sidebar-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">D</div>
+                    <div class="user-info">
+                        <h4 id="sidebarUserName">Demo User</h4>
+                        <p>ID: MEM-001</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Bar -->
+            <header class="top-bar">                <div class="top-bar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="page-title-section">
+                    <h1>Shares</h1>
+                    <p>Build your equity in the cooperative</p>
+                    </div>
+                </div>
+                <div class="top-bar-right">
+                    <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn">Logout</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Balance Card -->
+                <div class="balance-section">
+                    <div class="balance-card">
+                        <h3>Share Value</h3>
+                        <div class="balance-amount" id="currentBalance">₦0.00</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-section">
+                    <button class="btn-primary" id="creditBtn">Buy Shares</button>
+                    <button class="btn-secondary" id="debitBtn">Redeem Shares</button>
+                </div>
+
+                <!-- Transaction Log -->
+                <div class="transactions-section">
+                    <h3>Share Transaction History</h3>
+                    <div class="table-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Description</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody">
+                                <tr>
+                                    <td colspan="5" class="no-data">No transactions yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Credit Modal -->
+    <div class="modal" id="creditModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Buy Shares</h3>
+                <button class="close-btn" onclick="closeModal('creditModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="creditForm">
+                    <div class="form-group">
+                        <label for="creditAmount">Amount (₦)</label>
+                        <input type="number" id="creditAmount" step="0.01" min="100" required placeholder="Enter amount">
+                    </div>
+                    <div class="form-group">
+                        <label for="creditDescription">Purpose</label>
+                        <select id="creditDescriptionSelect" class="form-select">
+                            <option value="">-- Select purpose --</option>
+                            <option value="Initial share purchase">Initial share purchase</option>
+                            <option value="Additional shares">Additional shares</option>
+                            <option value="Increase ownership">Increase ownership</option>
+                            <option value="Investment growth">Investment growth</option>
+                            <option value="Cooperative expansion">Cooperative expansion</option>
+                            <option value="custom">Other (Custom)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="customDescriptionGroup" style="display: none;">
+                        <label for="creditDescription">Custom Purpose</label>
+                        <input type="text" id="creditDescription" placeholder="Enter custom purpose">
+                    </div>
+                    <div class="form-error" id="creditError"></div>
+                    <button type="submit" class="btn-primary btn-full">Pay with Paystack</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debit Modal -->
+    <div class="modal" id="debitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Redeem Shares</h3>
+                <button class="close-btn" onclick="closeModal('debitModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="debitForm">
+                    <div class="form-group">
+                        <label for="debitAmount">Amount (₦)</label>
+                        <input type="number" id="debitAmount" step="0.01" min="1" required placeholder="Enter amount">
+                    </div>
+                    <div class="form-group">
+                        <label for="debitDescription">Reason for Redemption</label>
+                        <select id="debitDescriptionSelect" class="form-select">
+                            <option value="">-- Select reason --</option>
+                            <option value="Partial withdrawal">Partial withdrawal</option>
+                            <option value="Emergency funds">Emergency funds</option>
+                            <option value="Investment diversification">Investment diversification</option>
+                            <option value="Personal needs">Personal needs</option>
+                            <option value="Exit cooperative">Exit cooperative</option>
+                            <option value="custom">Other (Custom)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="customDebitDescriptionGroup" style="display: none;">
+                        <label for="debitDescription">Custom Reason</label>
+                        <input type="text" id="debitDescription" placeholder="Enter custom reason">
+                    </div>
+                    <div class="form-error" id="debitError"></div>
+                    <button type="submit" class="btn-primary btn-full">Redeem</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script src="/js/shares.js"></script>
+</body>
+</html>

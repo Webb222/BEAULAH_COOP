@@ -1,0 +1,70 @@
+# ==========================================
+# SECURITY - NEVER COMMIT THESE FILES!
+# ==========================================
+# Environment variables with secrets
+.env
+*.env
+.env.local
+.env.production
+backend/.env
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+coop.db
+
+# Backups (contains sensitive data)
+backups/
+*.sql
+*.sql.gz
+
+# Logs (may contain sensitive info)
+*.log
+backup.log
+backup_schedule.log
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ==========================================
+# OS
+# ==========================================
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# Temporary Files
+# ==========================================
+*.tmp
+*.bak
+*.swp
+~*

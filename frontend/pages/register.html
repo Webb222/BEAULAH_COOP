@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Coop Union</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <script src="/js/societies.js"></script>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><span class="beulah">Beulah</span><span class="coopsoc">CoopSoc</span></h1>
+                <p>Create your account to join the cooperative</p>
+            </div>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="memberId">Member ID</label>
+                    <input type="text" id="memberId" name="memberId" required placeholder="Enter your cooperative member ID">
+                    <small style="color: var(--gray-600); font-size: 0.75rem;">Enter your existing cooperative member ID</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="society">Society/Group</label>
+                    <select id="society" name="society" required style="width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--gray-300); border-radius: 0.5rem; font-size: 1rem; transition: all 0.3s ease;">
+                        <option value="">-- Select your society --</option>
+                    </select>
+                    <small style="color: var(--gray-600); font-size: 0.75rem;">Select the society/group you belong to</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Create a password" minlength="6">
+                    <small style="color: var(--gray-600); font-size: 0.75rem;">Minimum 6 characters</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Re-enter your password">
+                </div>
+
+                <div class="form-error" id="formError"></div>
+
+                <button type="submit" class="btn-submit" id="registerBtn">
+                    <span id="registerBtnText">Create Account</span>
+                    <span id="registerSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="/pages/login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = window.location.origin + '/api';
+
+        // Populate societies dropdown on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const societySelect = document.getElementById('society');
+            SOCIETIES.forEach(society => {
+                const option = document.createElement('option');
+                option.value = society;
+                option.textContent = society;
+                societySelect.appendChild(option);
+            });
+        });
+
+        function showError(message) {
+            const errorElement = document.getElementById('formError');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError() {
+            const errorElement = document.getElementById('formError');
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+        }
+
+        function showLoading() {
+            document.getElementById('registerBtnText').style.display = 'none';
+            document.getElementById('registerSpinner').style.display = 'inline-block';
+            document.getElementById('registerBtn').disabled = true;
+        }
+
+        function hideLoading() {
+            document.getElementById('registerBtnText').style.display = 'inline';
+            document.getElementById('registerSpinner').style.display = 'none';
+            document.getElementById('registerBtn').disabled = false;
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const memberId = document.getElementById('memberId').value.trim();
+            const society = document.getElementById('society').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            if (!fullName || !email || !memberId || !society || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        email: email,
+                        member_id: memberId,
+                        society: society,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Registration failed');
+                }
+
+                // Registration successful
+                alert('Account created successfully! Please login.');
+                window.location.href = '/pages/login.html';
+
+            } catch (error) {
+                showError(error.message);
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>

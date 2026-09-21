@@ -1,0 +1,136 @@
+from datetime import datetime, timezone
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Boolean
+from sqlalchemy.orm import relationship
+import enum
+
+from database import Base
+
+
+class WithdrawalStatus(str, enum.Enum):
+    pending  = "pending"
+    approved = "approved"
+    rejected = "rejected"
+
+
+class ModuleType(str, enum.Enum):
+    deposits = "deposits"
+    savings  = "savings"
+    loans    = "loans"
+    shares   = "shares"
+
+
+class TxType(str, enum.Enum):
+    credit = "credit"
+    debit  = "debit"
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    full_name  = Column(String,  nullable=False)
+    email      = Column(String,  unique=True, index=True, nullable=False)
+    member_id  = Column(String,  unique=True, index=True, nullable=False)
+    hashed_pw  = Column(String,  nullable=False)
+    is_admin   = Column(Boolean, default=False, nullable=False)
+    society    = Column(String,  nullable=True)  # Society/Group name
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    accounts     = relationship("Account",     back_populates="user", cascade="all, delete-orphan")
+    transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
+    loans        = relationship("Loan",        back_populates="user", cascade="all, delete-orphan")
+
+
+class Account(Base):
+    """Stores the running balance for each module per user."""
+    __tablename__ = "accounts"
+
+    id      = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    module  = Column(Enum(ModuleType), nullable=False)
+    balance = Column(Float, default=0.0, nullable=False)
+
+    user = relationship("User", back_populates="accounts")
+
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+
+    id            = Column(Integer, primary_key=True, index=True)
+    user_id       = Column(Integer, ForeignKey("users.id"), nullable=False)
+    module        = Column(Enum(ModuleType), nullable=False)
+    tx_type       = Column(Enum(TxType),    nullable=False)
+    amount        = Column(Float,  nullable=False)
+    description   = Column(String, nullable=False)
+    balance_after = Column(Float,  nullable=False)
+    created_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    user = relationship("User", back_populates="transactions")
+
+
+class LoanStatus(str, enum.Enum):
+    pending   = "pending"
+    active    = "active"
+    completed = "completed"
+    defaulted = "defaulted"
+
+
+class Loan(Base):
+    """A single loan disbursement for a user."""
+    __tablename__ = "loans"
+
+    id                = Column(Integer, primary_key=True, index=True)
+    user_id           = Column(Integer, ForeignKey("users.id"), nullable=False)
+    principal         = Column(Float,  nullable=False)           # amount disbursed
+    interest_rate     = Column(Float,  nullable=False)           # % per month e.g. 5.0
+    tenure_months     = Column(Integer, nullable=False)          # repayment period
+    monthly_repayment = Column(Float,  nullable=False)           # computed installment
+    total_repayable   = Column(Float,  nullable=False)           # principal + interest
+    amount_repaid     = Column(Float,  default=0.0)              # running total paid
+    purpose           = Column(String, nullable=False)
+    bank_name         = Column(String, nullable=True)            # disbursement bank
+    account_number    = Column(String, nullable=True)            # disbursement account
+    account_name      = Column(String, nullable=True)            # account holder name
+    status            = Column(Enum(LoanStatus), default=LoanStatus.active)
+    disbursed_at      = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    due_date          = Column(DateTime, nullable=True)
+
+    user     = relationship("User",      back_populates="loans")
+    payments = relationship("LoanPayment", back_populates="loan", cascade="all, delete-orphan")
+
+
+class LoanPayment(Base):
+    """Each repayment instalment against a loan."""
+    __tablename__ = "loan_payments"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    loan_id    = Column(Integer, ForeignKey("loans.id"), nullable=False)
+    user_id    = Column(Integer, ForeignKey("users.id"), nullable=False)
+    amount     = Column(Float,  nullable=False)
+    note       = Column(String, default="")
+    paid_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    loan = relationship("Loan", back_populates="payments")
+ 
+
+
+
+class WithdrawalRequest(Base):
+    """Withdrawal requests that require admin approval."""
+    __tablename__ = "withdrawal_requests"
+
+    id             = Column(Integer, primary_key=True, index=True)
+    user_id        = Column(Integer, ForeignKey("users.id"), nullable=False)
+    module         = Column(Enum(ModuleType), nullable=False)
+    amount         = Column(Float, nullable=False)
+    bank_name      = Column(String, nullable=False)
+    account_number = Column(String, nullable=False)
+    account_name   = Column(String, nullable=False)
+    reason         = Column(String, default="")
+    status         = Column(Enum(WithdrawalStatus), default=WithdrawalStatus.pending)
+    requested_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    processed_at   = Column(DateTime, nullable=True)
+    processed_by   = Column(String, nullable=True)  # admin email who processed it
+
+    user = relationship("User", backref="withdrawal_requests")
+

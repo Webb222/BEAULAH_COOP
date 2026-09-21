@@ -1,0 +1,25 @@
+// List of all societies in the cooperative union
+const SOCIETIES = [
+    "God's Glory",
+    "Irenimofe No 2",
+    "Ipinle Ibukun",
+    "Ipinlerere (Ado-Ekiti)",
+    "Ipinlerere (Ikere-Ekiti)",
+    "Irenimofe No 1",
+    "Oluwanimotele",
+    "Inioluwa",
+    "Oluwaseyi",
+    "Aduralere (No 1, Onala)",
+    "Onaayomisi",
+    "Iretiayo",
+    "Oluwafemi",
+    "Oluwadurotimi",
+    "Oluwatimilehin (Erio-Ekiti)",
+    "Oluwatimilehin (Igede-Ekiti)",
+    "Aduralere (No 2 Ijadu)",
+    "Eni Ibukunoluwa",
+    "Aanuoluwapo No.1 (Ilawe-Ekiti)",
+    "Ireoluwa",
+    "Hope Of Glory",
+    "Aanuoluwapo No. 2 (Kajola)"
+];

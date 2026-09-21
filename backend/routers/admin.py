@@ -1,0 +1,1013 @@
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+
+from database import get_db
+import models
+import schemas
+import security
+
+router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+
+# ── Get all pending loan applications ─────────────────────────────────────────
+
+@router.get("/loans/pending", response_model=List[schemas.LoanOutWithUser])
+def get_pending_loans(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Get all pending loan applications (admin only)"""
+    # TODO: Add admin role check
+    
+    loans = db.query(models.Loan).filter(
+        models.Loan.status == models.LoanStatus.pending
+    ).all()
+    
+    return [
+        schemas.LoanOutWithUser(
+            id=loan.id,
+            principal=loan.principal,
+            interest_rate=loan.interest_rate,
+            tenure_months=loan.tenure_months,
+            monthly_repayment=loan.monthly_repayment,
+            total_repayable=loan.total_repayable,
+            amount_repaid=loan.amount_repaid,
+            outstanding=round(loan.total_repayable - loan.amount_repaid, 2),
+            purpose=loan.purpose,
+            status=loan.status.value,
+            disbursed_at=loan.disbursed_at,
+            due_date=loan.due_date,
+            user=schemas.UserBasicOut(
+                id=loan.user.id,
+                full_name=loan.user.full_name,
+                email=loan.user.email,
+                member_id=loan.user.member_id
+            ),
+            payments=[]
+        )
+        for loan in loans
+    ]
+
+
+# ── Get all pending withdrawal requests ───────────────────────────────────────
+
+@router.get("/withdrawals/pending", response_model=List[schemas.WithdrawalRequestOutWithUser])
+def get_pending_withdrawals(
+    module: str,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Get all pending withdrawal requests for a module (admin only)"""
+    # TODO: Add admin role check
+    
+    try:
+        module_enum = models.ModuleType(module)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid module type")
+    
+    withdrawals = db.query(models.WithdrawalRequest).filter(
+        models.WithdrawalRequest.module == module_enum,
+        models.WithdrawalRequest.status == models.WithdrawalStatus.pending
+    ).all()
+    
+    return [
+        schemas.WithdrawalRequestOutWithUser(
+            id=w.id,
+            module=w.module.value,
+            amount=w.amount,
+            bank_name=w.bank_name,
+            account_number=w.account_number,
+            account_name=w.account_name,
+            reason=w.reason,
+            status=w.status.value,
+            requested_at=w.requested_at,
+            processed_at=w.processed_at,
+            user=schemas.UserBasicOut(
+                id=w.user.id,
+                full_name=w.user.full_name,
+                email=w.user.email,
+                member_id=w.user.member_id
+            )
+        )
+        for w in withdrawals
+    ]
+
+
+# ── Approve withdrawal request ────────────────────────────────────────────────
+
+@router.post("/withdrawals/{withdrawal_id}/approve")
+def approve_withdrawal_request(
+    withdrawal_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Approve a withdrawal request and process the debit (admin only)"""
+    # TODO: Add admin role check
+    
+    withdrawal = db.query(models.WithdrawalRequest).filter(
+        models.WithdrawalRequest.id == withdrawal_id
+    ).first()
+    
+    if not withdrawal:
+        raise HTTPException(status_code=404, detail="Withdrawal request not found")
+    
+    if withdrawal.status != models.WithdrawalStatus.pending:
+        raise HTTPException(status_code=400, detail="Withdrawal request is not pending")
+    
+    # Update withdrawal status
+    withdrawal.status = models.WithdrawalStatus.approved
+    from datetime import datetime, timezone
+    withdrawal.processed_at = datetime.now(timezone.utc)
+    
+    # Debit the account
+    account = db.query(models.Account).filter(
+        models.Account.user_id == withdrawal.user_id,
+        models.Account.module == withdrawal.module
+    ).first()
+    
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    if account.balance < withdrawal.amount:
+        raise HTTPException(status_code=400, detail="Insufficient balance")
+    
+    account.balance = round(account.balance - withdrawal.amount, 2)
+    
+    # Create transaction record
+    tx = models.Transaction(
+        user_id=withdrawal.user_id,
+        module=withdrawal.module,
+        tx_type=models.TxType.debit,
+        amount=withdrawal.amount,
+        description=f"Withdrawal: {withdrawal.reason}",
+        balance_after=account.balance
+    )
+    db.add(tx)
+    
+    db.commit()
+    return {"message": "Withdrawal approved and processed"}
+
+
+# ── Reject withdrawal request ─────────────────────────────────────────────────
+
+@router.post("/withdrawals/{withdrawal_id}/reject")
+def reject_withdrawal_request(
+    withdrawal_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Reject a withdrawal request (admin only)"""
+    # TODO: Add admin role check
+    
+    withdrawal = db.query(models.WithdrawalRequest).filter(
+        models.WithdrawalRequest.id == withdrawal_id
+    ).first()
+    
+    if not withdrawal:
+        raise HTTPException(status_code=404, detail="Withdrawal request not found")
+    
+    if withdrawal.status != models.WithdrawalStatus.pending:
+        raise HTTPException(status_code=400, detail="Withdrawal request is not pending")
+    
+    withdrawal.status = models.WithdrawalStatus.rejected
+    from datetime import datetime, timezone
+    withdrawal.processed_at = datetime.now(timezone.utc)
+    
+    db.commit()
+    return {"message": "Withdrawal request rejected"}
+
+
+# ── Get all users with balances ───────────────────────────────────────────────
+
+@router.get("/users", response_model=List[schemas.UserWithBalances])
+def get_all_users(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Get all users with their balances (admin only) - OPTIMIZED with eager loading"""
+    # TODO: Add admin role check
+    
+    from sqlalchemy.orm import joinedload
+    
+    # Eager load accounts to prevent N+1 query - loads all accounts in single query
+    users = db.query(models.User).filter(
+        models.User.is_admin == False
+    ).options(
+        joinedload(models.User.accounts)
+    ).all()
+    
+    result = []
+    for user in users:
+        # Accounts are already loaded, no additional query
+        balances = {acc.module.value: acc.balance for acc in user.accounts}
+        
+        result.append(schemas.UserWithBalances(
+            id=user.id,
+            full_name=user.full_name,
+            email=user.email,
+            member_id=user.member_id,
+            society=user.society,
+            balances=balances
+        ))
+    
+    return result
+
+
+# ── Get dashboard statistics ──────────────────────────────────────────────────
+
+@router.get("/stats", response_model=schemas.DashboardStatsOut)
+def get_dashboard_stats(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Get dashboard statistics (admin only)"""
+    # TODO: Add admin role check
+    
+    # Total members (non-admin users)
+    total_members = db.query(models.User).filter(models.User.is_admin == False).count()
+    
+    # Total balances per module
+    deposits_total = db.query(models.Account).filter(
+        models.Account.module == models.ModuleType.deposits
+    ).with_entities(func.sum(models.Account.balance)).scalar() or 0.0
+    
+    savings_total = db.query(models.Account).filter(
+        models.Account.module == models.ModuleType.savings
+    ).with_entities(func.sum(models.Account.balance)).scalar() or 0.0
+    
+    loans_total = db.query(models.Account).filter(
+        models.Account.module == models.ModuleType.loans
+    ).with_entities(func.sum(models.Account.balance)).scalar() or 0.0
+    
+    shares_total = db.query(models.Account).filter(
+        models.Account.module == models.ModuleType.shares
+    ).with_entities(func.sum(models.Account.balance)).scalar() or 0.0
+    
+    # Pending requests
+    pending_loans = db.query(models.Loan).filter(
+        models.Loan.status == models.LoanStatus.pending
+    ).count()
+    
+    pending_withdrawals = db.query(models.WithdrawalRequest).filter(
+        models.WithdrawalRequest.status == models.WithdrawalStatus.pending
+    ).count()
+    
+    return schemas.DashboardStatsOut(
+        total_members=total_members,
+        total_deposits=round(deposits_total, 2),
+        total_savings=round(savings_total, 2),
+        total_loans=round(loans_total, 2),
+        total_shares=round(shares_total, 2),
+        pending_loans=pending_loans,
+        pending_withdrawals=pending_withdrawals
+    )
+
+
+# ── Get member detail with transactions ───────────────────────────────────────
+
+@router.get("/members/{user_id}", response_model=schemas.MemberDetailOut)
+def get_member_detail(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Get a member's full detail with balances and recent transactions (admin only)"""
+    # TODO: Add admin role check
+    
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Get balances
+    accounts = db.query(models.Account).filter(
+        models.Account.user_id == user_id
+    ).all()
+    balances = {acc.module.value: acc.balance for acc in accounts}
+    
+    # Get recent transactions (limited to 50 for speed, sorted by most recent first)
+    transactions = db.query(models.Transaction).filter(
+        models.Transaction.user_id == user_id
+    ).order_by(models.Transaction.created_at.desc()).limit(50).all()
+    
+    return schemas.MemberDetailOut(
+        user=schemas.UserBasicOut(
+            id=user.id,
+            full_name=user.full_name,
+            email=user.email,
+            member_id=user.member_id,
+            society=user.society
+        ),
+        balances=balances,
+        transactions=[
+            schemas.TransactionOut(
+                id=tx.id,
+                module=tx.module.value,
+                tx_type=tx.tx_type.value,
+                amount=tx.amount,
+                description=tx.description,
+                balance_after=tx.balance_after,
+                created_at=tx.created_at
+            )
+            for tx in transactions
+        ]
+    )
+
+
+# ── Admin manually add transaction for a member ───────────────────────────────
+
+@router.post("/members/transaction")
+def admin_manual_transaction(
+    req: schemas.AdminManualTransactionRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Admin manually adds a credit/debit transaction for a member (for offline payments)"""
+    # TODO: Add admin role check
+    
+    # Verify user exists
+    user = db.query(models.User).filter(models.User.id == req.user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Get module enum
+    try:
+        module_enum = models.ModuleType(req.module)
+        tx_type_enum = models.TxType(req.tx_type)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid module or transaction type")
+    
+    # Get account
+    account = db.query(models.Account).filter(
+        models.Account.user_id == req.user_id,
+        models.Account.module == module_enum
+    ).first()
+    
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    # Check for sufficient balance if debit
+    if tx_type_enum == models.TxType.debit:
+        if account.balance < req.amount:
+            raise HTTPException(status_code=400, detail="Insufficient balance")
+        account.balance = round(account.balance - req.amount, 2)
+    else:  # credit
+        account.balance = round(account.balance + req.amount, 2)
+    
+    # Create transaction record
+    tx = models.Transaction(
+        user_id=req.user_id,
+        module=module_enum,
+        tx_type=tx_type_enum,
+        amount=req.amount,
+        description=req.description or f"Manual {req.tx_type} by admin",
+        balance_after=account.balance
+    )
+    db.add(tx)
+    db.commit()
+    db.refresh(tx)
+    
+    return {
+        "message": f"Transaction recorded successfully",
+        "new_balance": account.balance,
+        "transaction_id": tx.id
+    }
+
+
+# ── Get all pending requests (loans + withdrawals) ────────────────────────────
+
+@router.get("/requests/pending", response_model=schemas.PendingRequestsOut)
+def get_all_pending_requests(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Get all pending loan applications and withdrawal requests - OPTIMIZED with eager loading"""
+    # TODO: Add admin role check
+    
+    from sqlalchemy.orm import joinedload
+    
+    # Get pending loans with eager loaded users
+    loans = db.query(models.Loan).filter(
+        models.Loan.status == models.LoanStatus.pending
+    ).options(
+        joinedload(models.Loan.user)
+    ).all()
+    
+    loans_out = [
+        schemas.LoanOutWithUser(
+            id=loan.id,
+            principal=loan.principal,
+            interest_rate=loan.interest_rate,
+            tenure_months=loan.tenure_months,
+            monthly_repayment=loan.monthly_repayment,
+            total_repayable=loan.total_repayable,
+            amount_repaid=loan.amount_repaid,
+            outstanding=round(loan.total_repayable - loan.amount_repaid, 2),
+            purpose=loan.purpose,
+            status=loan.status.value,
+            disbursed_at=loan.disbursed_at,
+            due_date=loan.due_date,
+            user=schemas.UserBasicOut(
+                id=loan.user.id,
+                full_name=loan.user.full_name,
+                email=loan.user.email,
+                member_id=loan.user.member_id
+            ),
+            payments=[]
+        )
+        for loan in loans
+    ]
+    
+    # Get all pending withdrawals with eager loaded users
+    withdrawals = db.query(models.WithdrawalRequest).filter(
+        models.WithdrawalRequest.status == models.WithdrawalStatus.pending
+    ).options(
+        joinedload(models.WithdrawalRequest.user)
+    ).all()
+    
+    withdrawals_out = [
+        schemas.WithdrawalRequestOutWithUser(
+            id=w.id,
+            module=w.module.value,
+            amount=w.amount,
+            bank_name=w.bank_name,
+            account_number=w.account_number,
+            account_name=w.account_name,
+            reason=w.reason,
+            status=w.status.value,
+            requested_at=w.requested_at,
+            processed_at=w.processed_at,
+            user=schemas.UserBasicOut(
+                id=w.user.id,
+                full_name=w.user.full_name,
+                email=w.user.email,
+                member_id=w.user.member_id
+            )
+        )
+        for w in withdrawals
+    ]
+    
+    return schemas.PendingRequestsOut(
+        loans=loans_out,
+        withdrawals=withdrawals_out
+    )
+
+
+# ── Bulk shares deduction (admin initiates) ───────────────────────────────────
+
+@router.post("/shares/deduct")
+def bulk_shares_deduction(
+    req: schemas.BulkSharesDeductionRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Admin deducts a specified amount from members' shares balances (admin only)"""
+    # TODO: Add admin role check
+    
+    from datetime import datetime, timezone
+    
+    # Parse the meeting date
+    try:
+        meeting_date = datetime.strptime(req.meeting_date, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+    
+    # Get target members (all if user_ids is empty, otherwise specific members)
+    if req.user_ids:
+        members = db.query(models.User).filter(
+            models.User.id.in_(req.user_ids),
+            models.User.is_admin == False
+        ).all()
+    else:
+        # Deduct from all non-admin members
+        members = db.query(models.User).filter(models.User.is_admin == False).all()
+    
+    if not members:
+        raise HTTPException(status_code=404, detail="No members found")
+    
+    successful = []
+    failed = []
+    skipped = []
+    
+    for member in members:
+        # Check if shares were already deducted for this member on this meeting date
+        # Look for any DEBIT transaction in shares module on this date with matching description
+        start_of_day = datetime.combine(meeting_date, datetime.min.time()).replace(tzinfo=timezone.utc)
+        end_of_day = datetime.combine(meeting_date, datetime.max.time()).replace(tzinfo=timezone.utc)
+        
+        existing_deduction = db.query(models.Transaction).filter(
+            models.Transaction.user_id == member.id,
+            models.Transaction.module == models.ModuleType.shares,
+            models.Transaction.tx_type == models.TxType.debit,
+            models.Transaction.created_at >= start_of_day,
+            models.Transaction.created_at <= end_of_day,
+            models.Transaction.description.like(f"%{req.description}%")
+        ).first()
+        
+        if existing_deduction:
+            # Shares already deducted for this meeting - skip them
+            skipped.append({
+                "member_id": member.member_id,
+                "name": member.full_name,
+                "reason": f"Already deducted ₦{existing_deduction.amount} on this date"
+            })
+            continue
+        
+        # Get shares account
+        account = db.query(models.Account).filter(
+            models.Account.user_id == member.id,
+            models.Account.module == models.ModuleType.shares
+        ).first()
+        
+        if not account:
+            failed.append({
+                "member_id": member.member_id,
+                "name": member.full_name,
+                "reason": "Shares account not found"
+            })
+            continue
+        
+        # Check if sufficient balance
+        if account.balance < req.amount:
+            failed.append({
+                "member_id": member.member_id,
+                "name": member.full_name,
+                "reason": f"Insufficient balance (₦{account.balance})"
+            })
+            continue
+        
+        # Deduct from shares
+        account.balance = round(account.balance - req.amount, 2)
+        
+        # Create debit transaction
+        tx = models.Transaction(
+            user_id=member.id,
+            module=models.ModuleType.shares,
+            tx_type=models.TxType.debit,
+            amount=req.amount,
+            description=f"{req.description} - {meeting_date.strftime('%d %b %Y')} (Deducted by admin {current_user.email})",
+            balance_after=account.balance,
+            created_at=datetime.now(timezone.utc)
+        )
+        db.add(tx)
+        
+        successful.append({
+            "member_id": member.member_id,
+            "name": member.full_name,
+            "old_balance": account.balance + req.amount,
+            "new_balance": account.balance
+        })
+    
+    db.commit()
+    
+    return {
+        "message": f"Shares deduction completed",
+        "meeting_date": req.meeting_date,
+        "total_members": len(members),
+        "successful": len(successful),
+        "failed": len(failed),
+        "skipped": len(skipped),
+        "amount_per_member": req.amount,
+        "total_deducted": req.amount * len(successful),
+        "successful_members": successful,
+        "failed_members": failed,
+        "skipped_members": skipped
+    }
+
+
+# ── Update an existing transaction ────────────────────────────────────────────
+
+@router.put("/transactions/{transaction_id}")
+def update_transaction(
+    transaction_id: int,
+    amount: float,
+    description: str = "",
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Admin updates an existing transaction amount (admin only)"""
+    # TODO: Add admin role check
+    
+    if amount <= 0:
+        raise HTTPException(status_code=400, detail="Amount must be greater than zero")
+    
+    # Get the transaction
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.id == transaction_id
+    ).first()
+    
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Store old values for audit trail
+    old_amount = transaction.amount
+    amount_diff = amount - old_amount
+    
+    # If amount increased (member brought additional cash), create a NEW transaction
+    # If amount decreased (correction), just update the existing one
+    if amount_diff > 0:
+        # Get the account
+        account = db.query(models.Account).filter(
+            models.Account.user_id == transaction.user_id,
+            models.Account.module == transaction.module
+        ).first()
+        
+        if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+        
+        # Update account balance
+        account.balance = round(account.balance + amount_diff, 2)
+        
+        # Create a NEW transaction for the additional amount (keeps both in member's log)
+        from datetime import datetime, timezone
+        new_tx = models.Transaction(
+            user_id=transaction.user_id,
+            module=transaction.module,
+            tx_type=transaction.tx_type,  # Same type (credit/debit)
+            amount=abs(amount_diff),
+            description=f"Additional {transaction.module.value} payment (Cash at meeting) - Added by admin {current_user.email}",
+            balance_after=account.balance,
+            created_at=datetime.now(timezone.utc)
+        )
+        db.add(new_tx)
+        
+        # Mark the original transaction as having additional payment
+        transaction.description = f"{transaction.description} [Note: Additional ₦{amount_diff} payment added separately]"
+        
+        db.commit()
+        db.refresh(new_tx)
+        
+        return {
+            "message": "Additional payment recorded successfully",
+            "original_amount": old_amount,
+            "additional_amount": amount_diff,
+            "total_amount": amount,
+            "new_balance": account.balance,
+            "new_transaction_id": new_tx.id
+        }
+    
+    elif amount_diff < 0:
+        # Amount decreased - this is a correction, update the existing transaction
+        account = db.query(models.Account).filter(
+            models.Account.user_id == transaction.user_id,
+            models.Account.module == transaction.module
+        ).first()
+        
+        if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+        
+        # Update account balance based on transaction type
+        if transaction.tx_type == models.TxType.credit:
+            account.balance = round(account.balance + amount_diff, 2)  # Reduce balance
+        else:  # debit
+            account.balance = round(account.balance - amount_diff, 2)  # Increase balance
+        
+        # Check for negative balance
+        if account.balance < 0:
+            raise HTTPException(status_code=400, detail="Correction would result in negative balance")
+        
+        # Update transaction
+        transaction.amount = round(amount, 2)
+        transaction.balance_after = account.balance
+        transaction.description = f"{transaction.description} [Corrected by admin {current_user.email}: ₦{old_amount} → ₦{amount}]"
+        
+        db.commit()
+        
+        return {
+            "message": "Transaction corrected successfully",
+            "old_amount": old_amount,
+            "new_amount": transaction.amount,
+            "new_balance": account.balance,
+            "correction": amount_diff
+        }
+    
+    else:
+        # No change in amount
+        return {
+            "message": "No changes made",
+            "amount": old_amount,
+            "new_balance": transaction.balance_after
+        }
+
+
+# ── Get all transactions across all members ───────────────────────────────────
+
+@router.get("/transactions/all", response_model=List[schemas.TransactionWithUser])
+def get_all_transactions(
+    limit: int = 50,  # Reduced from 100 for faster loading
+    offset: int = 0,  # For pagination
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """Get all transactions across all members (admin only) - OPTIMIZED with pagination and eager loading"""
+    # TODO: Add admin role check
+    
+    from sqlalchemy.orm import joinedload
+    
+    # Eager load user to prevent N+1 query
+    transactions = db.query(models.Transaction).options(
+        joinedload(models.Transaction.user)
+    ).order_by(
+        models.Transaction.created_at.desc()
+    ).offset(offset).limit(limit).all()
+    
+    return [
+        schemas.TransactionWithUser(
+            id=tx.id,
+            module=tx.module.value,
+            tx_type=tx.tx_type.value,
+            amount=tx.amount,
+            description=tx.description,
+            balance_after=tx.balance_after,
+            created_at=tx.created_at,
+            user=schemas.UserBasicOut(
+                id=tx.user.id,
+                full_name=tx.user.full_name,
+                email=tx.user.email,
+                member_id=tx.user.member_id,
+                society=tx.user.society
+            )
+        )
+        for tx in transactions
+    ]
+
+
+# ── Bulk Import Historical Transactions from CSV ──────────────────────────────
+
+@router.post("/bulk-import/transactions")
+async def bulk_import_transactions(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),
+):
+    """
+    Bulk import historical transactions from CSV file.
+    
+    Features:
+    - Automatic date filtering (skips if transaction already exists on that date)
+    - Balance continuity (continues from last transaction)
+    - Loan tracking (creates/updates loan records automatically)
+    - Chronological import (sorts by date)
+    
+    CSV Format:
+    member_id,date,shares_credit,shares_debit,loans_credit,loans_debit,savings_credit,savings_debit,deposits_credit,deposits_debit,description
+    """
+    import csv
+    import io
+    from datetime import datetime, timezone
+    
+    if not file.filename.endswith('.csv'):
+        raise HTTPException(status_code=400, detail="File must be a CSV")
+    
+    try:
+        # Read CSV file
+        contents = await file.read()
+        csv_data = contents.decode('utf-8')
+        csv_reader = csv.DictReader(io.StringIO(csv_data))
+        
+        # Parse all rows first and sort by date (chronological order)
+        all_rows = []
+        for row_num, row in enumerate(csv_reader, start=2):
+            try:
+                tx_date = datetime.strptime(row['date'].strip(), "%Y-%m-%d")
+                row['parsed_date'] = tx_date
+                row['row_num'] = row_num
+                all_rows.append(row)
+            except ValueError:
+                continue  # Skip invalid dates in first pass
+        
+        # Sort by date (oldest first) for proper balance calculation
+        all_rows.sort(key=lambda x: x['parsed_date'])
+        
+        imported = []
+        failed = []
+        skipped = []
+        
+        for row in all_rows:
+            try:
+                member_id = row['member_id'].strip()
+                tx_date = row['parsed_date']
+                row_num = row['row_num']
+                
+                # Get member
+                member = db.query(models.User).filter(
+                    models.User.member_id == member_id
+                ).first()
+                
+                if not member:
+                    failed.append({
+                        "row": row_num,
+                        "member_id": member_id,
+                        "date": tx_date.strftime('%Y-%m-%d'),
+                        "reason": "Member not found"
+                    })
+                    continue
+                
+                # Check for duplicate imports (same member, same date, same description)
+                description = row.get('description', '').strip() or f"Imported - {tx_date.strftime('%d %b %Y')}"
+                
+                start_of_day = datetime.combine(tx_date.date(), datetime.min.time()).replace(tzinfo=timezone.utc)
+                end_of_day = datetime.combine(tx_date.date(), datetime.max.time()).replace(tzinfo=timezone.utc)
+                
+                existing_import = db.query(models.Transaction).filter(
+                    models.Transaction.user_id == member.id,
+                    models.Transaction.created_at >= start_of_day,
+                    models.Transaction.created_at <= end_of_day,
+                    models.Transaction.description.like(f"%{description[:20]}%")  # Check first 20 chars
+                ).first()
+                
+                if existing_import:
+                    skipped.append({
+                        "row": row_num,
+                        "member_id": member_id,
+                        "date": tx_date.strftime('%Y-%m-%d'),
+                        "reason": f"Already imported (transaction exists on this date)"
+                    })
+                    continue
+                
+                # Parse amounts
+                amounts = {
+                    'shares': {
+                        'credit': float(row.get('shares_credit', 0) or 0),
+                        'debit': float(row.get('shares_debit', 0) or 0)
+                    },
+                    'loans': {
+                        'credit': float(row.get('loans_credit', 0) or 0),
+                        'debit': float(row.get('loans_debit', 0) or 0)
+                    },
+                    'savings': {
+                        'credit': float(row.get('savings_credit', 0) or 0),
+                        'debit': float(row.get('savings_debit', 0) or 0)
+                    },
+                    'deposits': {
+                        'credit': float(row.get('deposits_credit', 0) or 0),
+                        'debit': float(row.get('deposits_debit', 0) or 0)
+                    }
+                }
+                
+                # Create transactions for each module with non-zero amounts
+                tx_created = 0
+                for module_name, module_amounts in amounts.items():
+                    module_enum = models.ModuleType(module_name)
+                    
+                    # Get or create account
+                    account = db.query(models.Account).filter(
+                        models.Account.user_id == member.id,
+                        models.Account.module == module_enum
+                    ).first()
+                    
+                    if not account:
+                        account = models.Account(
+                            user_id=member.id,
+                            module=module_enum,
+                            balance=0.0
+                        )
+                        db.add(account)
+                        db.flush()
+                    
+                    # Process credit
+                    if module_amounts['credit'] > 0:
+                        account.balance = round(account.balance + module_amounts['credit'], 2)
+                        tx = models.Transaction(
+                            user_id=member.id,
+                            module=module_enum,
+                            tx_type=models.TxType.credit,
+                            amount=module_amounts['credit'],
+                            description=f"{description} (Credit)",
+                            balance_after=account.balance,
+                            created_at=tx_date
+                        )
+                        db.add(tx)
+                        tx_created += 1
+                        
+                        # Special handling for loan disbursements
+                        if module_name == 'loans' and module_amounts['credit'] > 0:
+                            # Check if loan record exists
+                            active_loan = db.query(models.Loan).filter(
+                                models.Loan.user_id == member.id,
+                                models.Loan.status == models.LoanStatus.active
+                            ).first()
+                            
+                            # Create loan record if doesn't exist
+                            if not active_loan:
+                                loan = models.Loan(
+                                    user_id=member.id,
+                                    principal=module_amounts['credit'],
+                                    interest_rate=5.0,  # Default 5%
+                                    tenure_months=12,   # Default 12 months
+                                    monthly_repayment=round(module_amounts['credit'] * 1.05 / 12, 2),
+                                    total_repayable=round(module_amounts['credit'] * 1.05, 2),
+                                    amount_repaid=0.0,
+                                    purpose=f"Historical loan - {description}",
+                                    status=models.LoanStatus.active,
+                                    disbursed_at=tx_date
+                                )
+                                db.add(loan)
+                                db.flush()
+                    
+                    # Process debit
+                    if module_amounts['debit'] > 0:
+                        account.balance = round(account.balance - module_amounts['debit'], 2)
+                        tx = models.Transaction(
+                            user_id=member.id,
+                            module=module_enum,
+                            tx_type=models.TxType.debit,
+                            amount=module_amounts['debit'],
+                            description=f"{description} (Debit)",
+                            balance_after=account.balance,
+                            created_at=tx_date
+                        )
+                        db.add(tx)
+                        tx_created += 1
+                        
+                        # Special handling for loan repayments
+                        if module_name == 'loans' and module_amounts['debit'] > 0:
+                            # Find active loan to update
+                            active_loan = db.query(models.Loan).filter(
+                                models.Loan.user_id == member.id,
+                                models.Loan.status == models.LoanStatus.active
+                            ).first()
+                            
+                            if active_loan:
+                                # Update loan repayment amount
+                                active_loan.amount_repaid = round(active_loan.amount_repaid + module_amounts['debit'], 2)
+                                
+                                # Create loan payment record
+                                payment = models.LoanPayment(
+                                    loan_id=active_loan.id,
+                                    user_id=member.id,
+                                    amount=module_amounts['debit'],
+                                    note=f"Historical payment - {description}",
+                                    paid_at=tx_date
+                                )
+                                db.add(payment)
+                                
+                                # Check if loan is fully repaid
+                                if active_loan.amount_repaid >= active_loan.total_repayable:
+                                    active_loan.status = models.LoanStatus.completed
+                
+                if tx_created > 0:
+                    imported.append({
+                        "row": row_num,
+                        "member_id": member_id,
+                        "date": tx_date.strftime('%Y-%m-%d'),
+                        "transactions": tx_created
+                    })
+                else:
+                    skipped.append({
+                        "row": row_num,
+                        "member_id": member_id,
+                        "date": tx_date.strftime('%Y-%m-%d'),
+                        "reason": "No non-zero amounts"
+                    })
+                    
+            except Exception as e:
+                failed.append({
+                    "row": row.get('row_num', 'Unknown'),
+                    "member_id": row.get('member_id', 'Unknown'),
+                    "date": row.get('parsed_date', datetime.now()).strftime('%Y-%m-%d') if 'parsed_date' in row else 'Invalid',
+                    "reason": str(e)
+                })
+                continue
+        
+        # Commit all transactions
+        db.commit()
+        
+        return {
+            "message": "Bulk import completed with date filtering and loan tracking",
+            "summary": {
+                "total_rows": len(all_rows),
+                "imported": len(imported),
+                "failed": len(failed),
+                "skipped": len(skipped)
+            },
+            "details": {
+                "imported": imported[:20],  # First 20
+                "failed": failed[:20],
+                "skipped": skipped[:20]
+            },
+            "note": "Transactions sorted chronologically. Existing dates skipped. Loan records created/updated automatically."
+        }
+        
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Import failed: {str(e)}")
+
+
+@router.get("/bulk-import/template")
+def download_import_template():
+    """Download CSV template for bulk import"""
+    from fastapi.responses import StreamingResponse
+    import io
+    
+    template = """member_id,date,shares_credit,shares_debit,loans_credit,loans_debit,savings_credit,savings_debit,deposits_credit,deposits_debit,description
+MEM-001,2026-01-15,200,0,0,0,0,0,0,0,Initial shares contribution
+MEM-001,2026-02-15,200,50,0,0,500,0,1000,0,Monthly contribution
+MEM-002,2026-01-15,200,0,0,0,0,0,0,0,Initial shares contribution"""
+    
+    return StreamingResponse(
+        io.StringIO(template),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=transaction_import_template.csv"}
+    )

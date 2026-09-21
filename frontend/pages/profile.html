@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Profile - Coop Union</title>
+    <link rel="stylesheet" href="/css/module.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">💰</div>
+                <div class="brand-text">
+                    <h2>Coop Union</h2>
+                    <p>Member Portal</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">MENU</div>
+                <nav class="sidebar-menu">
+                    <a href="/" class="sidebar-link">
+                        <span class="sidebar-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">FINANCIALS</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/shares.html" class="sidebar-link">
+                        <span class="sidebar-icon">📈</span>
+                        <span>Shares</span>
+                    </a>
+                    <a href="/pages/loans.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏠</span>
+                        <span>Loans</span>
+                    </a>
+                    <a href="/pages/savings.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏦</span>
+                        <span>Savings</span>
+                    </a>
+                    <a href="/pages/deposits.html" class="sidebar-link">
+                        <span class="sidebar-icon">💵</span>
+                        <span>Deposits</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">ACCOUNT</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/profile.html" class="sidebar-link active">
+                        <span class="sidebar-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">U</div>
+                    <div class="user-info">
+                        <h4 id="sidebarUserName">Loading...</h4>
+                        <p id="sidebarMemberId">ID: ---</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Bar -->
+            <header class="top-bar">                <div class="top-bar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="page-title-section">
+                    <h1>Profile</h1>
+                    <p>Manage your account settings</p>
+                    </div>
+                </div>
+                <div class="top-bar-right">
+                    <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn">Logout</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Profile Header Card -->
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; padding: 3rem 2rem; margin-bottom: 2rem; box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
+                    <!-- Background Pattern -->
+                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
+                    
+                    <div style="display: flex; align-items: center; gap: 2rem; position: relative; z-index: 1;">
+                        <div style="width: 120px; height: 120px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #667eea; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);" id="profileAvatar">
+                            U
+                        </div>
+                        <div style="flex: 1; color: white;">
+                            <h1 style="margin: 0 0 0.5rem 0; font-size: 2rem; font-weight: 700;" id="profileFullName">Loading...</h1>
+                            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                                <div style="background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 0.5rem 1rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 1.25rem;">📧</span>
+                                    <span id="profileEmail" style="font-size: 0.9375rem;">email@example.com</span>
+                                </div>
+                                <div style="background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 0.5rem 1rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 1.25rem;">🆔</span>
+                                    <span id="profileMemberId" style="font-size: 0.9375rem;">---</span>
+                                </div>
+                                <div style="background: rgba(255, 255, 255, 0.9); padding: 0.5rem 1rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 1.25rem;">🏛️</span>
+                                    <span id="profileSocietyHeader" style="font-size: 0.9375rem; color: #667eea; font-weight: 600;">---</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Cards Grid -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto;">
+                    
+                    <!-- Personal Information Card -->
+                    <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--gray-200);">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                👤
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--gray-900);">Personal Information</h3>
+                                <p style="margin: 0; font-size: 0.875rem; color: var(--gray-500);">Your account details</p>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Full Name</label>
+                                <input type="text" id="fullName" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Email Address</label>
+                                <input type="email" id="email" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Member ID</label>
+                                <input type="text" id="memberIdDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Society/Group</label>
+                                <input type="text" id="societyDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Card -->
+                    <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--gray-200);">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                🔐
+                            </div>
+                            <div>
+                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--gray-900);">Security</h3>
+                                <p style="margin: 0; font-size: 0.875rem; color: var(--gray-500);">Change your password</p>
+                            </div>
+                        </div>
+                        
+                        <form id="changePasswordForm">
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label for="currentPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Current Password</label>
+                                <input type="password" id="currentPassword" required placeholder="Enter current password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label for="newPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">New Password</label>
+                                <input type="password" id="newPassword" required placeholder="Enter new password" minlength="6" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
+                                <p style="font-size: 0.75rem; color: var(--gray-500); margin: 0.5rem 0 0 0;">Minimum 6 characters</p>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label for="confirmPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" required placeholder="Confirm new password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
+                            </div>
+                            <div class="form-error" id="passwordError" style="display: none; color: #ef4444; font-size: 0.875rem; padding: 0.75rem 1rem; background: #fee2e2; border-radius: 8px; margin-bottom: 1rem; font-weight: 500;"></div>
+                            <button type="submit" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);">
+                                🔑 Change Password
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Additional Info Card -->
+                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 16px; padding: 2rem; margin-top: 2rem; max-width: 1200px; margin-left: auto; margin-right: auto; color: white; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <span style="font-size: 2rem;">💡</span>
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;">Quick Tips</h3>
+                    </div>
+                    <ul style="margin: 0; padding-left: 1.5rem; line-height: 1.8;">
+                        <li>Keep your password secure and don't share it with anyone</li>
+                        <li>Use a strong password with letters, numbers, and symbols</li>
+                        <li>Update your email if you change it to stay connected</li>
+                        <li>Your Member ID and Society are permanent and cannot be changed</li>
+                    </ul>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/profile.js"></script>
+</body>
+</html>
+
+    <style>
+        /* Input focus effects */
+        input[type="text"]:not([disabled]):focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+            outline: none;
+        }
+
+        /* Button hover effects */
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(0);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            /* Profile Header Card */
+            main.main-content > div:first-child {
+                padding: 2rem 1.5rem !important;
+                border-radius: 16px !important;
+                margin-bottom: 1.5rem !important;
+            }
+
+            main.main-content > div:first-child > div {
+                flex-direction: column !important;
+                text-align: center !important;
+                gap: 1.5rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:first-child {
+                width: 100px !important;
+                height: 100px !important;
+                font-size: 2.5rem !important;
+            }
+
+            main.main-content > div:first-child h1 {
+                font-size: 1.5rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:last-child > div {
+                justify-content: center !important;
+                flex-direction: column !important;
+                gap: 0.75rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:last-child > div > div {
+                width: 100% !important;
+                justify-content: center !important;
+            }
+
+            /* Content Cards Grid */
+            main.main-content > div:nth-child(2) {
+                grid-template-columns: 1fr !important;
+                gap: 1.25rem !important;
+            }
+
+            /* Card styling */
+            main.main-content > div:nth-child(2) > div {
+                padding: 1.5rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div h3 {
+                font-size: 1.125rem !important;
+            }
+
+            /* Form inputs */
+            main.main-content input {
+                padding: 0.75rem 0.875rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            main.main-content button[type="submit"] {
+                padding: 0.875rem 1rem !important;
+                font-size: 0.9375rem !important;
+            }
+
+            /* Main content padding */
+            .main-content {
+                padding: 1.25rem 1rem !important;
+            }
+
+            /* Additional info card */
+            main.main-content > div:last-child {
+                padding: 1.5rem !important;
+                margin-top: 1.5rem !important;
+            }
+
+            main.main-content > div:last-child h3 {
+                font-size: 1.125rem !important;
+            }
+
+            main.main-content > div:last-child ul {
+                font-size: 0.875rem !important;
+                line-height: 1.6 !important;
+                padding-left: 1.25rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            /* Profile Header Card */
+            main.main-content > div:first-child {
+                padding: 1.5rem 1.25rem !important;
+                margin-bottom: 1.25rem !important;
+            }
+
+            main.main-content > div:first-child > div {
+                gap: 1.25rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:first-child {
+                width: 90px !important;
+                height: 90px !important;
+                font-size: 2.25rem !important;
+            }
+
+            main.main-content > div:first-child h1 {
+                font-size: 1.375rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:last-child > div > div {
+                padding: 0.5rem 0.875rem !important;
+                font-size: 0.8125rem !important;
+            }
+
+            main.main-content > div:first-child > div > div:last-child > div > div span {
+                font-size: 0.8125rem !important;
+            }
+
+            /* Content Cards */
+            main.main-content > div:nth-child(2) {
+                gap: 1rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div {
+                padding: 1.25rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div > div:first-child {
+                gap: 0.75rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div > div:first-child > div:first-child {
+                width: 40px !important;
+                height: 40px !important;
+                font-size: 1.25rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div h3 {
+                font-size: 1rem !important;
+            }
+
+            main.main-content > div:nth-child(2) > div p {
+                font-size: 0.75rem !important;
+            }
+
+            /* Form elements */
+            main.main-content label {
+                font-size: 0.8125rem !important;
+            }
+
+            main.main-content input {
+                padding: 0.75rem !important;
+                font-size: 0.8125rem !important;
+            }
+
+            main.main-content button[type="submit"] {
+                padding: 0.875rem !important;
+                font-size: 0.875rem !important;
+            }
+
+            main.main-content .form-error {
+                font-size: 0.8125rem !important;
+                padding: 0.625rem 0.875rem !important;
+            }
+
+            /* Main content padding */
+            .main-content {
+                padding: 1rem 0.875rem !important;
+            }
+
+            /* Additional info card */
+            main.main-content > div:last-child {
+                padding: 1.25rem !important;
+                margin-top: 1.25rem !important;
+            }
+
+            main.main-content > div:last-child > div:first-child {
+                gap: 0.75rem !important;
+            }
+
+            main.main-content > div:last-child > div:first-child span {
+                font-size: 1.5rem !important;
+            }
+
+            main.main-content > div:last-child h3 {
+                font-size: 1rem !important;
+            }
+
+            main.main-content > div:last-child ul {
+                font-size: 0.8125rem !important;
+                line-height: 1.5 !important;
+                padding-left: 1rem !important;
+            }
+
+            main.main-content > div:last-child ul li {
+                margin-bottom: 0.375rem;
+            }
+        }
+    </style>

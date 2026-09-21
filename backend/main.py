@@ -1,0 +1,117 @@
+﻿from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+import os
+
+from database import engine, SessionLocal
+import models
+import security
+
+# Create all tables
+models.Base.metadata.create_all(bind=engine)
+
+from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks
+
+app = FastAPI(
+    title="Coop Union API",
+    version="1.0.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc"
+)
+
+# ── Rate Limiting ─────────────────────────────────────────────────────────────
+# Protect against brute force and DOS attacks
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# ── Performance Middleware ────────────────────────────────────────────────────
+# Compress responses to reduce transfer size
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+# ── CORS ──────────────────────────────────────────────────────────────────────
+# Production-ready CORS configuration
+import os
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,  # ✅ Restricted to specific domains
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["*"]
+)
+
+# ── Routers ───────────────────────────────────────────────────────────────────
+app.include_router(auth.router)
+app.include_router(transactions.router)
+app.include_router(dashboard.router)
+app.include_router(loans.router)
+app.include_router(withdrawals.router)
+app.include_router(admin.router)
+app.include_router(webhooks.router)  # ✅ Paystack webhooks
+
+# ── Serve frontend static files ───────────────────────────────────────────────
+# Updated for new folder structure (frontend/ directory)
+FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+
+# Mount static directories
+app.mount("/css",   StaticFiles(directory=os.path.join(FRONTEND_DIR, "css")),   name="css")
+app.mount("/js",    StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")),    name="js")
+app.mount("/pages", StaticFiles(directory=os.path.join(FRONTEND_DIR, "pages")), name="pages")
+
+# Serve landing page at root
+@app.get("/", include_in_schema=False)
+def serve_landing():
+    landing_path = os.path.join(FRONTEND_DIR, "landing.html")
+    return FileResponse(landing_path)
+
+# Serve dashboard at /dashboard
+@app.get("/dashboard", include_in_schema=False)
+def serve_dashboard():
+    dashboard_path = os.path.join(FRONTEND_DIR, "index.html")
+    return FileResponse(dashboard_path)
+
+@app.get("/test")
+def test_endpoint():
+    return {"status": "working", "message": "ngrok is connected!", "frontend_dir": FRONTEND_DIR}
+
+@app.get("/simple", include_in_schema=False)
+def serve_simple():
+    """Ultra-simple test page"""
+    return FileResponse(path=os.path.join(FRONTEND_DIR, "test.html"), media_type="text/html")
+
+
+# ── Demo account seed ─────────────────────────────────────────────────────────
+def seed_demo():
+    db = SessionLocal()
+    try:
+        exists = db.query(models.User).filter(models.User.email == "demo@demo.com").first()
+        if not exists:
+            user = models.User(
+                full_name  = "Demo User",
+                email      = "demo@demo.com",
+                member_id  = "MEM-000",
+                hashed_pw  = security.hash_password("demo"),
+            )
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            for module in models.ModuleType:
+                db.add(models.Account(user_id=user.id, module=module, balance=0.0))
+            db.commit()
+    finally:
+        db.close()
+
+seed_demo()
+
+# ── Entry point ───────────────────────────────────────────────────────────────
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)  # ✅ Use 127.0.0.1 for Windows

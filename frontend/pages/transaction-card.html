@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Card - Coop Union</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        /* Override main content padding on mobile */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 0.75rem;
+            }
+            
+            .content-card {
+                padding: 0.75rem;
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
+            color: white;
+            padding: 1.5rem;
+            margin: -0.75rem -0.75rem 1rem -0.75rem;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .card-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            line-height: 1.3;
+        }
+
+        .card-header p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .transaction-table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+            border: 2px solid var(--gray-200);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+            min-width: 900px;
+        }
+
+        .transaction-table thead th {
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid var(--gray-300);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: nowrap;
+        }
+
+        .transaction-table tbody td {
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            border: 1px solid var(--gray-200);
+            white-space: nowrap;
+        }
+
+        .transaction-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Module colors */
+        .module-header {
+            color: white;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .shares-header { background: var(--blue-primary); }
+        .loans-header { background: #f59e0b; }
+        .savings-header { background: #10b981; }
+        .deposits-header { background: #8b5cf6; }
+
+        .credit-col { 
+            background: rgba(16, 185, 129, 0.08);
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .debit-col { 
+            background: rgba(239, 68, 68, 0.08);
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .balance-col { 
+            background: rgba(59, 130, 246, 0.08);
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            border-left: 4px solid var(--blue-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Scroll hint for mobile */
+        .scroll-hint {
+            display: none;
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 0.8125rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: var(--gray-50);
+            border-radius: 6px;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .card-header {
+                padding: 1rem 0.75rem;
+                margin: -0.75rem -0.75rem 0.75rem -0.75rem;
+            }
+
+            .card-header h1 {
+                font-size: 1rem;
+            }
+
+            .card-header p {
+                font-size: 0.75rem;
+            }
+
+            .transaction-table {
+                font-size: 0.6875rem;
+                min-width: 800px;
+            }
+
+            .transaction-table thead th {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.6875rem;
+            }
+
+            .transaction-table tbody td {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.6875rem;
+            }
+
+            .module-header {
+                font-size: 0.75rem;
+            }
+
+            .info-box {
+                padding: 0.75rem;
+                margin-top: 0.75rem;
+            }
+
+            .info-box p {
+                font-size: 0.75rem;
+            }
+
+            .scroll-hint {
+                display: block;
+            }
+
+            .empty-state {
+                padding: 2rem 1rem;
+            }
+
+            .empty-state-icon {
+                font-size: 2.5rem;
+            }
+
+            /* Make top bar more compact */
+            .top-bar {
+                padding: 0.75rem 1rem;
+            }
+
+            .page-title-section h1 {
+                font-size: 1rem;
+            }
+
+            .page-title-section p {
+                font-size: 0.75rem;
+            }
+
+            .date-display {
+                display: none;
+            }
+
+            .btn-logout {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .card-header h1 {
+                font-size: 0.9375rem;
+            }
+
+            .card-header p {
+                font-size: 0.6875rem;
+            }
+
+            .transaction-table {
+                font-size: 0.625rem;
+                min-width: 700px;
+            }
+
+            .transaction-table thead th,
+            .transaction-table tbody td {
+                padding: 0.375rem 0.1875rem;
+                font-size: 0.625rem;
+            }
+
+            .info-box {
+                padding: 0.625rem;
+            }
+
+            .info-box p {
+                font-size: 0.6875rem;
+            }
+        }
+
+        /* Landscape mode on mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .card-header {
+                padding: 0.75rem;
+            }
+
+            .card-header h1 {
+                font-size: 0.9375rem;
+            }
+
+            .card-header p {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">💰</div>
+                <div class="brand-text">
+                    <h2>Coop Union</h2>
+                    <p>Member Portal</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">MENU</div>
+                <nav class="sidebar-menu">
+                    <a href="/" class="sidebar-link">
+                        <span class="sidebar-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">FINANCIALS</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/shares.html" class="sidebar-link">
+                        <span class="sidebar-icon">📈</span>
+                        <span>Shares</span>
+                    </a>
+                    <a href="/pages/loans.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏠</span>
+                        <span>Loans</span>
+                    </a>
+                    <a href="/pages/savings.html" class="sidebar-link">
+                        <span class="sidebar-icon">🏦</span>
+                        <span>Savings</span>
+                    </a>
+                    <a href="/pages/deposits.html" class="sidebar-link">
+                        <span class="sidebar-icon">💵</span>
+                        <span>Deposits</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">ACCOUNT</div>
+                <nav class="sidebar-menu">
+                    <a href="/pages/transaction-card.html" class="sidebar-link active">
+                        <span class="sidebar-icon">📋</span>
+                        <span>Transaction Card</span>
+                    </a>
+                    <a href="/pages/profile.html" class="sidebar-link">
+                        <span class="sidebar-icon">👤</span>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">D</div>
+                    <div class="user-info">
+                        <h4 id="sidebarUserName">Demo User</h4>
+                        <p id="sidebarMemberId">ID: MEM-001</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <div class="page-title-section">
+                        <h1>Transaction Card</h1>
+                        <p>Complete transaction history</p>
+                    </div>
+                </div>
+                <div class="top-bar-right">
+                    <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn">Logout</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Card Container -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <h1 id="cardMemberName">Your Transaction Card</h1>
+                        <p id="cardMemberId">Member ID: MEM-000</p>
+                    </div>
+
+                    <!-- Transaction Table -->
+                    <div class="transaction-table-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="background: var(--gray-800); color: white;">No</th>
+                                    <th rowspan="2" style="background: var(--gray-800); color: white;">Date</th>
+                                    <th colspan="3" class="module-header shares-header">Shares</th>
+                                    <th colspan="3" class="module-header loans-header">Loans</th>
+                                    <th colspan="3" class="module-header savings-header">Savings</th>
+                                    <th colspan="3" class="module-header deposits-header">Deposits</th>
+                                </tr>
+                                <tr>
+                                    <!-- Shares -->
+                                    <th class="credit-col">Credit</th>
+                                    <th class="debit-col">Debit</th>
+                                    <th class="balance-col">Balance</th>
+                                    <!-- Loans -->
+                                    <th class="credit-col">Credit</th>
+                                    <th class="debit-col">Debit</th>
+                                    <th class="balance-col">Balance</th>
+                                    <!-- Savings -->
+                                    <th class="credit-col">Credit</th>
+                                    <th class="debit-col">Debit</th>
+                                    <th class="balance-col">Balance</th>
+                                    <!-- Deposits -->
+                                    <th class="credit-col">Credit</th>
+                                    <th class="debit-col">Debit</th>
+                                    <th class="balance-col">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionCardBody">
+                                <tr>
+                                    <td colspan="14" class="empty-state">
+                                        <div class="empty-state-icon">📊</div>
+                                        <p>Loading your transactions...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Scroll hint for mobile -->
+                    <div class="scroll-hint">
+                        👈 Swipe left or right to see all columns 👉
+                    </div>
+
+                    <!-- Info Box -->
+                    <div class="info-box">
+                        <p>
+                            <strong>📊 About Your Transaction Card:</strong> 
+                            This shows all your financial activities across Shares, Loans, Savings, and Deposits.
+                        </p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script>
+        // Authentication check
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/pages/login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('access_token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-NG', {
+                style: 'currency',
+                currency: 'NGN',
+                minimumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Load transaction card data
+        async function loadTransactionCard() {
+            if (!checkAuth()) return;
+
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE_URL}/dashboard/my-card`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    localStorage.clear();
+                    window.location.href = '/pages/login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load transaction card');
+                }
+
+                const data = await response.json();
+
+                // Update member info
+                document.getElementById('cardMemberName').textContent = data.user.full_name;
+                document.getElementById('cardMemberId').textContent = `Member ID: ${data.user.member_id}`;
+                document.getElementById('sidebarUserName').textContent = data.user.full_name;
+                document.getElementById('sidebarMemberId').textContent = `ID: ${data.user.member_id}`;
+
+                // Render transactions
+                renderTransactionCard(data.transactions, data.balances);
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('transactionCardBody').innerHTML = `
+                    <tr>
+                        <td colspan="14" class="empty-state">
+                            <div class="empty-state-icon">⚠️</div>
+                            <p>Failed to load transactions. Please refresh the page.</p>
+                        </td>
+                    </tr>
+                `;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderTransactionCard(transactions, currentBalances) {
+            const tbody = document.getElementById('transactionCardBody');
+
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <p>No transactions yet. Start by making a deposit or contribution!</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Group by date
+            const byDate = {};
+            transactions.forEach(tx => {
+                const date = new Date(tx.created_at).toISOString().split('T')[0];
+                if (!byDate[date]) {
+                    byDate[date] = {
+                        shares: { credit: 0, debit: 0 },
+                        loans: { credit: 0, debit: 0 },
+                        savings: { credit: 0, debit: 0 },
+                        deposits: { credit: 0, debit: 0 }
+                    };
+                }
+
+                const module = tx.module;
+                const amount = parseFloat(tx.amount);
+
+                if (tx.tx_type === 'credit') {
+                    byDate[date][module].credit += amount;
+                } else {
+                    byDate[date][module].debit += amount;
+                }
+            });
+
+            // Sort dates (newest first)
+            const sortedDates = Object.keys(byDate).sort().reverse();
+
+            // Render rows
+            const rows = sortedDates.map((date, index) => {
+                const data = byDate[date];
+                const formattedDate = new Date(date).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td style="white-space: nowrap;">${formattedDate}</td>
+                        
+                        <!-- Shares -->
+                        <td class="credit-col">${data.shares.credit > 0 ? formatCurrency(data.shares.credit) : '-'}</td>
+                        <td class="debit-col">${data.shares.debit > 0 ? formatCurrency(data.shares.debit) : '-'}</td>
+                        <td class="balance-col">${formatCurrency(currentBalances.shares || 0)}</td>
+                        
+                        <!-- Loans -->
+                        <td class="credit-col">${data.loans.credit > 0 ? formatCurrency(data.loans.credit) : '-'}</td>
+                        <td class="debit-col">${data.loans.debit > 0 ? formatCurrency(data.loans.debit) : '-'}</td>
+                        <td class="balance-col">${formatCurrency(currentBalances.loans || 0)}</td>
+                        
+                        <!-- Savings -->
+                        <td class="credit-col">${data.savings.credit > 0 ? formatCurrency(data.savings.credit) : '-'}</td>
+                        <td class="debit-col">${data.savings.debit > 0 ? formatCurrency(data.savings.debit) : '-'}</td>
+                        <td class="balance-col">${formatCurrency(currentBalances.savings || 0)}</td>
+                        
+                        <!-- Deposits -->
+                        <td class="credit-col">${data.deposits.credit > 0 ? formatCurrency(data.deposits.credit) : '-'}</td>
+                        <td class="debit-col">${data.deposits.debit > 0 ? formatCurrency(data.deposits.debit) : '-'}</td>
+                        <td class="balance-col">${formatCurrency(currentBalances.deposits || 0)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.innerHTML = rows;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current date
+            const dateDisplay = document.getElementById('currentDate');
+            if (dateDisplay) {
+                const now = new Date();
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                dateDisplay.textContent = now.toLocaleDateString('en-US', options);
+            }
+
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (menuToggle && sidebar && sidebarOverlay) {
+                menuToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('active');
+                    sidebarOverlay.classList.toggle('active');
+                });
+
+                sidebarOverlay.addEventListener('click', () => {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                });
+            }
+
+            // Logout
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.clear();
+                        window.location.href = '/pages/login.html';
+                    }
+                });
+            }
+
+            // Load data
+            loadTransactionCard();
+        });
+    </script>
+</body>
+</html>
