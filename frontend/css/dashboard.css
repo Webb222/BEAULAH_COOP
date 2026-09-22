@@ -591,3 +591,58 @@ body {
         width: 100%;
     }
 }
+
+
+/* ==============================================
+   MOBILE BRAND NAME FIX
+   ============================================== */
+
+.mobile-brand {
+    display: none !important;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.75rem;
+    font-weight: 700;
+    color: var(--blue-primary);
+}
+
+.mobile-brand-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.mobile-brand-text {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* Show mobile brand on small screens */
+@media (max-width: 768px) {
+    .mobile-brand {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+    
+    .page-title-section {
+        display: none !important;
+    }
+    
+    .top-bar-left {
+        flex: 1;
+        justify-content: flex-start;
+    }
+}
+
+/* Extra small screens - hide text, keep icon */
+@media (max-width: 400px) {
+    .mobile-brand-text {
+        display: none !important;
+    }
+    
+    .mobile-brand-icon {
+        font-size: 1.75rem;
+    }
+}

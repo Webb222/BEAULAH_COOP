@@ -87,6 +87,11 @@ def serve_simple():
     """Ultra-simple test page"""
     return FileResponse(path=os.path.join(FRONTEND_DIR, "test.html"), media_type="text/html")
 
+@app.get("/mobile-test", include_in_schema=False)
+def serve_mobile_test():
+    """Mobile brand test page"""
+    return FileResponse(path=os.path.join(FRONTEND_DIR, "mobile-test.html"), media_type="text/html")
+
 
 # ── Demo account seed ─────────────────────────────────────────────────────────
 def seed_demo():

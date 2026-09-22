@@ -4,7 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Coop Union - Dashboard</title>
-    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/dashboard.css?v=2.0">
+    <style>
+        /* Force mobile brand visibility on mobile */
+        .mobile-brand {
+            display: none !important;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 0.75rem;
+            color: #2563eb;
+            font-weight: 700;
+        }
+        
+        .mobile-brand-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        
+        .mobile-brand-text {
+            font-size: 1.125rem;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            color: #2563eb;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-brand {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            .page-title-section {
+                display: none !important;
+            }
+            .top-bar-left {
+                display: flex !important;
+                align-items: center !important;
+                gap: 1rem !important;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .mobile-brand-text {
+                display: none !important;
+            }
+            .mobile-brand-icon {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="app-container">
@@ -24,7 +73,7 @@
             <div class="sidebar-section">
                 <div class="sidebar-section-title">MENU</div>
                 <nav class="sidebar-menu">
-                    <a href="/" class="sidebar-link active">
+                    <a href="/dashboard" class="sidebar-link active">
                         <span class="sidebar-icon">📊</span>
                         <span>Dashboard</span>
                     </a>
@@ -88,6 +137,10 @@
                         <span></span>
                         <span></span>
                     </button>
+                    <div class="mobile-brand">
+                        <span class="mobile-brand-icon">💰</span>
+                        <span class="mobile-brand-text">Coop Union</span>
+                    </div>
                     <div class="page-title-section">
                         <h1>Dashboard</h1>
                         <p>Overview of your accounts</p>
