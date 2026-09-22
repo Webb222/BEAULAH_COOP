@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Transactions - Admin Panel</title>
+    <link rel="stylesheet" href="/css/module.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 2rem;
+        }
+        
+        .admin-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.75rem;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav a {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .admin-nav a.active {
+            background: white;
+            color: #2563eb;
+        }
+        
+        .page-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        
+        .transactions-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .transactions-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .transactions-table th {
+            background: var(--gray-800);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .transactions-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .transactions-table tr:hover {
+            background: var(--gray-50);
+        }
+        
+        .module-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .module-badge.deposits {
+            background: #3b82f6;
+        }
+        
+        .module-badge.savings {
+            background: #10b981;
+        }
+        
+        .module-badge.loans {
+            background: #f59e0b;
+        }
+        
+        .module-badge.shares {
+            background: #8b5cf6;
+        }
+        
+        .type-badge {
+            font-weight: 600;
+        }
+        
+        .type-badge.credit {
+            color: #10b981;
+        }
+        
+        .type-badge.debit {
+            color: #ef4444;
+        }
+        
+        .society-badge {
+            background: rgba(99, 102, 241, 0.1);
+            color: #4f46e5;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .table-container {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: white;
+            min-width: 150px;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .stat-box .label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-box .value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--blue-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header with Navigation -->
+    <div class="admin-header">
+                    <h1>📋 All Transactions</h1>
+                    <p>View and search all system transactions</p>
+                    <div class="admin-nav">
+                        <a href="/pages/admin.html">📊 Dashboard</a>
+                        <a href="/pages/admin-members.html">👥 Members</a>
+                        <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+                        <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
+                        <a href="/pages/admin-transactions.html" class="active">📋 All Transactions</a>
+                        <a href="/pages/admin-requests.html">⚠️ Requests</a>
+                        <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
+                    </div>
+                </div>
+
+    <!-- Page Container -->
+    <div class="page-container">
+                <!-- Stats Summary -->
+                <div class="stats-summary">
+                    <div class="stat-box">
+                        <div class="label">Total Transactions</div>
+                        <div class="value" id="totalTxCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Total Credits</div>
+                        <div class="value" style="color: #10b981;" id="totalCredits">₦0.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Total Debits</div>
+                        <div class="value" style="color: #ef4444;" id="totalDebits">₦0.00</div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-row">
+                    <select id="moduleFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">All Modules</option>
+                        <option value="shares">Chair Money</option>
+                        <option value="loans">Loans</option>
+                        <option value="savings">Savings</option>
+                        <option value="deposits">Deposits</option>
+                    </select>
+                    
+                    <select id="typeFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="">All Types</option>
+                        <option value="credit">Credit</option>
+                        <option value="debit">Debit</option>
+                    </select>
+                    
+                    <input type="date" id="dateFilter" class="filter-select" onchange="applyFilters()">
+                </div>
+
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" id="transactionSearch" class="search-input" placeholder="🔍 Search by member name, ID, society, module, type, or description...">
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="transactions-table">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Member Name</th>
+                                    <th>Member ID</th>
+                                    <th>Society</th>
+                                    <th>Module</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Balance After</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allTransactionsBody">
+                                <tr>
+                                    <td colspan="9" style="text-align: center; padding: 2rem;">Loading transactions...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/admin-transactions.js"></script>
+</body>
+</html>

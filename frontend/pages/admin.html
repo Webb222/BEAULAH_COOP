@@ -2,1299 +2,151 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Coop Union</title>
     <link rel="stylesheet" href="/css/module.css">
     <style>
-        /* Stats Cards */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-
-        .stat-card {
+        
+        body {
+            background: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .admin-header {
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: white;
+            padding: 2rem;
+        }
+        
+        .admin-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav a {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .admin-nav a.active {
+            background: white;
+            color: #2563eb;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .stat-card {
+            background: white;
             padding: 1.5rem;
             border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--blue-primary);
         }
-
+        
         .stat-card.green {
-            background: linear-gradient(135deg, #10b981, #059669);
+            border-left-color: #10b981;
         }
-
+        
         .stat-card.purple {
-            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border-left-color: #8b5cf6;
         }
-
+        
         .stat-card.orange {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-left-color: #f59e0b;
         }
-
+        
         .stat-card.red {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-left-color: #ef4444;
         }
         
         .stat-card.cyan {
-            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            border-left-color: #06b6d4;
         }
-
+        
         .stat-label {
             font-size: 0.875rem;
-            opacity: 0.9;
+            color: var(--gray-600);
             margin-bottom: 0.5rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-
+        
         .stat-value {
             font-size: 2rem;
             font-weight: 700;
-            line-height: 1;
-        }
-
-        /* Navigation Tabs */
-        .admin-nav {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid var(--gray-200);
-        }
-
-        .nav-tab {
-            padding: 1rem 1.5rem;
-            background: none;
-            border: none;
-            color: var(--gray-600);
-            font-weight: 600;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s;
-            font-size: 1rem;
-        }
-
-        .nav-tab:hover {
-            color: var(--blue-primary);
-            background: rgba(37, 99, 235, 0.05);
-        }
-
-        .nav-tab.active {
-            color: var(--blue-primary);
-            border-bottom-color: var(--blue-primary);
-        }
-
-        .page-section {
-            display: none;
-        }
-
-        .page-section.active {
-            display: block;
-        }
-
-        /* Members List */
-        .search-box {
-            margin-bottom: 1.5rem;
-        }
-
-        .search-input {
-            width: 100%;
-            max-width: 400px;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--gray-300);
-            border-radius: 8px;
-            font-size: 1rem;
-        }
-
-        .members-table {
-            width: 100%;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .members-table table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .members-table th {
-            background: var(--gray-50);
-            padding: 1rem;
-            text-align: left;
-            font-weight: 600;
-            color: var(--gray-700);
-            border-bottom: 2px solid var(--gray-200);
-        }
-
-        .members-table td {
-            padding: 1rem;
-            border-bottom: 1px solid var(--gray-100);
-        }
-
-        .members-table tr:hover {
-            background: var(--gray-50);
-            cursor: pointer;
-        }
-
-        /* Member Detail Modal */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 1200px;
-            max-height: 90vh;
-            overflow-y: auto;
-            position: relative;
-        }
-
-        .modal-header {
-            padding: 1.5rem;
-            border-bottom: 2px solid var(--gray-200);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-close {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--gray-500);
-        }
-
-        .modal-body {
-            padding: 1.5rem;
-        }
-
-        /* Transaction Grid Table */
-        .transaction-grid {
-            overflow-x: auto;
-            margin-top: 1.5rem;
-        }
-
-        .grid-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.875rem;
-        }
-
-        .grid-table th {
-            background: var(--gray-100);
-            padding: 0.75rem 0.5rem;
-            text-align: center;
-            font-weight: 600;
-            border: 1px solid var(--gray-300);
-        }
-
-        .grid-table td {
-            padding: 0.75rem 0.5rem;
-            text-align: center;
-            border: 1px solid var(--gray-200);
-        }
-
-        .grid-table .module-header {
-            background: var(--blue-primary);
-            color: white;
-            font-weight: 700;
-        }
-
-        .grid-table .credit-col {
-            background: rgba(16, 185, 129, 0.1);
-        }
-
-        .grid-table .debit-col {
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        .grid-table .balance-col {
-            background: rgba(59, 130, 246, 0.1);
-            font-weight: 600;
-        }
-
-        .btn-edit-tx {
-            padding: 0.25rem 0.5rem;
-            background: var(--blue-primary);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.875rem;
-        }
-
-        .btn-edit-tx:hover {
-            background: var(--blue-600);
-        }
-
-        .btn-save-tx {
-            padding: 0.25rem 0.5rem;
-            background: #10b981;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.875rem;
-        }
-
-        .btn-cancel-tx {
-            padding: 0.25rem 0.5rem;
-            background: var(--gray-400);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.875rem;
-        }
-
-        /* Input and Button Effects */
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="number"]:focus,
-        input[type="date"]:focus,
-        input[type="password"]:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #667eea !important;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
-            outline: none;
-        }
-
-        button[type="submit"]:hover,
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
-        }
-
-        button[type="submit"]:active,
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        #previewBtn:hover {
-            background: #667eea !important;
-            color: white !important;
-        }
-
-        .editable-input {
-            width: 100%;
-            padding: 0.25rem;
-            border: 2px solid var(--blue-primary);
-            border-radius: 4px;
-            text-align: center;
-        }
-
-        tr.editing {
-            background: rgba(37, 99, 235, 0.1);
-        }
-
-        .add-transaction-btn {
-            margin-top: 1rem;
-            padding: 0.75rem 1.5rem;
-            background: var(--blue-primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        /* Add Transaction Form */
-        .add-tx-form {
-            display: none;
-            background: var(--gray-50);
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-        }
-
-        .add-tx-form.active {
-            display: block;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group label {
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: var(--gray-700);
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            padding: 0.75rem;
-            border: 1px solid var(--gray-300);
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .btn-primary {
-            padding: 0.75rem 1.5rem;
-            background: var(--blue-primary);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .btn-secondary {
-            padding: 0.75rem 1.5rem;
-            background: var(--gray-200);
-            color: var(--gray-700);
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        /* Requests Page */
-        .requests-grid {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .request-card {
-            background: white;
-            border: 1px solid var(--gray-200);
-            border-radius: 12px;
-            padding: 1.5rem;
-        }
-
-        .request-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .request-type-badge {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .badge-loan {
-            background: rgba(139, 92, 246, 0.1);
-            color: #7c3aed;
-        }
-
-        .badge-withdrawal {
-            background: rgba(245, 158, 11, 0.1);
-            color: #d97706;
-        }
-
-        .request-actions {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .btn-approve {
-            padding: 0.5rem 1rem;
-            background: #10b981;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .btn-reject {
-            padding: 0.5rem 1rem;
-            background: #ef4444;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--gray-500);
-        }
-
-        /* ==============================================
-           MOBILE RESPONSIVE
-           ============================================== */
-
-        @media (max-width: 768px) {
-            /* Stats Grid - 2 columns on tablet */
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 1rem;
-                margin-bottom: 1.5rem;
-            }
-
-            .stat-card {
-                padding: 1.25rem 1rem;
-            }
-
-            .stat-label {
-                font-size: 0.75rem;
-                margin-bottom: 0.375rem;
-            }
-
-            .stat-value {
-                font-size: 1.5rem;
-            }
-
-            /* Navigation Tabs - Scrollable */
-            .admin-nav {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                gap: 0.5rem;
-                margin-bottom: 1.5rem;
-            }
-
-            .nav-tab {
-                padding: 0.875rem 1.25rem;
-                font-size: 0.875rem;
-                white-space: nowrap;
-            }
-
-            /* Search Box */
-            .search-box {
-                margin-bottom: 1.25rem;
-            }
-
-            .search-input {
-                max-width: 100%;
-                padding: 0.625rem 0.875rem;
-                font-size: 0.875rem;
-            }
-
-            /* Members Table - Make scrollable */
-            .members-table {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                border-radius: 10px;
-            }
-
-            .members-table table {
-                min-width: 800px; /* Ensure table doesn't squish */
-            }
-
-            .members-table th,
-            .members-table td {
-                padding: 0.75rem 0.625rem;
-                font-size: 0.8125rem;
-            }
-
-            .members-table th {
-                font-size: 0.75rem;
-            }
-
-            /* Modal */
-            .modal-overlay {
-                padding: 0.5rem;
-            }
-
-            .modal-content {
-                max-width: 100%;
-                max-height: 95vh;
-            }
-
-            .modal-header {
-                padding: 1.25rem 1rem;
-            }
-
-            .modal-header h2 {
-                font-size: 1.125rem;
-            }
-
-            .modal-body {
-                padding: 1rem;
-            }
-
-            /* Transaction Grid - Scrollable */
-            .transaction-grid {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                margin-top: 1rem;
-            }
-
-            .grid-table {
-                min-width: 1200px; /* Wide table */
-                font-size: 0.75rem;
-            }
-
-            .grid-table th,
-            .grid-table td {
-                padding: 0.5rem 0.375rem;
-            }
-
-            .btn-edit-tx,
-            .btn-save-tx,
-            .btn-cancel-tx {
-                padding: 0.375rem 0.5rem;
-                font-size: 0.75rem;
-            }
-
-            .add-transaction-btn {
-                padding: 0.625rem 1.25rem;
-                font-size: 0.875rem;
-            }
-
-            /* Add Transaction Form */
-            .add-tx-form {
-                padding: 1.25rem;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-                gap: 0.75rem;
-            }
-
-            .form-group input,
-            .form-group select,
-            .form-group textarea {
-                padding: 0.625rem 0.75rem;
-                font-size: 0.875rem;
-            }
-
-            .form-actions {
-                flex-direction: column;
-            }
-
-            .btn-primary,
-            .btn-secondary {
-                width: 100%;
-                padding: 0.875rem 1.25rem;
-                font-size: 0.875rem;
-            }
-
-            /* Request Cards */
-            .request-card {
-                padding: 1.25rem;
-            }
-
-            .request-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.75rem;
-            }
-
-            .request-type-badge {
-                font-size: 0.6875rem;
-            }
-
-            .request-actions {
-                width: 100%;
-                flex-direction: column;
-            }
-
-            .btn-approve,
-            .btn-reject {
-                width: 100%;
-                padding: 0.625rem 1rem;
-                font-size: 0.875rem;
-            }
-
-            /* Shares Deduction Form */
-            #shares-deduction-section > div {
-                max-width: 100%;
-            }
-
-            #shares-deduction-section > div > div {
-                padding: 1.5rem 1.25rem;
-            }
-
-            #shares-deduction-section h2 {
-                font-size: 1.25rem;
-            }
-
-            #shares-deduction-section p {
-                font-size: 0.875rem;
-            }
-
-            #deductionResults {
-                padding: 0.875rem;
-                font-size: 0.875rem;
-            }
-
-            /* Shares Deduction - Header Card */
-            #shares-deduction-section > div > div:first-child {
-                padding: 1.5rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child h2 {
-                font-size: 1.375rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child p {
-                font-size: 0.8125rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child > div:first-child {
-                flex-direction: column !important;
-                text-align: center !important;
-            }
-
-            #shares-deduction-section > div > div:first-child span {
-                font-size: 2.5rem !important;
-            }
-
-            /* Stats Overview */
-            #shares-deduction-section > div > div:nth-child(2) {
-                grid-template-columns: 1fr !important;
-                gap: 0.875rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(2) > div {
-                padding: 1.25rem !important;
-            }
-
-            /* Form Card */
-            #shares-deduction-section > div > div:nth-child(3) {
-                padding: 1.5rem !important;
-            }
-
-            #shares-deduction-section form > div:first-child {
-                grid-template-columns: 1fr !important;
-                gap: 1.25rem !important;
-            }
-
-            #shares-deduction-section form input {
-                padding: 0.75rem 0.875rem !important;
-                font-size: 0.875rem !important;
-            }
-
-            #shares-deduction-section form label {
-                font-size: 0.8125rem !important;
-            }
-
-            #deductionPreview {
-                padding: 1rem !important;
-            }
-
-            #deductionPreview > div:last-child {
-                grid-template-columns: 1fr !important;
-                gap: 0.75rem !important;
-            }
-
-            #deductionPreview > div:last-child > div {
-                display: flex !important;
-                justify-content: space-between !important;
-                align-items: center !important;
-            }
-
-            #deductionPreview h4 {
-                font-size: 0.9375rem !important;
-            }
-
-            /* Buttons */
-            #shares-deduction-section form > div:last-child {
-                flex-direction: column !important;
-            }
-
-            #shares-deduction-section form button {
-                padding: 0.875rem 1rem !important;
-                font-size: 0.9375rem !important;
-            }
-
-            /* Info Card */
-            #shares-deduction-section > div > div:last-child {
-                padding: 1.5rem !important;
-            }
-
-            #shares-deduction-section > div > div:last-child h3 {
-                font-size: 1.125rem !important;
-            }
-
-            #shares-deduction-section > div > div:last-child ul {
-                font-size: 0.875rem !important;
-                line-height: 1.6 !important;
-            }
-
-            .empty-state {
-                padding: 2rem 1rem;
-                font-size: 0.875rem;
-            }
-
-            /* Shares Deduction Mobile Small */
-            #shares-deduction-section > div > div:first-child {
-                padding: 1.25rem 1rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child h2 {
-                font-size: 1.25rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child p {
-                font-size: 0.75rem !important;
-            }
-
-            #shares-deduction-section > div > div:first-child span {
-                font-size: 2rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(2) > div {
-                padding: 1rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(2) > div > div:first-child {
-                font-size: 0.75rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(2) > div > div:last-child {
-                font-size: 1.5rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(3) {
-                padding: 1.25rem 1rem !important;
-            }
-
-            #shares-deduction-section > div > div:nth-child(3) > div:first-child {
-                padding: 0.875rem 1rem !important;
-                font-size: 0.8125rem !important;
-            }
-
-            #shares-deduction-section form input {
-                padding: 0.75rem !important;
-                font-size: 0.8125rem !important;
-            }
-
-            #deductionPreview {
-                padding: 1rem 0.875rem !important;
-            }
-
-            #deductionPreview h4 {
-                font-size: 0.875rem !important;
-            }
-
-            #deductionPreview > div:last-child > div > div:first-child {
-                font-size: 0.6875rem !important;
-            }
-
-            #deductionPreview > div:last-child > div > div:last-child {
-                font-size: 1.25rem !important;
-            }
-
-            #shares-deduction-section form button {
-                padding: 0.875rem !important;
-                font-size: 0.875rem !important;
-            }
-
-            #shares-deduction-section > div > div:last-child {
-                padding: 1.25rem 1rem !important;
-            }
-
-            #shares-deduction-section > div > div:last-child h3 {
-                font-size: 1rem !important;
-            }
-
-            #shares-deduction-section > div > div:last-child ul {
-                font-size: 0.8125rem !important;
-                line-height: 1.5 !important;
-                padding-left: 1rem !important;
-            }
-        }
-
-        @media (max-width: 480px) {
-            /* Stats Grid - 1 column on mobile */
-            .stats-grid {
-                grid-template-columns: 1fr;
-                gap: 0.875rem;
-            }
-
-            .stat-card {
-                padding: 1.25rem;
-            }
-
-            .stat-label {
-                font-size: 0.6875rem;
-            }
-
-            .stat-value {
-                font-size: 1.75rem;
-            }
-
-            /* Navigation Tabs */
-            .nav-tab {
-                padding: 0.75rem 1rem;
-                font-size: 0.8125rem;
-            }
-
-            /* Modal */
-            .modal-overlay {
-                padding: 0;
-            }
-
-            .modal-content {
-                border-radius: 0;
-                max-height: 100vh;
-            }
-
-            .modal-header {
-                padding: 1rem 0.875rem;
-            }
-
-            .modal-header h2 {
-                font-size: 1rem;
-            }
-
-            .modal-close {
-                font-size: 1.25rem;
-            }
-
-            .modal-body {
-                padding: 0.875rem;
-            }
-
-            .grid-table {
-                font-size: 0.6875rem;
-            }
-
-            .add-transaction-btn {
-                width: 100%;
-                padding: 0.75rem 1rem;
-            }
-
-            .add-tx-form {
-                padding: 1rem;
-            }
-
-            .add-tx-form h3 {
-                font-size: 1rem;
-                margin-bottom: 1rem;
-            }
-
-            /* Shares Deduction */
-            #shares-deduction-section > div > div {
-                padding: 1.25rem 1rem;
-            }
-
-            #shares-deduction-section h2 {
-                font-size: 1.125rem;
-            }
-
-            #deductionResults h3 {
-                font-size: 1rem;
-            }
+            color: var(--gray-800);
         }
     </style>
 </head>
 <body>
-    <div class="app-container">
-        <!-- Sidebar Overlay for Mobile -->
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
-        
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <div class="brand-icon">👑</div>
-                <div class="brand-text">
-                    <h2>Admin Panel</h2>
-                    <p>Coop Union</p>
-                </div>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">ADMIN MENU</div>
-                <nav class="sidebar-menu">
-                    <a href="#" class="sidebar-link" data-page="dashboard">
-                        <span class="sidebar-icon">📊</span>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="#" class="sidebar-link" data-page="members">
-                        <span class="sidebar-icon">👥</span>
-                        <span>Members</span>
-                    </a>
-                    <a href="#" class="sidebar-link" data-page="bulk-import">
-                        <span class="sidebar-icon">📤</span>
-                        <span>Bulk Import</span>
-                    </a>
-                    <a href="#" class="sidebar-link" data-page="shares-deduction">
-                        <span class="sidebar-icon">💰</span>
-                        <span>Shares Deduction</span>
-                    </a>
-                    <a href="#" class="sidebar-link" data-page="transactions">
-                        <span class="sidebar-icon">📝</span>
-                        <span>All Transactions</span>
-                    </a>
-                    <a href="#" class="sidebar-link" data-page="requests">
-                        <span class="sidebar-icon">📋</span>
-                        <span>Pending Requests</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="sidebar-footer">
-                <button class="btn-logout" id="logoutBtn">Logout</button>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <div class="main-wrapper">
-            <header class="top-bar">
-                <div class="top-bar-left">
-                    <button class="menu-toggle" id="menuToggle">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </button>
-                    <div class="page-title-section">
-                        <h1 id="pageTitle">Dashboard</h1>
-                    </div>
-                </div>
-                <div class="top-bar-right">
-                    <span id="adminName">Admin</span>
-                </div>
-            </header>
-
-            <main class="main-content">
-                <!-- Dashboard Section -->
-                <section id="dashboard-section" class="page-section active">
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-label">Total Members</div>
-                            <div class="stat-value" id="statMembers">0</div>
-                        </div>
-                        <div class="stat-card purple">
-                            <div class="stat-label">Total Shares</div>
-                            <div class="stat-value" id="statShares">₦0</div>
-                        </div>
-                        <div class="stat-card orange">
-                            <div class="stat-label">Total Loans</div>
-                            <div class="stat-value" id="statLoans">₦0</div>
-                        </div>
-                        <div class="stat-card green">
-                            <div class="stat-label">Total Savings</div>
-                            <div class="stat-value" id="statSavings">₦0</div>
-                        </div>
-                        <div class="stat-card cyan">
-                            <div class="stat-label">Total Deposits</div>
-                            <div class="stat-value" id="statDeposits">₦0</div>
-                        </div>
-                        <div class="stat-card red">
-                            <div class="stat-label">Pending Requests</div>
-                            <div class="stat-value" id="statPending">0</div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Members Section -->
-                <section id="members-section" class="page-section">
-                    <div class="search-box">
-                        <input type="text" id="memberSearch" class="search-input" placeholder="Search by name or member ID...">
-                    </div>
-
-                    <div class="members-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Member ID</th>
-                                    <th>Full Name</th>
-                                    <th>Society</th>
-                                    <th>Email</th>
-                                    <th>Shares</th>
-                                    <th>Loans</th>
-                                    <th>Savings</th>
-                                    <th>Deposits</th>
-                                </tr>
-                            </thead>
-                            <tbody id="membersTableBody">
-                                <tr>
-                                    <td colspan="8" style="text-align: center; padding: 2rem;">Loading...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Bulk Import Section -->
-                <section id="bulk-import-section" class="page-section">
-                    <div style="max-width: 800px; margin: 0 auto;">
-                        <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-                            <h2 style="margin-bottom: 1rem;">📤 Bulk Import Historical Transactions</h2>
-                            <p style="color: var(--gray-600); margin-bottom: 2rem;">
-                                Upload historical transaction data from physical cards using a CSV file.
-                            </p>
-
-                            <!-- Download Template -->
-                            <div style="background: rgba(37, 99, 235, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid var(--blue-primary);">
-                                <h3 style="margin-bottom: 0.5rem;">Step 1: Download Template</h3>
-                                <p style="color: var(--gray-600); margin-bottom: 1rem;">Download the CSV template and fill in your data.</p>
-                                <button onclick="downloadTemplate()" class="btn-primary">
-                                    ⬇️ Download CSV Template
-                                </button>
-                            </div>
-
-                            <!-- Upload Section -->
-                            <div style="background: rgba(16, 185, 129, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid #10b981;">
-                                <h3 style="margin-bottom: 0.5rem;">Step 2: Upload Your CSV</h3>
-                                <p style="color: var(--gray-600); margin-bottom: 1rem;">Select your filled CSV file to import.</p>
-                                
-                                <input type="file" id="csvFileInput" accept=".csv" style="margin-bottom: 1rem; padding: 0.5rem; border: 2px dashed var(--gray-300); border-radius: 8px; width: 100%;">
-                                
-                                <button onclick="uploadCSV()" class="btn-primary" style="width: 100%;">
-                                    📤 Upload and Import
-                                </button>
-                            </div>
-
-                            <!-- Import Results -->
-                            <div id="importResults" style="display: none;"></div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Requests Section -->
-                <section id="requests-section" class="page-section">
-                    <div id="requestsContainer" class="requests-grid">
-                        <div class="empty-state">Loading requests...</div>
-                    </div>
-                </section>
-
-                <!-- All Transactions Section -->
-                <section id="transactions-section" class="page-section">
-                    <div class="search-box">
-                        <input type="text" id="transactionSearch" class="search-input" placeholder="Search by member name, ID, module, or description...">
-                    </div>
-                    
-                    <div class="members-table">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Member</th>
-                                    <th>Member ID</th>
-                                    <th>Society</th>
-                                    <th>Module</th>
-                                    <th>Type</th>
-                                    <th>Amount</th>
-                                    <th>Balance After</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                            <tbody id="allTransactionsBody">
-                                <tr>
-                                    <td colspan="9" style="text-align: center; padding: 2rem;">Loading...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Shares Deduction Section -->
-                <section id="shares-deduction-section" class="page-section">
-                    <div style="max-width: 900px; margin: 0 auto;">
-                        <!-- Header Card -->
-                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3); color: white; position: relative; overflow: hidden;">
-                            <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
-                            <div style="position: relative; z-index: 1;">
-                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                                    <span style="font-size: 3rem;">💰</span>
-                                    <div>
-                                        <h2 style="margin: 0; font-size: 1.75rem; font-weight: 700;">Shares Deduction</h2>
-                                        <p style="margin: 0.25rem 0 0 0; opacity: 0.9;">Deduct a specified amount from all members' shares balances</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Stats Overview -->
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
-                            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 4px solid #667eea;">
-                                <div style="color: var(--gray-600); font-size: 0.875rem; margin-bottom: 0.5rem;">Total Members</div>
-                                <div style="font-size: 2rem; font-weight: 700; color: #667eea;" id="totalMembersCount">0</div>
-                            </div>
-                            <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border-left: 4px solid #10b981;">
-                                <div style="color: var(--gray-600); font-size: 0.875rem; margin-bottom: 0.5rem;">Total Shares Balance</div>
-                                <div style="font-size: 2rem; font-weight: 700; color: #10b981;" id="totalSharesBalance">₦0</div>
-                            </div>
-                        </div>
-
-                        <!-- Deduction Form Card -->
-                        <div style="background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
-                            <div style="background: rgba(102, 126, 234, 0.1); padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid #667eea;">
-                                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                    <span style="font-size: 1.5rem;">⚠️</span>
-                                    <p style="margin: 0; color: var(--gray-700); font-size: 0.9375rem;"><strong>Important:</strong> This action will deduct the specified amount from ALL members' shares balances. Make sure the amount and date are correct before proceeding.</p>
-                                </div>
-                            </div>
-                            
-                            <form id="sharesDeductionForm">
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
-                                    <div class="form-group">
-                                        <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">
-                                            📅 Meeting Date
-                                        </label>
-                                        <input type="date" id="meetingDate" required style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s;">
-                                    </div>
-                                    
-                                    <div class="form-group">
-                                        <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">
-                                            💵 Amount to Deduct (₦)
-                                        </label>
-                                        <input type="number" id="deductAmount" step="0.01" min="0.01" required placeholder="e.g., 50" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s;">
-                                    </div>
-                                </div>
-                                
-                                <div class="form-group" style="margin-bottom: 1.5rem;">
-                                    <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">
-                                        📝 Description
-                                    </label>
-                                    <input type="text" id="deductDescription" required placeholder="e.g., Monthly cooperative fee" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s;">
-                                    <p style="font-size: 0.75rem; color: var(--gray-500); margin: 0.5rem 0 0 0;">This description will appear on members' transaction records</p>
-                                </div>
-
-                                <!-- Preview Calculation -->
-                                <div id="deductionPreview" style="display: none; background: rgba(16, 185, 129, 0.1); padding: 1.25rem; border-radius: 10px; margin-bottom: 1.5rem; border: 2px solid rgba(16, 185, 129, 0.3);">
-                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                                        <span style="font-size: 1.5rem;">💡</span>
-                                        <h4 style="margin: 0; color: var(--gray-900); font-size: 1rem;">Deduction Preview</h4>
-                                    </div>
-                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
-                                        <div>
-                                            <div style="font-size: 0.75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Members Affected</div>
-                                            <div style="font-size: 1.5rem; font-weight: 700; color: #10b981;" id="previewMemberCount">0</div>
-                                        </div>
-                                        <div>
-                                            <div style="font-size: 0.75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Amount Per Member</div>
-                                            <div style="font-size: 1.5rem; font-weight: 700; color: #667eea;" id="previewAmount">₦0</div>
-                                        </div>
-                                        <div>
-                                            <div style="font-size: 0.75rem; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Total Deduction</div>
-                                            <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;" id="previewTotal">₦0</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="form-error" id="deductError" style="display: none; color: #ef4444; font-size: 0.875rem; padding: 0.875rem 1rem; background: #fee2e2; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; border-left: 4px solid #ef4444;"></div>
-                                
-                                <div style="display: flex; gap: 1rem;">
-                                    <button type="button" id="previewBtn" style="flex: 1; background: white; color: #667eea; border: 2px solid #667eea; padding: 1rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s;">
-                                        👁️ Preview Deduction
-                                    </button>
-                                    <button type="submit" style="flex: 2; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 1rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
-                                        ✅ Execute Deduction
-                                    </button>
-                                </div>
-                            </form>
-                            
-                            <!-- Results Display -->
-                            <div id="deductionResults" style="display: none; margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 12px; border: 2px solid rgba(16, 185, 129, 0.3);">
-                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                                    <span style="font-size: 2rem;">✅</span>
-                                    <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--gray-900);">Deduction Completed Successfully</h3>
-                                </div>
-                                <div id="resultsContent"></div>
-                            </div>
-                        </div>
-
-                        <!-- Info Card -->
-                        <div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 2rem; border-radius: 16px; margin-top: 2rem; color: white; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);">
-                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                                <span style="font-size: 2rem;">📌</span>
-                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;">How Shares Deduction Works</h3>
-                            </div>
-                            <ul style="margin: 0; padding-left: 1.5rem; line-height: 1.8; font-size: 0.9375rem;">
-                                <li>The specified amount will be deducted from each member's shares balance</li>
-                                <li>A debit transaction will be recorded for every member</li>
-                                <li>Members will see the deduction on their transaction history</li>
-                                <li>The deduction date and description will be saved for record-keeping</li>
-                                <li>Members with insufficient balance will be flagged in the results</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </main>
+    <!-- Admin Header with Navigation -->
+    <div class="admin-header">
+        <h1>📊 Admin Dashboard</h1>
+        <p>Welcome back! Here's an overview of your cooperative system</p>
+        <div class="admin-nav">
+            <a href="/pages/admin.html" class="active">📊 Dashboard</a>
+            <a href="/pages/admin-members.html">👥 Members</a>
+            <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+            <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
+            <a href="/pages/admin-transactions.html">📋 All Transactions</a>
+            <a href="/pages/admin-requests.html">⚠️ Requests</a>
+            <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
         </div>
     </div>
 
-    <!-- Member Detail Modal -->
-    <div id="memberModal" class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h2 id="modalMemberName">View Member Card</h2>
-                    <p id="modalMemberId" style="color: var(--gray-600);">MEM-000</p>
-                </div>
-                <button class="modal-close" onclick="closeMemberModal()">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="transaction-grid">
-                    <table class="grid-table" id="transactionGrid">
-                        <thead>
-                            <tr>
-                                <th rowspan="2">No</th>
-                                <th rowspan="2">Date</th>
-                                <th colspan="3" class="module-header">Shares</th>
-                                <th colspan="3" class="module-header">Loans</th>
-                                <th colspan="3" class="module-header">Savings</th>
-                                <th colspan="3" class="module-header">Deposits</th>
-                                <th rowspan="2">Edit</th>
-                            </tr>
-                            <tr>
-                                <th class="credit-col">Credit</th>
-                                <th class="debit-col">Debit</th>
-                                <th class="balance-col">Balance</th>
-                                <th class="credit-col">Credit</th>
-                                <th class="debit-col">Debit</th>
-                                <th class="balance-col">Balance</th>
-                                <th class="credit-col">Credit</th>
-                                <th class="debit-col">Debit</th>
-                                <th class="balance-col">Balance</th>
-                                <th class="credit-col">Credit</th>
-                                <th class="debit-col">Debit</th>
-                                <th class="balance-col">Balance</th>
-                            </tr>
-                        </thead>
-                        <tbody id="transactionGridBody">
-                            <tr>
-                                <td colspan="14" style="text-align: center; padding: 2rem;">Loading transactions...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <button class="add-transaction-btn" onclick="addNewMeetingDay()">+ Add New Meeting Day</button>
-            </div>
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Members</div>
+            <div class="stat-value" id="totalMembers">0</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-label">Total Shares</div>
+            <div class="stat-value" id="totalShares">₦0.00</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-label">Total Savings</div>
+            <div class="stat-value" id="totalSavings">₦0.00</div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-label">Total Loans</div>
+            <div class="stat-value" id="totalLoans">₦0.00</div>
+        </div>
+        <div class="stat-card cyan">
+            <div class="stat-label">Total Deposits</div>
+            <div class="stat-value" id="totalDeposits">₦0.00</div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" id="pendingRequests">0</div>
         </div>
     </div>
 

@@ -270,6 +270,7 @@ def get_dashboard_stats(
 @router.get("/members/{user_id}", response_model=schemas.MemberDetailOut)
 def get_member_detail(
     user_id: int,
+    limit: int = 100,  # Allow customizable limit (default 100)
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
 ):
@@ -286,10 +287,10 @@ def get_member_detail(
     ).all()
     balances = {acc.module.value: acc.balance for acc in accounts}
     
-    # Get recent transactions (limited to 50 for speed, sorted by most recent first)
+    # Get recent transactions (customizable limit, sorted by most recent first)
     transactions = db.query(models.Transaction).filter(
         models.Transaction.user_id == user_id
-    ).order_by(models.Transaction.created_at.desc()).limit(50).all()
+    ).order_by(models.Transaction.created_at.desc()).limit(min(limit, 500)).all()  # Max 500
     
     return schemas.MemberDetailOut(
         user=schemas.UserBasicOut(
@@ -364,6 +365,17 @@ def admin_manual_transaction(
         description=req.description or f"Manual {req.tx_type} by admin",
         balance_after=account.balance
     )
+    
+    # If created_at is provided (during edit), use it to preserve original date
+    if req.created_at:
+        try:
+            from datetime import datetime, timezone
+            # Parse ISO format date string
+            tx.created_at = datetime.fromisoformat(req.created_at.replace('Z', '+00:00'))
+        except (ValueError, AttributeError):
+            # If parsing fails, use current time
+            pass
+    
     db.add(tx)
     db.commit()
     db.refresh(tx)
@@ -1011,3 +1023,57 @@ MEM-002,2026-01-15,200,0,0,0,0,0,0,0,Initial shares contribution"""
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=transaction_import_template.csv"}
     )
+
+
+# ── Delete a transaction ──────────────────────────────────────────────────────
+
+@router.delete("/transactions/{transaction_id}")
+def delete_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),
+):
+    """Delete a transaction and adjust account balance accordingly (admin only)"""
+    
+    # Get the transaction
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.id == transaction_id
+    ).first()
+    
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Get the account
+    account = db.query(models.Account).filter(
+        models.Account.user_id == transaction.user_id,
+        models.Account.module == transaction.module
+    ).first()
+    
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    
+    # Reverse the transaction effect on balance
+    if transaction.tx_type == models.TxType.credit:
+        # Was a credit, so remove it (subtract from balance)
+        account.balance = round(account.balance - transaction.amount, 2)
+    else:  # debit
+        # Was a debit, so add it back (add to balance)
+        account.balance = round(account.balance + transaction.amount, 2)
+    
+    # Check for negative balance
+    if account.balance < 0:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Cannot delete transaction: would result in negative balance (₦{account.balance})"
+        )
+    
+    # Delete the transaction
+    db.delete(transaction)
+    db.commit()
+    
+    return {
+        "message": "Transaction deleted successfully",
+        "deleted_amount": transaction.amount,
+        "deleted_type": transaction.tx_type.value,
+        "new_balance": account.balance
+    }

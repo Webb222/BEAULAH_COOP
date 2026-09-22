@@ -412,6 +412,16 @@
                         </table>
                     </div>
 
+                    <!-- Load More Button -->
+                    <div id="loadMoreContainer" style="text-align: center; margin-top: 1.5rem; display: none;">
+                        <button id="loadMoreBtn" class="btn-primary" style="padding: 0.75rem 2rem; font-size: 1rem;">
+                            📊 Load More Transactions
+                        </button>
+                        <p style="margin-top: 0.5rem; color: var(--gray-600); font-size: 0.875rem;">
+                            Showing <span id="rowsShown">0</span> of <span id="totalRows">0</span> rows
+                        </p>
+                    </div>
+
                     <!-- Scroll hint for mobile -->
                     <div class="scroll-hint">
                         👈 Swipe left or right to see all columns 👉
@@ -470,6 +480,11 @@
             }).format(amount);
         }
 
+        // Pagination state
+        let allGroupedData = [];
+        let currentlyShown = 0;
+        const ROWS_PER_PAGE = 20;
+
         // Load transaction card data
         async function loadTransactionCard() {
             if (!checkAuth()) return;
@@ -498,7 +513,7 @@
                 document.getElementById('sidebarUserName').textContent = data.user.full_name;
                 document.getElementById('sidebarMemberId').textContent = `ID: ${data.user.member_id}`;
 
-                // Render transactions
+                // Render transactions with pagination
                 renderTransactionCard(data.transactions, data.balances);
 
             } catch (error) {
@@ -528,73 +543,151 @@
                         </td>
                     </tr>
                 `;
+                document.getElementById('loadMoreContainer').style.display = 'none';
                 return;
             }
 
-            // Group by date
-            const byDate = {};
+            // Group transactions by date (EXACT SAME LOGIC AS ADMIN PAGE)
+            const grouped = {};
             transactions.forEach(tx => {
-                const date = new Date(tx.created_at).toISOString().split('T')[0];
-                if (!byDate[date]) {
-                    byDate[date] = {
-                        shares: { credit: 0, debit: 0 },
-                        loans: { credit: 0, debit: 0 },
-                        savings: { credit: 0, debit: 0 },
-                        deposits: { credit: 0, debit: 0 }
-                    };
-                }
-
-                const module = tx.module;
-                const amount = parseFloat(tx.amount);
-
-                if (tx.tx_type === 'credit') {
-                    byDate[date][module].credit += amount;
-                } else {
-                    byDate[date][module].debit += amount;
-                }
-            });
-
-            // Sort dates (newest first)
-            const sortedDates = Object.keys(byDate).sort().reverse();
-
-            // Render rows
-            const rows = sortedDates.map((date, index) => {
-                const data = byDate[date];
-                const formattedDate = new Date(date).toLocaleDateString('en-GB', {
+                const txDate = new Date(tx.created_at);
+                const dateKey = txDate.toLocaleDateString('en-GB', {
                     day: '2-digit',
                     month: 'short',
                     year: 'numeric'
                 });
+                
+                if (!grouped[dateKey]) {
+                    grouped[dateKey] = {
+                        date: dateKey,
+                        time: txDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+                        shares: { credit: 0, debit: 0, balance: 0 },
+                        loans: { credit: 0, debit: 0, balance: 0 },
+                        savings: { credit: 0, debit: 0, balance: 0 },
+                        deposits: { credit: 0, debit: 0, balance: 0 },
+                        transactions: []
+                    };
+                }
+
+                const sessionData = grouped[dateKey];
+                sessionData.transactions.push(tx);
+
+                // Aggregate amounts
+                if (tx.module === 'shares') {
+                    if (tx.tx_type === 'credit') sessionData.shares.credit += tx.amount;
+                    else sessionData.shares.debit += tx.amount;
+                } else if (tx.module === 'loans') {
+                    if (tx.tx_type === 'credit') sessionData.loans.credit += tx.amount;
+                    else sessionData.loans.debit += tx.amount;
+                } else if (tx.module === 'savings') {
+                    if (tx.tx_type === 'credit') sessionData.savings.credit += tx.amount;
+                    else sessionData.savings.debit += tx.amount;
+                } else if (tx.module === 'deposits') {
+                    if (tx.tx_type === 'credit') sessionData.deposits.credit += tx.amount;
+                    else sessionData.deposits.debit += tx.amount;
+                }
+            });
+
+            // For each grouped date, set SHARES balance from the MOST RECENT transaction
+            Object.values(grouped).forEach(sessionData => {
+                // Sort transactions by created_at to find the most recent
+                const sortedTxs = sessionData.transactions.sort((a, b) => 
+                    new Date(b.created_at) - new Date(a.created_at)
+                );
+                
+                // ONLY shares uses balance_after (cumulative)
+                const latestSharesTx = sortedTxs.find(tx => tx.module === 'shares');
+                if (latestSharesTx) {
+                    sessionData.shares.balance = latestSharesTx.balance_after;
+                }
+            });
+
+            // Convert to array and sort by most recent first
+            allGroupedData = Object.values(grouped).sort((a, b) => {
+                const dateA = new Date(a.transactions[0].created_at);
+                const dateB = new Date(b.transactions[0].created_at);
+                return dateB - dateA;
+            });
+
+            // Reset pagination
+            currentlyShown = 0;
+            
+            // Initial render (first page)
+            renderNextPage();
+        }
+
+        function renderNextPage() {
+            const tbody = document.getElementById('transactionCardBody');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            const rowsShown = document.getElementById('rowsShown');
+            const totalRows = document.getElementById('totalRows');
+
+            // Calculate how many more rows to show
+            const endIndex = Math.min(currentlyShown + ROWS_PER_PAGE, allGroupedData.length);
+            const dataToRender = allGroupedData.slice(currentlyShown, endIndex);
+
+            // Render rows (EXACT SAME LOGIC AS ADMIN PAGE)
+            const rows = dataToRender.map((sessionData, relativeIndex) => {
+                const actualIndex = currentlyShown + relativeIndex;
+                
+                // Calculate NET balance for non-shares modules (Credit - Debit for that day only)
+                const loansNet = sessionData.loans.credit - sessionData.loans.debit;
+                const savingsNet = sessionData.savings.credit - sessionData.savings.debit;
+                const depositsNet = sessionData.deposits.credit - sessionData.deposits.debit;
 
                 return `
                     <tr>
-                        <td>${index + 1}</td>
-                        <td style="white-space: nowrap;">${formattedDate}</td>
+                        <td>${actualIndex + 1}</td>
+                        <td style="white-space: nowrap;">${sessionData.date}</td>
                         
-                        <!-- Shares -->
-                        <td class="credit-col">${data.shares.credit > 0 ? formatCurrency(data.shares.credit) : '-'}</td>
-                        <td class="debit-col">${data.shares.debit > 0 ? formatCurrency(data.shares.debit) : '-'}</td>
-                        <td class="balance-col">${formatCurrency(currentBalances.shares || 0)}</td>
+                        <!-- Shares: Shows cumulative balance -->
+                        <td class="credit-col">${sessionData.shares.credit > 0 ? formatCurrency(sessionData.shares.credit) : '-'}</td>
+                        <td class="debit-col">${sessionData.shares.debit > 0 ? formatCurrency(sessionData.shares.debit) : '-'}</td>
+                        <td class="balance-col">${sessionData.shares.balance > 0 ? formatCurrency(sessionData.shares.balance) : '-'}</td>
                         
-                        <!-- Loans -->
-                        <td class="credit-col">${data.loans.credit > 0 ? formatCurrency(data.loans.credit) : '-'}</td>
-                        <td class="debit-col">${data.loans.debit > 0 ? formatCurrency(data.loans.debit) : '-'}</td>
-                        <td class="balance-col">${formatCurrency(currentBalances.loans || 0)}</td>
+                        <!-- Loans: Shows net (Credit - Debit) for that day -->
+                        <td class="credit-col">${sessionData.loans.credit > 0 ? formatCurrency(sessionData.loans.credit) : '-'}</td>
+                        <td class="debit-col">${sessionData.loans.debit > 0 ? formatCurrency(sessionData.loans.debit) : '-'}</td>
+                        <td class="balance-col">${loansNet !== 0 ? formatCurrency(Math.abs(loansNet)) : '-'}</td>
                         
-                        <!-- Savings -->
-                        <td class="credit-col">${data.savings.credit > 0 ? formatCurrency(data.savings.credit) : '-'}</td>
-                        <td class="debit-col">${data.savings.debit > 0 ? formatCurrency(data.savings.debit) : '-'}</td>
-                        <td class="balance-col">${formatCurrency(currentBalances.savings || 0)}</td>
+                        <!-- Savings: Shows net (Credit - Debit) for that day -->
+                        <td class="credit-col">${sessionData.savings.credit > 0 ? formatCurrency(sessionData.savings.credit) : '-'}</td>
+                        <td class="debit-col">${sessionData.savings.debit > 0 ? formatCurrency(sessionData.savings.debit) : '-'}</td>
+                        <td class="balance-col">${savingsNet !== 0 ? formatCurrency(Math.abs(savingsNet)) : '-'}</td>
                         
-                        <!-- Deposits -->
-                        <td class="credit-col">${data.deposits.credit > 0 ? formatCurrency(data.deposits.credit) : '-'}</td>
-                        <td class="debit-col">${data.deposits.debit > 0 ? formatCurrency(data.deposits.debit) : '-'}</td>
-                        <td class="balance-col">${formatCurrency(currentBalances.deposits || 0)}</td>
+                        <!-- Deposits: Shows net (Credit - Debit) for that day -->
+                        <td class="credit-col">${sessionData.deposits.credit > 0 ? formatCurrency(sessionData.deposits.credit) : '-'}</td>
+                        <td class="debit-col">${sessionData.deposits.debit > 0 ? formatCurrency(sessionData.deposits.debit) : '-'}</td>
+                        <td class="balance-col">${depositsNet !== 0 ? formatCurrency(Math.abs(depositsNet)) : '-'}</td>
                     </tr>
                 `;
             }).join('');
 
-            tbody.innerHTML = rows;
+            // Append or replace rows
+            if (currentlyShown === 0) {
+                tbody.innerHTML = rows;
+            } else {
+                tbody.insertAdjacentHTML('beforeend', rows);
+            }
+
+            // Update pagination state
+            currentlyShown = endIndex;
+
+            // Update UI
+            rowsShown.textContent = currentlyShown;
+            totalRows.textContent = allGroupedData.length;
+
+            // Show/hide load more button
+            if (currentlyShown < allGroupedData.length) {
+                loadMoreContainer.style.display = 'block';
+                loadMoreBtn.disabled = false;
+                loadMoreBtn.textContent = `📊 Load More Transactions (${allGroupedData.length - currentlyShown} remaining)`;
+            } else {
+                loadMoreContainer.style.display = 'block';
+                loadMoreBtn.disabled = true;
+                loadMoreBtn.textContent = '✅ All Transactions Loaded';
+            }
         }
 
         // Initialize
@@ -637,6 +730,14 @@
 
             // Load data
             loadTransactionCard();
+
+            // Load More button
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            if (loadMoreBtn) {
+                loadMoreBtn.addEventListener('click', () => {
+                    renderNextPage();
+                });
+            }
         });
     </script>
 </body>

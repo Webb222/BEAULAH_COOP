@@ -3,15 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beulah Cooperative Society</title>
+    <title>Beulah Cooperative Society - Building Financial Freedom Together</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #2563eb;
             --primary-dark: #1e40af;
+            --primary-light: #3b82f6;
             --accent: #10b981;
-            --text-dark: #1f2937;
+            --accent-dark: #059669;
+            --orange: #f59e0b;
+            --purple: #8b5cf6;
+            --text-dark: #111827;
+            --text-gray: #4b5563;
             --text-light: #6b7280;
             --bg-light: #f9fafb;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
         }
         
         * {
@@ -25,7 +35,7 @@
         }
         
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             line-height: 1.6;
             color: var(--text-dark);
             overflow-x: hidden;
@@ -33,296 +43,579 @@
             -moz-osx-font-smoothing: grayscale;
         }
         
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            padding: 1rem 0;
+        /* Navigation */
+        .navbar {
             position: fixed;
-            width: 100%;
             top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
             z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         }
         
         .nav-container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 1rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         
         .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
             font-size: 1.5rem;
-            font-weight: 700;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
         }
         
-        .nav-buttons {
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 10px;
             display: flex;
-            gap: 1rem;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-link {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.9375rem;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary);
         }
         
         .btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
+            padding: 0.75rem 1.75rem;
+            border-radius: 10px;
             text-decoration: none;
             font-weight: 600;
             transition: all 0.3s ease;
             border: none;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 0.9375rem;
             display: inline-block;
             text-align: center;
-            min-height: 44px; /* Better touch target for mobile */
-            line-height: 1.4;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
         }
         
         .btn-outline {
             background: transparent;
-            color: white;
-            border: 2px solid white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
         }
         
         .btn-outline:hover {
-            background: white;
-            color: var(--primary);
-        }
-        
-        .btn-solid {
-            background: white;
-            color: var(--primary);
-        }
-        
-        .btn-solid:hover {
-            background: var(--accent);
+            background: var(--primary);
             color: white;
         }
         
         /* Hero Section */
         .hero {
             margin-top: 80px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
             padding: 6rem 2rem;
-            text-align: center;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 50%, var(--accent) 100%);
+            opacity: 0.95;
         }
         
         .hero-content {
+            position: relative;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            color: white;
+        }
+        
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #ffffff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-text p {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            opacity: 0.95;
+            margin-bottom: 2.5rem;
+        }
+        
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-hero {
+            padding: 1rem 2.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+        
+        .btn-white {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-outline-white {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-outline-white:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: white;
+        }
+        
+        .hero-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hero-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+        }
+        
+        .hero-card-title {
+            color: var(--text-dark);
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .balance-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+        
+        .balance-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .icon-blue { background: rgba(37, 99, 235, 0.1); }
+        .icon-orange { background: rgba(245, 158, 11, 0.1); }
+        .icon-green { background: rgba(16, 185, 129, 0.1); }
+        .icon-purple { background: rgba(139, 92, 246, 0.1); }
+        
+        .balance-amount {
+            color: var(--text-dark);
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 6rem 2rem;
+            background: var(--bg-white);
+        }
+        
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem;
+        }
+        
+        .section-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+        
+        .section-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+        
+        .features-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+        
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+        
+        /* How It Works */
+        .how-it-works {
+            padding: 6rem 2rem;
+            background: var(--bg-light);
+        }
+        
+        .steps-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+        }
+        
+        .step-card {
+            text-align: center;
+            position: relative;
+        }
+        
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        .step-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+        
+        .step-card p {
+            color: var(--text-gray);
+            line-height: 1.7;
+        }
+        
+        /* CTA Section */
+        .cta {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        
+        .cta-content {
+            position: relative;
             max-width: 800px;
             margin: 0 auto;
         }
         
-        .hero h1 {
+        .cta h2 {
             font-size: 3rem;
             font-weight: 800;
             margin-bottom: 1.5rem;
             line-height: 1.2;
         }
         
-        .hero p {
-            font-size: 1.25rem;
-            margin-bottom: 2.5rem;
-            opacity: 0.95;
-        }
-        
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        
-        .btn-large {
-            padding: 1rem 2.5rem;
-            font-size: 1.125rem;
-            border-radius: 10px;
-        }
-        
-        .btn-primary {
-            background: var(--accent);
-            color: white;
-            border: 2px solid var(--accent);
-        }
-        
-        .btn-primary:hover {
-            background: #059669;
-            border-color: #059669;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-        }
-        
-        .btn-secondary {
-            background: white;
-            color: var(--primary);
-            border: 2px solid white;
-        }
-        
-        .btn-secondary:hover {
-            background: transparent;
-            color: white;
-            transform: translateY(-2px);
-        }
-        
-        /* Features Section */
-        .features {
-            padding: 5rem 2rem;
-            background: var(--bg-light);
-        }
-        
-        .section-title {
-            text-align: center;
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: var(--text-dark);
-        }
-        
-        .section-subtitle {
-            text-align: center;
-            font-size: 1.125rem;
-            color: var(--text-light);
-            margin-bottom: 4rem;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        
-        .features-grid {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-        
-        .feature-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            transition: all 0.3s ease;
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-        }
-        
-        .feature-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-            font-size: 1.75rem;
-        }
-        
-        .feature-card h3 {
-            font-size: 1.5rem;
-            margin-bottom: 0.75rem;
-            color: var(--text-dark);
-        }
-        
-        .feature-card p {
-            color: var(--text-light);
-            line-height: 1.7;
-        }
-        
-        /* CTA Section */
-        .cta {
-            padding: 5rem 2rem;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            text-align: center;
-        }
-        
-        .cta h2 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-        }
-        
         .cta p {
             font-size: 1.25rem;
             margin-bottom: 2.5rem;
             opacity: 0.95;
+            line-height: 1.7;
         }
         
         /* Footer */
         .footer {
             background: var(--text-dark);
-            color: white;
-            padding: 2rem;
-            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 3rem 2rem 2rem;
         }
         
-        .footer p {
-            opacity: 0.8;
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-desc {
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer-section h4 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-link {
+            display: block;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            margin-bottom: 0.75rem;
+            transition: color 0.3s;
+        }
+        
+        .footer-link:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dark);
         }
         
         /* Responsive */
-        @media (max-width: 768px) {
-            .nav-container {
-                padding: 0 1rem;
+        @media (max-width: 968px) {
+            .nav-links {
+                display: none;
             }
             
-            .logo {
-                font-size: 1.25rem;
-            }
-            
-            .nav-buttons {
-                gap: 0.5rem;
-            }
-            
-            .btn {
-                padding: 0.5rem 1rem;
-                font-size: 0.875rem;
+            .mobile-menu-btn {
+                display: block;
             }
             
             .hero {
                 padding: 4rem 1.5rem;
-                margin-top: 70px;
             }
             
-            .hero h1 {
-                font-size: 1.75rem;
-                margin-bottom: 1rem;
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
             }
             
-            .hero p {
-                font-size: 1rem;
-                margin-bottom: 2rem;
+            .hero-visual {
+                order: -1;
             }
             
-            .hero-buttons {
-                flex-direction: column;
-                gap: 0.75rem;
+            .hero-card {
+                max-width: 100%;
+                padding: 1.5rem;
             }
             
-            .btn-large {
-                width: 100%;
-                padding: 0.875rem 1.5rem;
-                font-size: 1rem;
+            .hero-text h1 {
+                font-size: 2.25rem;
+            }
+            
+            .hero-text p {
+                font-size: 1.0625rem;
+            }
+            
+            .hero-stats {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8125rem;
             }
             
             .features {
-                padding: 3rem 1.5rem;
-            }
-            
-            .section-title {
-                font-size: 1.75rem;
-                margin-bottom: 0.75rem;
-            }
-            
-            .section-subtitle {
-                font-size: 1rem;
-                margin-bottom: 2.5rem;
-                padding: 0 1rem;
+                padding: 4rem 1.5rem;
             }
             
             .features-grid {
@@ -331,27 +624,186 @@
             }
             
             .feature-card {
-                padding: 1.5rem;
+                padding: 2rem;
+            }
+            
+            .how-it-works {
+                padding: 4rem 1.5rem;
+            }
+            
+            .steps-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .cta {
+                padding: 4rem 1.5rem;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            .nav-container {
+                padding: 0.875rem 1rem;
+            }
+            
+            .logo {
+                font-size: 1.125rem;
+            }
+            
+            .logo-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+            }
+            
+            .hero {
+                padding: 3rem 1rem;
+                margin-top: 70px;
+            }
+            
+            .hero-card {
+                padding: 1.25rem;
+            }
+            
+            .hero-card-title {
+                font-size: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .balance-item {
+                padding: 0.875rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .balance-label {
+                font-size: 0.875rem;
+                gap: 0.5rem;
+            }
+            
+            .balance-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.875rem;
+            }
+            
+            .balance-amount {
+                font-size: 1rem;
+            }
+            
+            .hero-text h1 {
+                font-size: 1.75rem;
+                margin-bottom: 1rem;
+            }
+            
+            .hero-text p {
+                font-size: 0.9375rem;
+                margin-bottom: 2rem;
+            }
+            
+            .hero-stats {
+                grid-template-columns: 1fr;
+                gap: 0.875rem;
+                margin-top: 2rem;
+            }
+            
+            .stat-item {
+                padding: 0.75rem;
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 12px;
+            }
+            
+            .stat-number {
+                font-size: 1.75rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8125rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                width: 100%;
+                gap: 0.75rem;
+            }
+            
+            .btn-hero {
+                width: 100%;
+                padding: 0.875rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .features {
+                padding: 3rem 1rem;
+            }
+            
+            .section-badge {
+                font-size: 0.8125rem;
+                padding: 0.4rem 0.875rem;
+            }
+            
+            .section-title {
+                font-size: 1.75rem;
+                margin-bottom: 0.875rem;
+            }
+            
+            .section-subtitle {
+                font-size: 0.9375rem;
+                line-height: 1.6;
+            }
+            
+            .section-header {
+                margin-bottom: 2.5rem;
+            }
+            
+            .feature-card {
+                padding: 1.75rem;
             }
             
             .feature-icon {
-                width: 50px;
-                height: 50px;
-                font-size: 1.5rem;
-                margin-bottom: 1rem;
+                width: 60px;
+                height: 60px;
+                font-size: 1.75rem;
+                margin-bottom: 1.25rem;
             }
             
             .feature-card h3 {
                 font-size: 1.25rem;
-                margin-bottom: 0.5rem;
+                margin-bottom: 0.75rem;
             }
             
             .feature-card p {
                 font-size: 0.9375rem;
+                line-height: 1.6;
+            }
+            
+            .how-it-works {
+                padding: 3rem 1rem;
+            }
+            
+            .step-number {
+                width: 50px;
+                height: 50px;
+                font-size: 1.25rem;
+                margin-bottom: 1.25rem;
+            }
+            
+            .step-card h3 {
+                font-size: 1.25rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .step-card p {
+                font-size: 0.9375rem;
+                line-height: 1.6;
             }
             
             .cta {
-                padding: 3rem 1.5rem;
+                padding: 3rem 1rem;
             }
             
             .cta h2 {
@@ -360,27 +812,51 @@
             }
             
             .cta p {
-                font-size: 1rem;
+                font-size: 0.9375rem;
                 margin-bottom: 2rem;
+                line-height: 1.6;
             }
             
             .footer {
-                padding: 1.5rem 1rem;
-                font-size: 0.875rem;
+                padding: 2.5rem 1rem 1.5rem;
+            }
+            
+            .footer-brand {
+                font-size: 1.25rem;
+            }
+            
+            .footer-desc {
+                font-size: 0.9375rem;
+                line-height: 1.6;
+            }
+            
+            .footer-bottom {
+                font-size: 0.8125rem;
+                padding-top: 1.5rem;
             }
         }
         
-        @media (max-width: 480px) {
-            .logo {
-                font-size: 1.125rem;
+        @media (max-width: 380px) {
+            .logo span {
+                display: none;
             }
             
-            .hero h1 {
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .hero-text h1 {
                 font-size: 1.5rem;
             }
             
-            .hero p {
+            .hero-text p {
+                font-size: 0.875rem;
+            }
+            
+            .btn-hero {
                 font-size: 0.9375rem;
+                padding: 0.75rem 1.25rem;
             }
             
             .section-title {
@@ -394,84 +870,227 @@
     </style>
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <nav class="nav-container">
-            <div class="logo">🏦 Beulah Cooperative</div>
-            <div class="nav-buttons">
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">🏦</div>
+                <span>Beulah Cooperative</span>
+            </a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How It Works</a>
                 <a href="pages/login.html" class="btn btn-outline">Login</a>
-                <a href="pages/register.html" class="btn btn-solid">Join Now</a>
+                <a href="pages/register.html" class="btn btn-primary">Join Now</a>
             </div>
-        </nav>
-    </header>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </nav>
 
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
-            <h1>Welcome to Beulah Cooperative Society</h1>
-            <p>Join 600+ members building financial freedom together. Save, borrow, and grow with your community.</p>
-            <div class="hero-buttons">
-                <a href="pages/register.html" class="btn btn-primary btn-large">Become a Member</a>
-                <a href="pages/login.html" class="btn btn-secondary btn-large">Member Login</a>
+            <div class="hero-text">
+                <h1>Building Financial Freedom Together</h1>
+                <p>Join 500+ members across 23 societies in Ekiti State. Save smart, borrow fair, and grow with Nigeria's most trusted cooperative community.</p>
+                <div class="hero-buttons">
+                    <a href="pages/register.html" class="btn btn-white btn-hero">Start Your Journey</a>
+                    <a href="pages/login.html" class="btn btn-outline-white btn-hero">Member Login</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Active Members</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">23</span>
+                        <span class="stat-label">Local Societies</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">₦20M+</span>
+                        <span class="stat-label">Loans Disbursed</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-card">
+                    <div class="hero-card-title">Your Financial Dashboard</div>
+                    <div class="balance-item">
+                        <div class="balance-label">
+                            <div class="balance-icon icon-blue">📈</div>
+                            Shares
+                        </div>
+                        <div class="balance-amount">₦45,000</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">
+                            <div class="balance-icon icon-orange">🏠</div>
+                            Loans
+                        </div>
+                        <div class="balance-amount">₦25,000</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">
+                            <div class="balance-icon icon-green">🏦</div>
+                            Savings
+                        </div>
+                        <div class="balance-amount">₦120,000</div>
+                    </div>
+                    <div class="balance-item">
+                        <div class="balance-label">
+                            <div class="balance-icon icon-purple">💵</div>
+                            Deposits
+                        </div>
+                        <div class="balance-amount">₦80,000</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Features Section -->
-    <section class="features">
-        <h2 class="section-title">Why Join Us?</h2>
-        <p class="section-subtitle">Experience the benefits of a community-driven cooperative society</p>
+    <section class="features" id="features">
+        <div class="section-header">
+            <div class="section-badge">WHY CHOOSE US</div>
+            <h2 class="section-title">Everything You Need to Grow Financially</h2>
+            <p class="section-subtitle">Experience the power of community-driven finance with our comprehensive suite of services designed for your success.</p>
+        </div>
         
         <div class="features-grid">
             <div class="feature-card">
-                <div class="feature-icon">💰</div>
-                <h3>Deposits</h3>
-                <p>Save money securely and track your deposits with our easy-to-use platform. Your financial growth starts here.</p>
+                <div class="feature-icon">💵</div>
+                <h3>Easy Deposits</h3>
+                <p>Make deposits anytime with Paystack integration. Track every naira with real-time updates and detailed transaction history.</p>
             </div>
             
             <div class="feature-card">
                 <div class="feature-icon">🏦</div>
-                <h3>Savings</h3>
-                <p>Build your savings account with competitive returns. Watch your money grow over time with us.</p>
+                <h3>Smart Savings</h3>
+                <p>Grow your wealth with our flexible savings plans. Competitive returns and full transparency on your money's growth.</p>
             </div>
             
             <div class="feature-card">
                 <div class="feature-icon">💳</div>
-                <h3>Loans</h3>
-                <p>Access affordable loans when you need them. Quick approval process with member-friendly interest rates.</p>
+                <h3>Affordable Loans</h3>
+                <p>Access quick loans with member-friendly interest rates. Simple application, fast approval, and flexible repayment terms.</p>
             </div>
             
             <div class="feature-card">
                 <div class="feature-icon">💺</div>
-                <h3>Shares (Chair Money)</h3>
-                <p>Monthly contributions that give you membership rights and voting power in the cooperative. Your seat at the table.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🤝</div>
-                <h3>Community Support</h3>
-                <p>Join 23 societies across Ekiti State. Connect with members in your local community.</p>
+                <h3>Chair Money</h3>
+                <p>Monthly contributions that build your stake in the cooperative. Gain voting rights and share in our collective success.</p>
             </div>
             
             <div class="feature-card">
                 <div class="feature-icon">📱</div>
-                <h3>Easy Management</h3>
-                <p>Manage your finances on the go. Real-time updates on all your transactions and balances.</p>
+                <h3>24/7 Access</h3>
+                <p>Manage your finances on any device, anytime. Mobile-optimized dashboard for banking on the go.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Safe</h3>
+                <p>Bank-level security with encrypted transactions. Your money and data are protected with the latest technology.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-header">
+            <div class="section-badge">SIMPLE PROCESS</div>
+            <h2 class="section-title">Get Started in 3 Easy Steps</h2>
+            <p class="section-subtitle">Join thousands of members who are building wealth together</p>
+        </div>
+        
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Register Online</h3>
+                <p>Fill out a quick registration form with your basic details. Choose your local society and get instant approval.</p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Make Your First Deposit</h3>
+                <p>Add funds securely using Paystack. Start with any amount and watch your cooperative journey begin.</p>
+            </div>
+            
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Start Growing</h3>
+                <p>Access loans, build savings, purchase shares, and manage everything from your personalized dashboard.</p>
             </div>
         </div>
     </section>
 
     <!-- CTA Section -->
     <section class="cta">
-        <h2>Ready to Get Started?</h2>
-        <p>Join our growing community of members today!</p>
-        <a href="pages/register.html" class="btn btn-primary btn-large">Register Now - It's Free!</a>
+        <div class="cta-content">
+            <h2>Ready to Transform Your Financial Future?</h2>
+            <p>Join 500+ members who are already building wealth together. Register now and get instant access to all features.</p>
+            <div class="hero-buttons">
+                <a href="pages/register.html" class="btn btn-white btn-hero">Create Free Account</a>
+                <a href="pages/login.html" class="btn btn-outline-white btn-hero">I'm Already a Member</a>
+            </div>
+        </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>&copy; 2026 Beulah Cooperative Society. All rights reserved.</p>
-        <p style="margin-top: 0.5rem; font-size: 0.875rem;">Building financial freedom together across Ekiti State</p>
+        <div class="footer-content">
+            <div>
+                <div class="footer-brand">🏦 Beulah Cooperative</div>
+                <p class="footer-desc">Empowering communities across Ekiti State through collective financial growth. Building a better tomorrow, together.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="pages/register.html" class="footer-link">Join Us</a>
+                <a href="pages/login.html" class="footer-link">Member Login</a>
+                <a href="#features" class="footer-link">Features</a>
+                <a href="#how-it-works" class="footer-link">How It Works</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="#" class="footer-link">Help Center</a>
+                <a href="#" class="footer-link">Contact Us</a>
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Beulah Cooperative Society. All rights reserved.</p>
+            <p style="margin-top: 0.5rem; opacity: 0.7;">Serving 23 societies across Ekiti State</p>
+        </div>
     </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>

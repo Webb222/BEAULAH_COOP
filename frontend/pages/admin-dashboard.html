@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Coop Union</title>
+    <link rel="stylesheet" href="/css/module.css">
+    <style>
+        .admin-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 2rem;
+            margin: -1rem -1rem 2rem -1rem;
+            border-radius: 0 0 16px 16px;
+        }
+        
+        .admin-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav a {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .admin-nav a.active {
+            background: white;
+            color: #2563eb;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--blue-primary);
+        }
+        
+        .stat-card.green {
+            border-left-color: #10b981;
+        }
+        
+        .stat-card.purple {
+            border-left-color: #8b5cf6;
+        }
+        
+        .stat-card.orange {
+            border-left-color: #f59e0b;
+        }
+        
+        .stat-card.red {
+            border-left-color: #ef4444;
+        }
+        
+        .stat-card.cyan {
+            border-left-color: #06b6d4;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .action-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s;
+            border-top: 4px solid var(--blue-primary);
+        }
+        
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .action-card.green {
+            border-top-color: #10b981;
+        }
+        
+        .action-card.orange {
+            border-top-color: #f59e0b;
+        }
+        
+        .action-card.purple {
+            border-top-color: #8b5cf6;
+        }
+        
+        .action-card.red {
+            border-top-color: #ef4444;
+        }
+        
+        .action-card.cyan {
+            border-top-color: #06b6d4;
+        }
+        
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .action-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-wrapper" style="width: 100%;">
+            <div class="main-content">
+                <!-- Admin Header with Navigation -->
+                <div class="admin-header">
+                    <h1>📊 Admin Dashboard</h1>
+                    <p>Welcome back! Here's an overview of your cooperative system</p>
+                    <div class="admin-nav">
+                        <a href="/pages/admin.html" class="active">📊 Dashboard</a>
+                        <a href="/pages/admin-members.html">👥 Members</a>
+                        <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+                        <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
+                        <a href="/pages/admin-transactions.html">📋 All Transactions</a>
+                        <a href="/pages/admin-requests.html">⚠️ Requests</a>
+                        <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Members</div>
+                        <div class="stat-value" id="totalMembers">0</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-label">Total Shares</div>
+                        <div class="stat-value" id="totalShares">₦0.00</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-label">Total Savings</div>
+                        <div class="stat-value" id="totalSavings">₦0.00</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-label">Total Loans</div>
+                        <div class="stat-value" id="totalLoans">₦0.00</div>
+                    </div>
+                    <div class="stat-card cyan">
+                        <div class="stat-label">Total Deposits</div>
+                        <div class="stat-value" id="totalDeposits">₦0.00</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-label">Pending Requests</div>
+                        <div class="stat-value" id="pendingRequests">0</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <h2 style="margin-bottom: 1.5rem; color: var(--gray-700);">Quick Actions</h2>
+                <div class="quick-actions">
+                    <a href="/pages/admin-members.html" class="action-card">
+                        <span class="action-icon">👥</span>
+                        <div class="action-title">Manage Members</div>
+                        <div class="action-description">
+                            View member list, edit transaction cards, and manage individual member accounts
+                        </div>
+                    </a>
+                    
+                    <a href="/pages/admin-bulk-import.html" class="action-card green">
+                        <span class="action-icon">📤</span>
+                        <div class="action-title">Bulk Import</div>
+                        <div class="action-description">
+                            Upload CSV files to import historical transactions for multiple members at once
+                        </div>
+                    </a>
+                    
+                    <a href="/pages/admin-shares-deduction.html" class="action-card purple">
+                        <span class="action-icon">💺</span>
+                        <div class="action-title">Shares Deduction</div>
+                        <div class="action-description">
+                            Process monthly shares deduction for all members on meeting day
+                        </div>
+                    </a>
+                    
+                    <a href="/pages/admin-transactions.html" class="action-card cyan">
+                        <span class="action-icon">📋</span>
+                        <div class="action-title">All Transactions</div>
+                        <div class="action-description">
+                            View and search all system transactions with advanced filtering options
+                        </div>
+                    </a>
+                    
+                    <a href="/pages/admin-requests.html" class="action-card orange">
+                        <span class="action-icon">⚠️</span>
+                        <div class="action-title">Pending Requests</div>
+                        <div class="action-description">
+                            Review and approve/reject loan applications and withdrawal requests
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>

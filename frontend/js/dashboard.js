@@ -219,52 +219,31 @@ function handleLogout() {
 // ============================
 async function initDashboard() {
     console.log('Dashboard initializing...');
-    console.log('API_BASE_URL:', API_BASE_URL);
-    console.log('window.location.origin:', window.location.origin);
-    
-    // Show debug info on page
-    const debugDiv = document.createElement('div');
-    debugDiv.style.cssText = 'position:fixed;top:60px;left:0;right:0;background:yellow;padding:10px;z-index:9999;font-size:12px;';
-    debugDiv.innerHTML = `Debug: API=${API_BASE_URL}<br>Origin=${window.location.origin}`;
-    document.body.appendChild(debugDiv);
     
     // Check authentication
     if (!isAuthenticated()) {
         console.log('Not authenticated, redirecting to login');
-        debugDiv.innerHTML += '<br>Not authenticated!';
-        setTimeout(() => redirectToLogin(), 2000);
+        redirectToLogin();
         return;
     }
 
     console.log('User is authenticated');
-    debugDiv.innerHTML += '<br>Authenticated ✓';
 
     // Setup event listeners
     setupEventListeners();
 
     // Fetch and display user data
-    debugDiv.innerHTML += '<br>Fetching user profile...';
     const userData = await fetchUserProfile();
     if (userData) {
         console.log('User data loaded:', userData);
-        debugDiv.innerHTML += '<br>User profile loaded ✓';
         updateUserName(userData);
-    } else {
-        debugDiv.innerHTML += '<br>User profile FAILED ✗';
     }
 
     // Fetch and display dashboard summary
-    debugDiv.innerHTML += '<br>Fetching dashboard summary...';
     const summary = await fetchDashboardSummary();
     if (summary) {
         console.log('Dashboard summary loaded:', summary);
-        debugDiv.innerHTML += '<br>Dashboard loaded ✓';
         updateBalanceCards(summary);
-        setTimeout(() => debugDiv.remove(), 3000);
-    } else {
-        debugDiv.innerHTML += '<br>Dashboard FAILED ✗';
-        debugDiv.style.background = 'red';
-        debugDiv.style.color = 'white';
     }
 }
 

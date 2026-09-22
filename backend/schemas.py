@@ -284,6 +284,7 @@ class AdminManualTransactionRequest(BaseModel):
     tx_type: str  # credit or debit
     amount: float
     description: str = ""
+    created_at: Optional[str] = None  # Allow specifying transaction date when editing
 
     @field_validator("amount")
     @classmethod

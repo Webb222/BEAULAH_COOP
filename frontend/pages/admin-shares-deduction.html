@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shares Deduction - Admin Panel</title>
+    <link rel="stylesheet" href="/css/module.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 2rem;
+        }
+        
+        .admin-header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.75rem;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav a {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .admin-nav a:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .admin-nav a.active {
+            background: white;
+            color: #2563eb;
+        }
+        
+        .page-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--blue-primary);
+        }
+        
+        .deduction-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+        
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--blue-primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn-preview {
+            background: white;
+            color: var(--blue-primary);
+            border: 2px solid var(--blue-primary);
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 1rem;
+        }
+        
+        .btn-preview:hover {
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn-deduct {
+            background: var(--blue-primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-deduct:hover {
+            background: var(--blue-dark);
+        }
+        
+        .preview-box {
+            display: none;
+            background: rgba(37, 99, 235, 0.1);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--blue-primary);
+        }
+        
+        .preview-box.active {
+            display: block;
+        }
+        
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+        
+        .preview-row:last-child {
+            margin-bottom: 0;
+            padding-top: 0.75rem;
+            border-top: 2px solid var(--blue-primary);
+            font-weight: 700;
+            font-size: 1.125rem;
+        }
+        
+        .error-box {
+            display: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #dc2626;
+        }
+        
+        .error-box.active {
+            display: block;
+        }
+        
+        .results-box {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .results-box.active {
+            display: block;
+        }
+        
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid #f59e0b;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .warning-box h3 {
+            color: #f59e0b;
+            margin: 0 0 0.75rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Admin Header with Navigation -->
+    <div class="admin-header">
+                    <h1>💺 Shares Deduction</h1>
+                    <p>Deduct shares from all members for meeting day</p>
+                    <div class="admin-nav">
+                        <a href="/pages/admin.html">📊 Dashboard</a>
+                        <a href="/pages/admin-members.html">👥 Members</a>
+                        <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+                        <a href="/pages/admin-shares-deduction.html" class="active">💺 Shares Deduction</a>
+                        <a href="/pages/admin-transactions.html">📋 All Transactions</a>
+                        <a href="/pages/admin-requests.html">⚠️ Requests</a>
+                        <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
+                    </div>
+                </div>
+
+    <!-- Page Container -->
+    <div class="page-container">
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Members</div>
+                        <div class="stat-value" id="totalMembersCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Shares Balance</div>
+                        <div class="stat-value" id="totalSharesBalance">₦0.00</div>
+                    </div>
+                </div>
+
+                <!-- Warning Box -->
+                <div class="warning-box">
+                    <h3>⚠️ Important Notes</h3>
+                    <ul style="margin: 0; padding-left: 1.5rem;">
+                        <li>This will deduct the specified amount from ALL members' shares</li>
+                        <li>Members who already have a shares debit transaction on the selected date will be skipped</li>
+                        <li>This action creates debit transactions and cannot be undone</li>
+                        <li>Use the preview button to see the impact before confirming</li>
+                    </ul>
+                </div>
+
+                <!-- Deduction Form -->
+                <div class="deduction-card">
+                    <h2 style="margin-bottom: 1.5rem;">Monthly Shares Deduction</h2>
+                    
+                    <div class="error-box" id="deductError"></div>
+                    
+                    <form id="sharesDeductionForm">
+                        <div class="form-group">
+                            <label class="form-label" for="meetingDate">Meeting Date *</label>
+                            <input type="date" id="meetingDate" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="deductAmount">Amount to Deduct (₦) *</label>
+                            <input type="number" id="deductAmount" class="form-input" step="0.01" min="0.01" placeholder="e.g., 200.00" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="deductDescription">Description (Optional)</label>
+                            <textarea id="deductDescription" class="form-textarea" placeholder="e.g., Monthly shares contribution for January 2024"></textarea>
+                        </div>
+                        
+                        <!-- Preview Box -->
+                        <div class="preview-box" id="deductionPreview">
+                            <h3 style="margin: 0 0 1rem 0; color: var(--blue-primary);">📊 Preview</h3>
+                            <div class="preview-row">
+                                <span>Members to be charged:</span>
+                                <strong id="previewMemberCount">0</strong>
+                            </div>
+                            <div class="preview-row">
+                                <span>Amount per member:</span>
+                                <strong id="previewAmount">₦0.00</strong>
+                            </div>
+                            <div class="preview-row">
+                                <span>Total deduction:</span>
+                                <strong id="previewTotal">₦0.00</strong>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button type="button" class="btn-preview" id="previewBtn">👁️ Preview</button>
+                            <button type="submit" class="btn-deduct">💰 Process Deduction</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Results Box -->
+                <div class="results-box" id="deductionResults">
+                    <h2 style="margin-bottom: 1.5rem; color: #10b981;">✅ Deduction Complete</h2>
+                    <div id="resultsContent"></div>
+                </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/admin-shares-deduction.js"></script>
+</body>
+</html>

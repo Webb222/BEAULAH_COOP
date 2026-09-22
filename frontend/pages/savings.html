@@ -24,7 +24,7 @@
             <div class="sidebar-section">
                 <div class="sidebar-section-title">MENU</div>
                 <nav class="sidebar-menu">
-                    <a href="/" class="sidebar-link">
+                    <a href="/dashboard" class="sidebar-link">
                         <span class="sidebar-icon">📊</span>
                         <span>Dashboard</span>
                     </a>
@@ -48,7 +48,7 @@
                     </a>
                     <a href="/pages/shares.html" class="sidebar-link">
                         <span class="sidebar-icon">📈</span>
-                        <span>Shares</span>
+                        <span>Chair Money</span>
                     </a>
                 </nav>
             </div>
@@ -159,20 +159,15 @@
                     </div>
                     <div class="form-group">
                         <label for="creditDescription">Purpose</label>
-                        <select id="creditDescriptionSelect" class="form-select">
-                            <option value="">-- Select purpose --</option>
-                            <option value="Monthly savings">Monthly savings</option>
-                            <option value="Emergency fund">Emergency fund</option>
-                            <option value="Target savings">Target savings</option>
-                            <option value="Future investment">Future investment</option>
-                            <option value="Children education">Children education</option>
-                            <option value="Retirement fund">Retirement fund</option>
-                            <option value="custom">Other (Custom)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="customDescriptionGroup" style="display: none;">
-                        <label for="creditDescription">Custom Purpose</label>
-                        <input type="text" id="creditDescription" placeholder="Enter custom purpose">
+                        <input type="text" id="creditDescription" list="creditPurposes" class="form-select" placeholder="Type or select purpose" required>
+                        <datalist id="creditPurposes">
+                            <option value="Monthly savings">
+                            <option value="Emergency fund">
+                            <option value="Target savings">
+                            <option value="Future investment">
+                            <option value="Children education">
+                            <option value="Retirement fund">
+                        </datalist>
                     </div>
                     <div class="form-error" id="creditError"></div>
                     <button type="submit" class="btn-primary btn-full">Pay with Paystack</button>
@@ -229,19 +224,14 @@
                     </div>
                     <div class="form-group">
                         <label for="withdrawalReason">Reason for Withdrawal</label>
-                        <select id="withdrawalReasonSelect" class="form-select">
-                            <option value="">-- Select reason --</option>
-                            <option value="Emergency">Emergency</option>
-                            <option value="Medical expenses">Medical expenses</option>
-                            <option value="School fees">School fees</option>
-                            <option value="Investment opportunity">Investment opportunity</option>
-                            <option value="Target achieved">Target achieved</option>
-                            <option value="custom">Other (Custom)</option>
-                        </select>
-                    </div>
-                    <div class="form-group" id="customWithdrawalReasonGroup" style="display: none;">
-                        <label for="withdrawalReason">Custom Reason</label>
-                        <input type="text" id="withdrawalReason" placeholder="Enter custom reason">
+                        <input type="text" id="withdrawalReason" list="withdrawalReasons" class="form-select" placeholder="Type or select reason" required>
+                        <datalist id="withdrawalReasons">
+                            <option value="Emergency">
+                            <option value="Medical expenses">
+                            <option value="School fees">
+                            <option value="Investment opportunity">
+                            <option value="Target achieved">
+                        </datalist>
                     </div>
                     <div class="form-error" id="withdrawalError"></div>
                     <button type="submit" class="btn-primary btn-full">Submit Withdrawal Request</button>
