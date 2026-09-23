@@ -98,9 +98,7 @@ async function changePassword(data) {
 // UI Update Functions
 // ============================
 function displayUserProfile(user) {
-    // Update sidebar
-    document.getElementById('sidebarUserName').textContent = user.full_name;
-    document.getElementById('sidebarMemberId').textContent = `ID: ${user.member_id}`;
+    // Sidebar removed - skip sidebar updates
     
     // Update profile header
     const initials = getInitials(user.full_name);
@@ -116,11 +114,7 @@ function displayUserProfile(user) {
     document.getElementById('memberIdDisplay').value = user.member_id;
     document.getElementById('societyDisplay').value = user.society || 'Unassigned';
     
-    // Update avatar in sidebar
-    const sidebarAvatar = document.querySelector('.user-avatar');
-    if (sidebarAvatar) {
-        sidebarAvatar.textContent = initials;
-    }
+    // Sidebar removed - skip avatar update
     
     // Save to localStorage
     localStorage.setItem('user_data', JSON.stringify(user));
@@ -223,30 +217,7 @@ async function init() {
 // Mobile Menu Toggle
 // ============================
 function setupMobileMenu() {
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebar = document.getElementById('sidebar');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-    if (menuToggle && sidebar && sidebarOverlay) {
-        menuToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('active');
-            sidebarOverlay.classList.toggle('active');
-        });
-
-        sidebarOverlay.addEventListener('click', () => {
-            sidebar.classList.remove('active');
-            sidebarOverlay.classList.remove('active');
-        });
-
-        // Close sidebar when clicking a link
-        const sidebarLinks = sidebar.querySelectorAll('.sidebar-link');
-        sidebarLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-            });
-        });
-    }
+    // Mobile menu removed (no sidebar)
 }
 
 // ============================

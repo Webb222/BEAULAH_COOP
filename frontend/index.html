@@ -8,17 +8,22 @@
     <style>
         /* Force mobile brand visibility on mobile */
         .mobile-brand {
-            display: none !important;
+            display: none;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
             margin-left: 0.75rem;
-            color: #2563eb;
-            font-weight: 700;
+            color: #1f2937;
         }
         
         .mobile-brand-icon {
-            font-size: 1.5rem;
-            line-height: 1;
+            width: 36px;
+            height: 36px;
+            background: #2563eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
         }
         
         .mobile-brand-text {
@@ -26,31 +31,37 @@
             font-weight: 700;
             line-height: 1;
             white-space: nowrap;
-            color: #2563eb;
+            color: #1f2937;
         }
         
         @media (max-width: 768px) {
             .mobile-brand {
                 display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
             }
             .page-title-section {
                 display: none !important;
             }
             .top-bar-left {
-                display: flex !important;
-                align-items: center !important;
-                gap: 1rem !important;
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mobile-brand-text {
+                font-size: 1rem;
+            }
+            .mobile-brand-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1.125rem;
             }
         }
         
         @media (max-width: 400px) {
-            .mobile-brand-text {
-                display: none !important;
-            }
-            .mobile-brand-icon {
-                font-size: 1.75rem;
+            .mobile-brand {
+                gap: 0.5rem;
             }
         }
     </style>
@@ -84,8 +95,8 @@
                 <div class="sidebar-section-title">FINANCIALS</div>
                 <nav class="sidebar-menu">
                     <a href="/pages/shares.html" class="sidebar-link">
-                        <span class="sidebar-icon">📈</span>
-                        <span>Shares</span>
+                        <span class="sidebar-icon">🪑</span>
+                        <span>Chair Money</span>
                     </a>
                     <a href="/pages/loans.html" class="sidebar-link">
                         <span class="sidebar-icon">🏠</span>
@@ -107,7 +118,7 @@
                 <nav class="sidebar-menu">
                     <a href="/pages/transaction-card.html" class="sidebar-link">
                         <span class="sidebar-icon">📋</span>
-                        <span>Transaction Card</span>
+                        <span>Membership Card</span>
                     </a>
                     <a href="/pages/profile.html" class="sidebar-link">
                         <span class="sidebar-icon">👤</span>
@@ -139,7 +150,10 @@
                     </button>
                     <div class="mobile-brand">
                         <span class="mobile-brand-icon">💰</span>
-                        <span class="mobile-brand-text">Coop Union</span>
+                        <div style="display: flex; flex-direction: column;">
+                            <span class="mobile-brand-text">Coop Union</span>
+                            <span style="font-size: 0.75rem; color: #6b7280; font-weight: 500;">Dashboard</span>
+                        </div>
                     </div>
                     <div class="page-title-section">
                         <h1>Dashboard</h1>
@@ -165,8 +179,8 @@
                     <!-- Shares Card -->
                     <div class="balance-card">
                         <div class="card-header">
-                            <div class="card-icon">📈</div>
-                            <div class="card-label">SHARES</div>
+                            <div class="card-icon">🪑</div>
+                            <div class="card-label">CHAIR MONEY</div>
                         </div>
                         <div class="card-amount" id="sharesBalance">₦0.00</div>
                         <div class="card-description">Share value</div>
@@ -203,7 +217,7 @@
                     </div>
                 </div>
 
-                <!-- View Transaction Card Button -->
+                <!-- View Membership Card Button -->
                 <div style="text-align: center; margin-top: 2rem;">
                     <a href="/pages/transaction-card.html" class="btn-view-card" style="
                         background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
@@ -222,14 +236,14 @@
                         text-decoration: none;
                     ">
                         <span>📋</span>
-                        View Your Transaction Card
+                        View Your Membership Card
                     </a>
                 </div>
             </main>
         </div>
     </div>
 
-    <!-- Member Transaction Card Modal -->
+    <!-- Member Membership Card Modal -->
     <div id="memberCardModal" class="modal" style="
         display: none; 
         position: fixed; 
@@ -263,7 +277,7 @@
                 color: white;
             ">
                 <div>
-                    <h2 id="cardMemberName" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; color: white;">Your Transaction Card</h2>
+                    <h2 id="cardMemberName" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; color: white;">Your Membership Card</h2>
                     <p id="cardMemberId" style="color: rgba(255, 255, 255, 0.9); font-size: 0.9375rem;">Member ID: MEM-000</p>
                 </div>
                 <button class="modal-close" id="closeCardBtn" style="
@@ -327,7 +341,7 @@
                 </div>
                 <div style="margin-top: 1.5rem; padding: 1rem; background: var(--blue-50); border-radius: 12px; border-left: 4px solid var(--blue-primary);">
                     <p style="color: var(--gray-700); font-size: 0.875rem; margin: 0;">
-                        <strong>📊 Transaction Card:</strong> This is a read-only view showing your complete transaction history across all modules.
+                        <strong>📊 Membership Card:</strong> This is a read-only view showing your complete transaction history across all modules.
                     </p>
                 </div>
             </div>

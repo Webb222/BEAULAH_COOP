@@ -6,6 +6,52 @@
     <title>Transaction Card - Coop Union</title>
     <link rel="stylesheet" href="/css/dashboard.css">
     <style>
+        /* Mobile responsive adjustments for top bar */
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 0.75rem 1rem !important;
+                gap: 0.5rem !important;
+            }
+            .back-button {
+                padding: 0.375rem 0.75rem !important;
+                gap: 0.25rem !important;
+            }
+            .back-button span:last-child {
+                display: none;
+            }
+            .page-title-section h1 {
+                font-size: 1rem !important;
+            }
+            .page-title-section p {
+                font-size: 0.75rem !important;
+            }
+            .date-display {
+                display: none !important;
+            }
+            .btn-logout {
+                padding: 0.375rem 0.75rem !important;
+                font-size: 0.8125rem !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 0.625rem 0.875rem !important;
+            }
+            .back-button {
+                padding: 0.25rem 0.5rem !important;
+            }
+            .page-title-section h1 {
+                font-size: 0.9375rem !important;
+            }
+            .page-title-section p {
+                font-size: 0.6875rem !important;
+            }
+            .btn-logout {
+                padding: 0.375rem 0.625rem !important;
+                font-size: 0.75rem !important;
+            }
+        }
+
         /* Override main content padding on mobile */
         @media (max-width: 768px) {
             .main-content {
@@ -270,94 +316,24 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Sidebar Overlay for Mobile -->
-        <div class="sidebar-overlay" id="sidebarOverlay"></div>
         
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
-                <div class="brand-icon">💰</div>
-                <div class="brand-text">
-                    <h2>Coop Union</h2>
-                    <p>Member Portal</p>
-                </div>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">MENU</div>
-                <nav class="sidebar-menu">
-                    <a href="/dashboard" class="sidebar-link">
-                        <span class="sidebar-icon">📊</span>
-                        <span>Dashboard</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">FINANCIALS</div>
-                <nav class="sidebar-menu">
-                    <a href="/pages/shares.html" class="sidebar-link">
-                        <span class="sidebar-icon">📈</span>
-                        <span>Shares</span>
-                    </a>
-                    <a href="/pages/loans.html" class="sidebar-link">
-                        <span class="sidebar-icon">🏠</span>
-                        <span>Loans</span>
-                    </a>
-                    <a href="/pages/savings.html" class="sidebar-link">
-                        <span class="sidebar-icon">🏦</span>
-                        <span>Savings</span>
-                    </a>
-                    <a href="/pages/deposits.html" class="sidebar-link">
-                        <span class="sidebar-icon">💵</span>
-                        <span>Deposits</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">ACCOUNT</div>
-                <nav class="sidebar-menu">
-                    <a href="/pages/transaction-card.html" class="sidebar-link active">
-                        <span class="sidebar-icon">📋</span>
-                        <span>Transaction Card</span>
-                    </a>
-                    <a href="/pages/profile.html" class="sidebar-link">
-                        <span class="sidebar-icon">👤</span>
-                        <span>Profile</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="sidebar-footer">
-                <div class="user-profile">
-                    <div class="user-avatar">D</div>
-                    <div class="user-info">
-                        <h4 id="sidebarUserName">Demo User</h4>
-                        <p id="sidebarMemberId">ID: MEM-001</p>
-                    </div>
-                </div>
-            </div>
-        </aside>
+        
 
         <!-- Main Content Wrapper -->
-        <div class="main-wrapper">
+        <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar">
-                <div class="top-bar-left">
-                    <button class="menu-toggle" id="menuToggle">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </button>
-                    <div class="page-title-section">
-                        <h1>Transaction Card</h1>
-                        <p>Complete transaction history</p>
-                    </div>
+            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--gray-200); gap: 1rem;">
+                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--gray-100); border-radius: 8px; text-decoration: none; color: var(--gray-700); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--gray-200)'" onmouseout="this.style.background='var(--gray-100)'">
+                    <span style="font-size: 1.25rem;">←</span>
+                    <span>Back</span>
+                </a>
+                <div class="page-title-section" style="flex: 1; min-width: 0;">
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--gray-900);">Membership Card</h1>
+                    <p style="font-size: 0.875rem; margin: 0; color: var(--gray-500);">Complete transaction history</p>
                 </div>
-                <div class="top-bar-right">
-                    <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn">Logout</button>
+                <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--gray-600); white-space: nowrap;">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-900); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
                 </div>
             </header>
 
@@ -377,7 +353,7 @@
                                 <tr>
                                     <th rowspan="2" style="background: var(--gray-800); color: white;">No</th>
                                     <th rowspan="2" style="background: var(--gray-800); color: white;">Date</th>
-                                    <th colspan="3" class="module-header shares-header">Shares</th>
+                                    <th colspan="3" class="module-header shares-header">Chair Money</th>
                                     <th colspan="3" class="module-header loans-header">Loans</th>
                                     <th colspan="3" class="module-header savings-header">Savings</th>
                                     <th colspan="3" class="module-header deposits-header">Deposits</th>
@@ -510,8 +486,7 @@
                 // Update member info
                 document.getElementById('cardMemberName').textContent = data.user.full_name;
                 document.getElementById('cardMemberId').textContent = `Member ID: ${data.user.member_id}`;
-                document.getElementById('sidebarUserName').textContent = data.user.full_name;
-                document.getElementById('sidebarMemberId').textContent = `ID: ${data.user.member_id}`;
+                // Sidebar removed, skip these updates
 
                 // Render transactions with pagination
                 renderTransactionCard(data.transactions, data.balances);
@@ -700,22 +675,7 @@
                 dateDisplay.textContent = now.toLocaleDateString('en-US', options);
             }
 
-            // Mobile menu toggle
-            const menuToggle = document.getElementById('menuToggle');
-            const sidebar = document.getElementById('sidebar');
-            const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-            if (menuToggle && sidebar && sidebarOverlay) {
-                menuToggle.addEventListener('click', () => {
-                    sidebar.classList.toggle('active');
-                    sidebarOverlay.classList.toggle('active');
-                });
-
-                sidebarOverlay.addEventListener('click', () => {
-                    sidebar.classList.remove('active');
-                    sidebarOverlay.classList.remove('active');
-                });
-            }
+            // Mobile menu toggle removed (no sidebar)
 
             // Logout
             const logoutBtn = document.getElementById('logoutBtn');

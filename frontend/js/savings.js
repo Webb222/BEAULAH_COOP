@@ -276,23 +276,11 @@ function handleCreditSubmit(event) {
     hideError('creditError');
 
     const amount = parseFloat(document.getElementById('creditAmount').value);
-    const descriptionSelect = document.getElementById('creditDescriptionSelect').value;
-    const customDescription = document.getElementById('creditDescription').value;
+    const description = document.getElementById('creditDescription').value.trim();
     
-    // Determine which description to use
-    let description;
-    if (descriptionSelect === 'custom') {
-        description = customDescription.trim();
-        if (!description) {
-            showError('creditError', 'Please enter a custom description');
-            return;
-        }
-    } else {
-        description = descriptionSelect;
-        if (!description) {
-            showError('creditError', 'Please select a description');
-            return;
-        }
+    if (!description) {
+        showError('creditError', 'Please enter or select a description');
+        return;
     }
     
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
@@ -416,28 +404,35 @@ async function init() {
     if (creditForm) creditForm.addEventListener('submit', handleCreditSubmit);
     if (withdrawalForm) withdrawalForm.addEventListener('submit', handleDebitSubmit);
     
-    // Handle dropdown changes to show/hide custom input
-    document.getElementById('creditDescriptionSelect').addEventListener('change', function() {
-        const customGroup = document.getElementById('customDescriptionGroup');
-        if (this.value === 'custom') {
-            customGroup.style.display = 'block';
-            document.getElementById('creditDescription').required = true;
-        } else {
-            customGroup.style.display = 'none';
-            document.getElementById('creditDescription').required = false;
-        }
-    });
+    // Event listeners for dropdowns (if they exist)
+    const creditDescSelect = document.getElementById('creditDescriptionSelect');
+    const withdrawReasonSelect = document.getElementById('withdrawalReasonSelect');
     
-    document.getElementById('withdrawalReasonSelect').addEventListener('change', function() {
-        const customGroup = document.getElementById('customWithdrawalReasonGroup');
-        if (this.value === 'custom') {
-            customGroup.style.display = 'block';
-            document.getElementById('withdrawalReason').required = true;
-        } else {
-            customGroup.style.display = 'none';
-            document.getElementById('withdrawalReason').required = false;
-        }
-    });
+    if (creditDescSelect) {
+        creditDescSelect.addEventListener('change', function() {
+            const customGroup = document.getElementById('customDescriptionGroup');
+            if (this.value === 'custom') {
+                customGroup.style.display = 'block';
+                document.getElementById('creditDescription').required = true;
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('creditDescription').required = false;
+            }
+        });
+    }
+    
+    if (withdrawReasonSelect) {
+        withdrawReasonSelect.addEventListener('change', function() {
+            const customGroup = document.getElementById('customWithdrawalReasonGroup');
+            if (this.value === 'custom') {
+                customGroup.style.display = 'block';
+                document.getElementById('withdrawalReason').required = true;
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('withdrawalReason').required = false;
+            }
+        });
+    }
     
     document.getElementById('logoutBtn').addEventListener('click', () => {
         if (confirm('Are you sure you want to logout?')) {

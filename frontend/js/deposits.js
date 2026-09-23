@@ -325,23 +325,11 @@ function handleCreditSubmit(event) {
     hideError('creditError');
 
     const amount = parseFloat(document.getElementById('creditAmount').value);
-    const descriptionSelect = document.getElementById('creditDescriptionSelect').value;
-    const customDescription = document.getElementById('creditDescription').value;
+    const description = document.getElementById('creditDescription').value.trim();
     
-    // Determine which description to use
-    let description;
-    if (descriptionSelect === 'custom') {
-        description = customDescription.trim();
-        if (!description) {
-            showError('creditError', 'Please enter a custom description');
-            return;
-        }
-    } else {
-        description = descriptionSelect;
-        if (!description) {
-            showError('creditError', 'Please select a description');
-            return;
-        }
+    if (!description) {
+        showError('creditError', 'Please enter or select a description');
+        return;
     }
     
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');

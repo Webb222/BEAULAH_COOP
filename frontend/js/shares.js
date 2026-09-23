@@ -216,23 +216,11 @@ function handleCreditSubmit(event) {
     hideError('creditError');
 
     const amount = parseFloat(document.getElementById('creditAmount').value);
-    const descriptionSelect = document.getElementById('creditDescriptionSelect').value;
-    const customDescription = document.getElementById('creditDescription').value;
+    const description = document.getElementById('creditDescription').value.trim();
     
-    // Determine which description to use
-    let description;
-    if (descriptionSelect === 'custom') {
-        description = customDescription.trim();
-        if (!description) {
-            showError('creditError', 'Please enter a custom description');
-            return;
-        }
-    } else {
-        description = descriptionSelect;
-        if (!description) {
-            showError('creditError', 'Please select a description');
-            return;
-        }
+    if (!description) {
+        showError('creditError', 'Please enter or select a purpose');
+        return;
     }
     
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
@@ -337,35 +325,45 @@ async function init() {
     document.getElementById('creditForm').addEventListener('submit', handleCreditSubmit);
     document.getElementById('debitForm').addEventListener('submit', handleDebitSubmit);
     
-    // Handle dropdown changes to show/hide custom input
-    document.getElementById('creditDescriptionSelect').addEventListener('change', function() {
-        const customGroup = document.getElementById('customDescriptionGroup');
-        if (this.value === 'custom') {
-            customGroup.style.display = 'block';
-            document.getElementById('creditDescription').required = true;
-        } else {
-            customGroup.style.display = 'none';
-            document.getElementById('creditDescription').required = false;
-        }
-    });
+    // Event listeners for dropdowns (if they exist)
+    const creditDescSelect = document.getElementById('creditDescriptionSelect');
+    const debitDescSelect = document.getElementById('debitDescriptionSelect');
+    const logoutBtn = document.getElementById('logoutBtn');
     
-    document.getElementById('debitDescriptionSelect').addEventListener('change', function() {
-        const customGroup = document.getElementById('customDebitDescriptionGroup');
-        if (this.value === 'custom') {
-            customGroup.style.display = 'block';
-            document.getElementById('debitDescription').required = true;
-        } else {
-            customGroup.style.display = 'none';
-            document.getElementById('debitDescription').required = false;
-        }
-    });
+    if (creditDescSelect) {
+        creditDescSelect.addEventListener('change', function() {
+            const customGroup = document.getElementById('customDescriptionGroup');
+            if (this.value === 'custom') {
+                customGroup.style.display = 'block';
+                document.getElementById('creditDescription').required = true;
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('creditDescription').required = false;
+            }
+        });
+    }
     
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        if (confirm('Are you sure you want to logout?')) {
-            clearAuthToken();
-            redirectToLogin();
-        }
-    });
+    if (debitDescSelect) {
+        debitDescSelect.addEventListener('change', function() {
+            const customGroup = document.getElementById('customDebitDescriptionGroup');
+            if (this.value === 'custom') {
+                customGroup.style.display = 'block';
+                document.getElementById('debitDescription').required = true;
+            } else {
+                customGroup.style.display = 'none';
+                document.getElementById('debitDescription').required = false;
+            }
+        });
+    }
+    
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to logout?')) {
+                clearAuthToken();
+                redirectToLogin();
+            }
+        });
+    }
 
     // Update user name
     updateUserName();
