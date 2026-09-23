@@ -1,9 +1,11 @@
 // API Configuration
 // Change this to your ngrok URL when using ngrok
-// Example: 'https://xxxx-xxxx-xxxx.ngrok-free.app/api'
-
-const API_BASE_URL = window.location.origin + '/api';
-// For ngrok, you can override like this:
-// const API_BASE_URL = 'https://your-ngrok-url.ngrok-free.app/api';
+// API Configuration
+const API_BASE_URL =
+    window.location.protocol === 'capacitor:' ||
+    (window.location.protocol === 'https:' &&
+     window.location.hostname === 'localhost')
+        ? 'https://beaulahcoop-production.up.railway.app/api'
+        : window.location.origin + '/api';
 
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';

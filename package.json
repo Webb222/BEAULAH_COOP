@@ -1,0 +1,26 @@
+{
+  "name": "coop_app",
+  "version": "1.0.0",
+  "description": "A modern full-stack web application for managing cooperative society operations.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Webb222/BEAULAH_COOP.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Webb222/BEAULAH_COOP/issues"
+  },
+  "homepage": "https://github.com/Webb222/BEAULAH_COOP#readme",
+  "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/cli": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  }
+}

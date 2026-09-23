@@ -2,7 +2,12 @@
 // ADMIN SHARES DEDUCTION PAGE - Monthly Shares Deduction
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE_URL = window.location.origin + '/api';
+const API_BASE_URL =
+    window.location.protocol === 'capacitor:' ||
+    (window.location.protocol === 'https:' &&
+     window.location.hostname === 'localhost')
+        ? 'https://beaulahcoop-production.up.railway.app/api'
+        : window.location.origin + '/api';
 
 // ── Authentication ────────────────────────────────────────────────────────────
 

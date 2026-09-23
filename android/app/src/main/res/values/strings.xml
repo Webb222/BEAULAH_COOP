@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Beulah Cooperative</string>
+    <string name="title_activity_main">Beulah Cooperative</string>
+    <string name="package_name">com.beulahcoop.app</string>
+    <string name="custom_url_scheme">com.beulahcoop.app</string>
+</resources>

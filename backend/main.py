@@ -37,7 +37,10 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 # ── CORS ──────────────────────────────────────────────────────────────────────
 # Production-ready CORS configuration
 import os
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")
+ALLOWED_ORIGINS = os.getenv(
+    "ALLOWED_ORIGINS",
+    "http://localhost:8000,http://127.0.0.1:8000,https://localhost"
+).split(",")
 
 app.add_middleware(
     CORSMiddleware,
