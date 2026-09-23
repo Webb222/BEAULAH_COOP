@@ -1,5 +1,15 @@
 {
   "appId": "com.beulahcoop.app",
   "appName": "Beulah Cooperative",
-  "webDir": "frontend"
+  "webDir": "frontend",
+  "server": {
+    "cleartext": true,
+    "allowNavigation": [
+      "https://beaulahcoop-production.up.railway.app",
+      "https://*.railway.app"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
 }
