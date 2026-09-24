@@ -1,10 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <title>Coop Union - Dashboard</title>
-    <link rel="stylesheet" href="/css/dashboard.css?v=20260923">
+    <link rel="stylesheet" href="/css/dashboard.css?v=20260924153647">
     <style>
         /* Force mobile brand visibility on mobile */
         .mobile-brand {
@@ -74,7 +75,7 @@
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
-                <div class="brand-icon">💰</div>
+                <div class="brand-icon">??</div>
                 <div class="brand-text">
                     <h2>Coop Union</h2>
                     <p>Member Portal</p>
@@ -85,7 +86,7 @@
                 <div class="sidebar-section-title">MENU</div>
                 <nav class="sidebar-menu">
                     <a href="/dashboard" class="sidebar-link active">
-                        <span class="sidebar-icon">📊</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Dashboard</span>
                     </a>
                 </nav>
@@ -95,19 +96,19 @@
                 <div class="sidebar-section-title">FINANCIALS</div>
                 <nav class="sidebar-menu">
                     <a href="/pages/shares.html" class="sidebar-link">
-                        <span class="sidebar-icon">🪑</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Chair Money</span>
                     </a>
                     <a href="/pages/loans.html" class="sidebar-link">
-                        <span class="sidebar-icon">🏠</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Loans</span>
                     </a>
                     <a href="/pages/savings.html" class="sidebar-link">
-                        <span class="sidebar-icon">🏦</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Savings</span>
                     </a>
                     <a href="/pages/deposits.html" class="sidebar-link">
-                        <span class="sidebar-icon">💵</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Deposits</span>
                     </a>
                 </nav>
@@ -117,11 +118,11 @@
                 <div class="sidebar-section-title">ACCOUNT</div>
                 <nav class="sidebar-menu">
                     <a href="/pages/transaction-card.html" class="sidebar-link">
-                        <span class="sidebar-icon">📋</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Membership Card</span>
                     </a>
                     <a href="/pages/profile.html" class="sidebar-link">
-                        <span class="sidebar-icon">👤</span>
+                        <span class="sidebar-icon">??</span>
                         <span>Profile</span>
                     </a>
                 </nav>
@@ -149,7 +150,7 @@
                         <span></span>
                     </button>
                     <div class="mobile-brand">
-                        <span class="mobile-brand-icon">💰</span>
+                        <span class="mobile-brand-icon">??</span>
                         <div style="display: flex; flex-direction: column;">
                             <span class="mobile-brand-text">Coop Union</span>
                             <span style="font-size: 0.75rem; color: #6b7280; font-weight: 500;">Dashboard</span>
@@ -179,40 +180,40 @@
                     <!-- Shares Card -->
                     <div class="balance-card">
                         <div class="card-header">
-                            <div class="card-icon">🪑</div>
+                            <div class="card-icon">??</div>
                             <div class="card-label">CHAIR MONEY</div>
                         </div>
-                        <div class="card-amount" id="sharesBalance">₦0.00</div>
+                        <div class="card-amount" id="sharesBalance">?0.00</div>
                         <div class="card-description">Share value</div>
                     </div>
 
                     <!-- Loans Card -->
                     <div class="balance-card">
                         <div class="card-header">
-                            <div class="card-icon">🏠</div>
+                            <div class="card-icon">??</div>
                             <div class="card-label">LOANS</div>
                         </div>
-                        <div class="card-amount" id="loansBalance">₦0.00</div>
+                        <div class="card-amount" id="loansBalance">?0.00</div>
                         <div class="card-description">Outstanding balance</div>
                     </div>
 
                     <!-- Savings Card -->
                     <div class="balance-card">
                         <div class="card-header">
-                            <div class="card-icon">📄</div>
+                            <div class="card-icon">??</div>
                             <div class="card-label">SAVINGS</div>
                         </div>
-                        <div class="card-amount" id="savingsBalance">₦0.00</div>
+                        <div class="card-amount" id="savingsBalance">?0.00</div>
                         <div class="card-description">Available balance</div>
                     </div>
 
                     <!-- Deposits Card -->
                     <div class="balance-card">
                         <div class="card-header">
-                            <div class="card-icon">💵</div>
+                            <div class="card-icon">??</div>
                             <div class="card-label">DEPOSITS</div>
                         </div>
-                        <div class="card-amount" id="depositsBalance">₦0.00</div>
+                        <div class="card-amount" id="depositsBalance">?0.00</div>
                         <div class="card-description">Available balance</div>
                     </div>
                 </div>
@@ -235,7 +236,7 @@
                         gap: 0.5rem;
                         text-decoration: none;
                     ">
-                        <span>📋</span>
+                        <span>??</span>
                         View Your Membership Card
                     </a>
                 </div>
@@ -294,7 +295,7 @@
                     justify-content: center; 
                     transition: all 0.2s;
                     font-weight: 300;
-                ">✕</button>
+                ">?</button>
             </div>
             <div class="modal-body" style="padding: 2rem; overflow-y: auto; flex: 1;">
                 <div class="transaction-grid" style="overflow-x: auto; margin-top: 0; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 2px solid var(--gray-200);">
@@ -341,7 +342,7 @@
                 </div>
                 <div style="margin-top: 1.5rem; padding: 1rem; background: var(--blue-50); border-radius: 12px; border-left: 4px solid var(--blue-primary);">
                     <p style="color: var(--gray-700); font-size: 0.875rem; margin: 0;">
-                        <strong>📊 Membership Card:</strong> This is a read-only view showing your complete transaction history across all modules.
+                        <strong>?? Membership Card:</strong> This is a read-only view showing your complete transaction history across all modules.
                     </p>
                 </div>
             </div>
@@ -380,6 +381,6 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/dashboard.js?v=20260923"></script>
+    <script src="/js/dashboard.js?v=20260924153647"></script>
 </body>
 </html>
