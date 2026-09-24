@@ -1,12 +1,12 @@
 // ============================
 // Configuration
 // ============================
-let API_BASE_URL =const API_BASE_URL =
+const API_BASE_URL =
     window.location.protocol === 'capacitor:' ||
     (window.location.protocol === 'https:' &&
      window.location.hostname === 'localhost')
         ? 'https://beaulahcoop-production.up.railway.app/api'
-        : window.location.origin + '/api';`n`n// Remove trailing slash if present`nAPI_BASE_URL = API_BASE_URL.replace(/\/$/, '');
+        : window.location.origin + '/api';
 
 // ============================
 // Utility Functions
