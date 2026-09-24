@@ -313,7 +313,14 @@ function handleDebitSubmit(event) {
 // Initialization
 // ============================
 async function init() {
-    setupMobileMenu();
+    // Setup logout button
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            clearAuthToken();
+            redirectToLogin();
+        });
+    }
     if (!getAuthToken()) {
         redirectToLogin();
         return;

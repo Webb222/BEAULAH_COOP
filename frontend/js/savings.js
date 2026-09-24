@@ -381,7 +381,15 @@ function handleDebitSubmit(event) {
 // Initialization
 // ============================
 async function init() {
-    setupMobileMenu();
+    // Setup logout button
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            clearAuthToken();
+            redirectToLogin();
+        });
+    }
+    
     console.log('Savings page initializing...');
     console.log('API_BASE_URL:', API_BASE_URL);
     
@@ -477,37 +485,6 @@ async function init() {
         alert('Failed to load data. Please refresh the page.');
     } finally {
         hideLoading();
-    }
-}
-
-
-// ============================
-// Mobile Menu Toggle
-// ============================
-function setupMobileMenu() {
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebar = document.getElementById('sidebar');
-    const sidebarOverlay = document.getElementById('sidebarOverlay');
-
-    if (menuToggle && sidebar && sidebarOverlay) {
-        menuToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('active');
-            sidebarOverlay.classList.toggle('active');
-        });
-
-        sidebarOverlay.addEventListener('click', () => {
-            sidebar.classList.remove('active');
-            sidebarOverlay.classList.remove('active');
-        });
-
-        // Close sidebar when clicking a link
-        const sidebarLinks = sidebar.querySelectorAll('.sidebar-link');
-        sidebarLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                sidebar.classList.remove('active');
-                sidebarOverlay.classList.remove('active');
-            });
-        });
     }
 }
 

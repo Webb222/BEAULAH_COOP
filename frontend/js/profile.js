@@ -170,7 +170,6 @@ function handleChangePassword(event) {
 // Initialization
 // ============================
 async function init() {
-    setupMobileMenu();
     if (!getAuthToken()) {
         redirectToLogin();
         return;
@@ -210,14 +209,6 @@ async function init() {
     } finally {
         hideLoading();
     }
-}
-
-
-// ============================
-// Mobile Menu Toggle
-// ============================
-function setupMobileMenu() {
-    // Mobile menu removed (no sidebar)
 }
 
 // ============================
