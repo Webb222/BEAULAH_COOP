@@ -3,9 +3,7 @@
 // ============================
 // Automatically use the current domain for API calls
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:' ||
-    (window.location.protocol === 'https:' &&
-     window.location.hostname === 'localhost')
+    window.location.protocol === 'capacitor:'
         ? 'https://beaulahcoop-production.up.railway.app/api'
         : window.location.origin + '/api';
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';
@@ -437,14 +435,6 @@ function handleDebitSubmit(event) {
 // Initialization
 // ============================
 async function init() {
-    // Setup logout button
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            clearAuthToken();
-            redirectToLogin();
-        });
-    }
     if (!getAuthToken()) {
         redirectToLogin();
         return;
@@ -508,11 +498,20 @@ async function init() {
     try {
         const balance = await fetchBalance();
         const transactions = await fetchTransactions();
-        const requests = await fetchWithdrawalRequests();
         
         if (balance) updateBalance(balance);
         if (transactions) updateTransactionTable(transactions);
-        if (requests) updatePendingWithdrawals(requests);
+        
+        // Fetch withdrawal requests separately - don't block if it fails
+        try {
+            const requests = await fetchWithdrawalRequests();
+            if (requests) updatePendingWithdrawals(requests);
+        } catch (reqError) {
+            console.warn('Could not load withdrawal requests:', reqError);
+            // Hide the pending withdrawals section if the feature is not available
+            const section = document.getElementById('pendingWithdrawalsSection');
+            if (section) section.style.display = 'none';
+        }
     } catch (error) {
         console.error('Error loading data:', error);
         alert('Failed to load data. Please refresh the page.');

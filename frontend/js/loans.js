@@ -2,9 +2,7 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:' ||
-    (window.location.protocol === 'https:' &&
-     window.location.hostname === 'localhost')
+    window.location.protocol === 'capacitor:'
         ? 'https://beaulahcoop-production.up.railway.app/api'
         : window.location.origin + '/api';
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';
@@ -356,11 +354,8 @@ function handleApplyLoan(event) {
     const principal = parseFloat(document.getElementById('loanAmount').value);
     const tenure_months = parseInt(document.getElementById('loanTenure').value);
     
-    // Get purpose from select or custom input
-    const purposeSelect = document.getElementById('loanPurposeSelect').value;
-    const purpose = purposeSelect === 'custom' 
-        ? document.getElementById('loanPurposeCustom').value 
-        : purposeSelect;
+    // Get purpose from input field (with datalist)
+    const purpose = document.getElementById('loanPurpose').value.trim();
     
     // Get bank details
     const bank_name = document.getElementById('loanBankName').value.trim();
@@ -368,7 +363,7 @@ function handleApplyLoan(event) {
     const account_name = document.getElementById('loanAccountName').value.trim();
 
     if (!purpose) {
-        showError('loanError', 'Please select or enter a loan purpose');
+        showError('loanError', 'Please enter a loan purpose');
         return;
     }
     
@@ -488,30 +483,9 @@ function handleRepayLoan(event) {
 // Initialization
 // ============================
 async function init() {
-    // Setup logout button
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            clearAuthToken();
-            redirectToLogin();
-        });
-    }
     if (!getAuthToken()) {
         redirectToLogin();
         return;
-    }
-
-    // Setup custom purpose dropdown toggle
-    const loanPurposeSelect = document.getElementById('loanPurposeSelect');
-    if (loanPurposeSelect) {
-        loanPurposeSelect.addEventListener('change', function() {
-            const customGroup = document.getElementById('customPurposeGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-            } else {
-                customGroup.style.display = 'none';
-            }
-        });
     }
 
     // Setup event listeners
