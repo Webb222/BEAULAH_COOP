@@ -97,10 +97,10 @@ async function fetchLoanSummary() {
 
 async function fetchLoans() {
     try {
-        console.log('Fetching loans from:', `${API_BASE_URL}/loans`);
+        console.log('Fetching loans from:', `${API_BASE_URL}/loans/`);
         console.log('Auth token:', getAuthToken() ? 'Present' : 'Missing');
         
-        const response = await fetch(`${API_BASE_URL}/loans`, {
+        const response = await fetch(`${API_BASE_URL}/loans/`, {
             headers: {
                 'Authorization': `Bearer ${getAuthToken()}`
             }
