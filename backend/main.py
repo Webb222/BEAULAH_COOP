@@ -1,4 +1,5 @@
 ﻿from fastapi import FastAPI
+from starlette.middleware.proxy_headers import ProxyHeadersMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -24,6 +25,7 @@ app = FastAPI(
     redoc_url="/api/redoc"
 )
 
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 # ── Rate Limiting ─────────────────────────────────────────────────────────────
 # Protect against brute force and DOS attacks
 limiter = Limiter(key_func=get_remote_address)
