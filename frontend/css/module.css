@@ -30,7 +30,7 @@ body {
     background: var(--gray-50);
     color: var(--gray-900);
     line-height: 1.5;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 /* ==============================================
@@ -221,13 +221,13 @@ body {
 }
 
 .page-title-section h1 {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 700;
     color: var(--gray-900);
 }
 
 .page-title-section p {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: var(--gray-500);
 }
 
@@ -279,7 +279,7 @@ body {
 }
 
 .balance-card h3 {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.85);
@@ -288,7 +288,7 @@ body {
 }
 
 .balance-amount {
-    font-size: 2.25rem;
+    font-size: 2rem;
     font-weight: 700;
     color: var(--white);
 }
@@ -308,10 +308,10 @@ body {
     background: var(--blue-primary);
     color: var(--white);
     border: none;
-    padding: 0.75rem 1.25rem;
+    padding: 0.625rem 1rem;
     border-radius: 8px;
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -325,10 +325,10 @@ body {
     background: var(--white);
     color: var(--gray-700);
     border: 1.5px solid var(--gray-300);
-    padding: 0.75rem 1.25rem;
+    padding: 0.625rem 1rem;
     border-radius: 8px;
     font-weight: 600;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -387,7 +387,7 @@ body {
 .transaction-table th {
     padding: 0.875rem 1rem;
     text-align: left;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     color: var(--gray-700);
     text-transform: uppercase;
@@ -396,7 +396,7 @@ body {
 
 .transaction-table td {
     padding: 0.875rem 1rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     border-bottom: 1px solid var(--gray-100);
     color: var(--gray-700);
     font-weight: 500;
@@ -819,12 +819,12 @@ body {
     }
 
     .balance-card h3 {
-        font-size: 0.6875rem;
+        font-size: 0.625rem;
         margin-bottom: 0.625rem;
     }
 
     .balance-amount {
-        font-size: 2rem;
+        font-size: 1.75rem;
     }
 
     /* Action buttons - stack vertically */
@@ -867,11 +867,11 @@ body {
     .transaction-table th,
     .transaction-table td {
         padding: 0.75rem 0.625rem;
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 
     .transaction-table th {
-        font-size: 0.6875rem;
+        font-size: 0.625rem;
     }
 
     /* Modals */
@@ -979,7 +979,7 @@ body {
 
 @media (max-width: 480px) {
     body {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .top-bar {

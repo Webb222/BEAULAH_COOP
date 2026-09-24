@@ -7,7 +7,7 @@ const API_BASE_URL =
     (window.location.protocol === 'https:' &&
      window.location.hostname === 'localhost')
         ? 'https://beaulahcoop-production.up.railway.app/api'
-        : window.location.origin + '/api';
+        : window.location.origin + '/api';`n`n// Remove trailing slash if present`nAPI_BASE_URL = API_BASE_URL.replace(/\/$/, '');
 let currentMemberId = null;
 let currentMemberData = null;
 let allMembers = [];
