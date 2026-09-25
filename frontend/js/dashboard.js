@@ -2,7 +2,7 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:'
+    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
         ? 'https://beaulahcoop-production.up.railway.app/api'
         : window.location.hostname.includes('railway.app')
         ? `https://${window.location.hostname}/api`
