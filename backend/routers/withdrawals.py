@@ -14,6 +14,8 @@ router = APIRouter(prefix="/api/withdrawals", tags=["withdrawals"])
 # ── Create withdrawal request ─────────────────────────────────────────────────
 
 @router.post("/request", response_model=schemas.WithdrawalRequestOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=schemas.WithdrawalRequestOut, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=schemas.WithdrawalRequestOut, status_code=status.HTTP_201_CREATED)
 def create_withdrawal_request(
     payload: schemas.WithdrawalRequestCreate,
     db: Session = Depends(get_db),
@@ -81,6 +83,7 @@ def create_withdrawal_request(
 
 # ── List user's withdrawal requests ───────────────────────────────────────────
 
+@router.get("", response_model=List[schemas.WithdrawalRequestOut])
 @router.get("/", response_model=List[schemas.WithdrawalRequestOut])
 def list_withdrawal_requests(
     module: str = None,
@@ -106,6 +109,7 @@ def list_withdrawal_requests(
 # ── Cancel pending withdrawal request ─────────────────────────────────────────
 
 @router.delete("/{request_id}", status_code=status.HTTP_200_OK)
+@router.post("/{request_id}/cancel", status_code=status.HTTP_200_OK)
 def cancel_withdrawal_request(
     request_id: int,
     db: Session = Depends(get_db),

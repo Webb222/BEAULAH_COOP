@@ -135,7 +135,7 @@ async function makeDeposit(amount, description) {
 }
 
 async function fetchWithdrawalRequests() {
-    const response = await fetch(`${API_BASE_URL}/withdrawals?module=${MODULE}`, {
+    const response = await fetch(`${API_BASE_URL}/withdrawals/?module=${MODULE}`, {
         headers: {
             'Authorization': `Bearer ${getAuthToken()}`
         }
@@ -148,7 +148,8 @@ async function fetchWithdrawalRequests() {
     }
 
     if (!response.ok) throw new Error('Failed to fetch withdrawal requests');
-    return await response.json();
+    const data = await response.json();
+    return Array.isArray(data) ? data : (data.requests || []);
 }
 
 async function createWithdrawalRequest(data) {
@@ -239,27 +240,67 @@ function updateUserName() {
 
 function updatePendingWithdrawals(requests) {
     const section = document.getElementById('pendingWithdrawalsSection');
-    const info = document.getElementById('pendingWithdrawalInfo');
+    const container = document.getElementById('pendingWithdrawalInfo');
     
-    const pending = requests.filter(r => r.status === 'pending');
+    if (!section || !container) return;
+
+    const pending = (Array.isArray(requests) ? requests : []).filter(r => r.status === 'pending');
     
-    if (pending.length > 0) {
-        const req = pending[0];
-        info.innerHTML = `
-            <p style="margin: 0 0 0.5rem 0; font-size: 0.875rem;">
-                <strong>Amount:</strong> ${formatCurrency(req.amount)}<br>
-                <strong>Bank:</strong> ${req.bank_name}<br>
-                <strong>Account:</strong> ${req.account_number} - ${req.account_name}<br>
-                <strong>Requested:</strong> ${formatDate(req.requested_at)}
-            </p>
-            <button class="btn-secondary btn-small" onclick="handleCancelWithdrawal(${req.id})" style="background: #fee2e2; color: #991b1b; border-color: #fecaca;">
-                Cancel Request
-            </button>
-        `;
-        section.style.display = 'block';
-    } else {
+    if (pending.length === 0) {
         section.style.display = 'none';
+        container.innerHTML = '';
+        return;
     }
+
+    section.style.display = 'block';
+    container.innerHTML = pending.map(req => `
+        <div class="loan-card" style="margin-top: 1rem;">
+            <div class="loan-header">
+                <div class="loan-info">
+                    <h4>${req.reason || 'Withdrawal Request'}</h4>
+                    <p style="font-size: 0.875rem; color: var(--gray-600);">
+                        Applied: ${formatDate(req.requested_at || req.created_at || new Date())}
+                    </p>
+                </div>
+                <span class="loan-status status-pending">PENDING</span>
+            </div>
+            
+            <div class="info-note" style="margin-top: 1rem;">
+                <p style="margin: 0;"><strong>Awaiting Approval</strong></p>
+                <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem;">Your withdrawal request is being reviewed by admin. Funds will be transferred to your account upon approval.</p>
+            </div>
+            
+            <div class="loan-details" style="margin-top: 1rem;">
+                <div class="detail-item">
+                    <span class="detail-label">Requested Amount</span>
+                    <span class="detail-value" style="color: var(--blue-primary); font-weight: 600;">${formatCurrency(req.amount)}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Destination Bank</span>
+                    <span class="detail-value">${req.bank_name}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Account Number</span>
+                    <span class="detail-value">${req.account_number}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Account Name</span>
+                    <span class="detail-value">${req.account_name}</span>
+                </div>
+                ${req.reason ? `
+                <div class="detail-item">
+                    <span class="detail-label">Purpose</span>
+                    <span class="detail-value">${req.reason}</span>
+                </div>` : ''}
+            </div>
+            
+            <div class="loan-actions" style="margin-top: 1rem;">
+                <button class="btn-secondary btn-small" onclick="handleCancelWithdrawal(${req.id})" style="background: #fee2e2; color: #991b1b; border-color: #fecaca;">
+                    Cancel Application
+                </button>
+            </div>
+        </div>
+    `).join('');
 }
 
 window.handleCancelWithdrawal = async function(requestId) {
@@ -358,7 +399,8 @@ function handleCreditSubmit(event) {
                 
                 closeModal('creditModal');
                 document.getElementById('creditForm').reset();
-                document.getElementById('customDescriptionGroup').style.display = 'none';
+                const customDescGroup = document.getElementById('customDescriptionGroup');
+                if (customDescGroup) customDescGroup.style.display = 'none';
                 // Success - UI already updated, no alert needed
                 
             } catch (error) {
@@ -373,35 +415,50 @@ function handleCreditSubmit(event) {
     }
 }
 
-function handleDebitSubmit(event) {
+function handleWithdrawalSubmit(event) {
     event.preventDefault();
     hideError('withdrawalError');
+    hideError('debitError');
 
-    const amount = parseFloat(document.getElementById('withdrawalAmount').value);
-    const bankName = document.getElementById('bankName').value;
-    const accountNumber = document.getElementById('accountNumber').value;
-    const accountName = document.getElementById('accountName').value;
-    const reasonSelect = document.getElementById('withdrawalReasonSelect').value;
-    const customReason = document.getElementById('withdrawalReason').value;
-    
-    // Determine which reason to use
-    let reason;
-    if (reasonSelect === 'custom') {
-        reason = customReason.trim();
-        if (!reason) {
-            showError('withdrawalError', 'Please enter a custom reason');
-            return;
-        }
-    } else {
-        reason = reasonSelect;
-        if (!reason) {
-            showError('withdrawalError', 'Please select a reason');
-            return;
-        }
+    const amountInput = document.getElementById('withdrawalAmount') || document.getElementById('debitAmount');
+    const bankNameInput = document.getElementById('bankName');
+    const accountNumberInput = document.getElementById('accountNumber');
+    const accountNameInput = document.getElementById('accountName');
+    const reasonInput = document.getElementById('withdrawalReason') || document.getElementById('debitDescriptionSelect') || document.getElementById('debitDescription');
+
+    const amount = parseFloat(amountInput ? amountInput.value : '');
+    const bankName = bankNameInput ? bankNameInput.value.trim() : '';
+    const accountNumber = accountNumberInput ? accountNumberInput.value.trim() : '';
+    const accountName = accountNameInput ? accountNameInput.value.trim() : '';
+    const reason = reasonInput ? reasonInput.value.trim() : '';
+
+    if (!amount || isNaN(amount) || amount <= 0) {
+        showError('withdrawalError', 'Please enter a valid amount');
+        showError('debitError', 'Please enter a valid amount');
+        return;
     }
 
-    if (!bankName || !accountNumber || !accountName) {
-        showError('withdrawalError', 'Please fill in all bank details');
+    if (!bankName) {
+        showError('withdrawalError', 'Please select your bank');
+        showError('debitError', 'Please select your bank');
+        return;
+    }
+
+    if (!accountNumber || !/^\d{10}$/.test(accountNumber)) {
+        showError('withdrawalError', 'Account number must be exactly 10 digits');
+        showError('debitError', 'Account number must be exactly 10 digits');
+        return;
+    }
+
+    if (!accountName) {
+        showError('withdrawalError', 'Please enter account name');
+        showError('debitError', 'Please enter account name');
+        return;
+    }
+
+    if (!reason) {
+        showError('withdrawalError', 'Please specify a reason for withdrawal');
+        showError('debitError', 'Please specify a reason for withdrawal');
         return;
     }
 
@@ -420,12 +477,17 @@ function handleDebitSubmit(event) {
             if (requests) updatePendingWithdrawals(requests);
             
             closeModal('withdrawalModal');
-            document.getElementById('withdrawalForm').reset();
-            document.getElementById('customWithdrawalReasonGroup').style.display = 'none';
-            // Success - UI already updated, no alert needed
+            closeModal('debitModal');
+            const wForm = document.getElementById('withdrawalForm');
+            if (wForm) wForm.reset();
+            const dForm = document.getElementById('debitForm');
+            if (dForm) dForm.reset();
+            const customReasonGroup = document.getElementById('customWithdrawalReasonGroup');
+            if (customReasonGroup) customReasonGroup.style.display = 'none';
         })
         .catch(error => {
             showError('withdrawalError', error.message);
+            showError('debitError', error.message);
         })
         .finally(() => {
             hideLoading();
@@ -446,38 +508,44 @@ async function init() {
     const withdrawBtn = document.getElementById('withdrawBtn');
     const creditForm = document.getElementById('creditForm');
     const withdrawalForm = document.getElementById('withdrawalForm');
+    const debitForm = document.getElementById('debitForm');
     const creditDescSelect = document.getElementById('creditDescriptionSelect');
-    const withdrawReasonSelect = document.getElementById('withdrawalReasonSelect');
+    const debitDescriptionSelect = document.getElementById('debitDescriptionSelect');
     const logoutBtn = document.getElementById('logoutBtn');
 
     if (creditBtn) creditBtn.addEventListener('click', () => openModal('creditModal'));
     if (withdrawBtn) withdrawBtn.addEventListener('click', () => openModal('withdrawalModal'));
     if (creditForm) creditForm.addEventListener('submit', handleCreditSubmit);
-    if (withdrawalForm) withdrawalForm.addEventListener('submit', handleDebitSubmit);
+    if (withdrawalForm) withdrawalForm.addEventListener('submit', handleWithdrawalSubmit);
+    if (debitForm) debitForm.addEventListener('submit', handleWithdrawalSubmit);
     
     // Handle dropdown changes to show/hide custom input
     if (creditDescSelect) {
         creditDescSelect.addEventListener('change', function() {
             const customGroup = document.getElementById('customDescriptionGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-                document.getElementById('creditDescription').required = true;
-            } else {
-                customGroup.style.display = 'none';
-                document.getElementById('creditDescription').required = false;
+            if (customGroup) {
+                if (this.value === 'custom') {
+                    customGroup.style.display = 'block';
+                    document.getElementById('creditDescription').required = true;
+                } else {
+                    customGroup.style.display = 'none';
+                    document.getElementById('creditDescription').required = false;
+                }
             }
         });
     }
     
-    if (withdrawReasonSelect) {
-        withdrawReasonSelect.addEventListener('change', function() {
-            const customGroup = document.getElementById('customWithdrawalReasonGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-                document.getElementById('withdrawalReason').required = true;
-            } else {
-                customGroup.style.display = 'none';
-                document.getElementById('withdrawalReason').required = false;
+    if (debitDescriptionSelect) {
+        debitDescriptionSelect.addEventListener('change', function() {
+            const customGroup = document.getElementById('customDebitDescriptionGroup');
+            if (customGroup) {
+                if (this.value === 'custom') {
+                    customGroup.style.display = 'block';
+                    document.getElementById('debitDescription').required = true;
+                } else {
+                    customGroup.style.display = 'none';
+                    document.getElementById('debitDescription').required = false;
+                }
             }
         });
     }
@@ -497,22 +565,24 @@ async function init() {
     // Load data
     showLoading();
     try {
-        const balance = await fetchBalance();
-        const transactions = await fetchTransactions();
-        
+        const [requests, balance, transactions] = await Promise.all([
+            fetchWithdrawalRequests().catch(reqError => {
+                console.warn('Could not load withdrawal requests:', reqError);
+                return [];
+            }),
+            fetchBalance().catch(balError => {
+                console.warn('Could not load balance:', balError);
+                return null;
+            }),
+            fetchTransactions().catch(txError => {
+                console.warn('Could not load transactions:', txError);
+                return [];
+            })
+        ]);
+
+        if (requests) updatePendingWithdrawals(requests);
         if (balance) updateBalance(balance);
         if (transactions) updateTransactionTable(transactions);
-        
-        // Fetch withdrawal requests separately - don't block if it fails
-        try {
-            const requests = await fetchWithdrawalRequests();
-            if (requests) updatePendingWithdrawals(requests);
-        } catch (reqError) {
-            console.warn('Could not load withdrawal requests:', reqError);
-            // Hide the pending withdrawals section if the feature is not available
-            const section = document.getElementById('pendingWithdrawalsSection');
-            if (section) section.style.display = 'none';
-        }
     } catch (error) {
         console.error('Error loading data:', error);
         alert('Failed to load data. Please refresh the page.');
