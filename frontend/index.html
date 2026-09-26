@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Coop Union - Dashboard</title>
+    <link rel="stylesheet" href="/css/theme.css?v=20260924153647">
     <link rel="stylesheet" href="/css/dashboard.css?v=20260924153647">
     <style>
         /* Force mobile brand visibility on mobile */
@@ -152,7 +153,7 @@
                         <span class="mobile-brand-icon">🏦</span>
                         <div style="display: flex; flex-direction: column;">
                             <span class="mobile-brand-text">Coop Union</span>
-                            <span style="font-size: 0.75rem; color: #6b7280; font-weight: 500;">Dashboard</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">Dashboard</span>
                         </div>
                     </div>
                     <div class="page-title-section">
@@ -161,6 +162,9 @@
                     </div>
                 </div>
                 <div class="top-bar-right">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
                     <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
                     <button class="btn-logout" id="logoutBtn">Logout</button>
                 </div>
@@ -380,6 +384,7 @@
         <div class="spinner"></div>
     </div>
 
+    <script src="/js/theme.js?v=20260924153647"></script>
     <script src="/js/dashboard.js?v=20260924153647"></script>
 </body>
 </html>

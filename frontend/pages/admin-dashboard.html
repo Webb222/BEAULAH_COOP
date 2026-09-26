@@ -163,10 +163,11 @@
             <div class="main-content">
                 <!-- Admin Header with Navigation -->
                 <div class="admin-header">
-                    <h1>📊 Admin Dashboard</h1>
+                    <h1>Beulah Cooperative Society Admin Dashboard</h1>
                     <p>Welcome back! Here's an overview of your cooperative system</p>
                     <div class="admin-nav">
                         <a href="/pages/admin.html" class="active">📊 Dashboard</a>
+                        <a href="/pages/admin-societies.html">🏛️ Societies</a>
                         <a href="/pages/admin-members.html">👥 Members</a>
                         <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
                         <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
@@ -207,6 +208,14 @@
                 <!-- Quick Actions -->
                 <h2 style="margin-bottom: 1.5rem; color: var(--gray-700);">Quick Actions</h2>
                 <div class="quick-actions">
+                    <a href="/pages/admin-societies.html" class="action-card purple">
+                        <span class="action-icon">🏛️</span>
+                        <div class="action-title">Societies</div>
+                        <div class="action-description">
+                            View and manage all cooperative societies and their members
+                        </div>
+                    </a>
+                    
                     <a href="/pages/admin-members.html" class="action-card">
                         <span class="action-icon">👥</span>
                         <div class="action-title">Manage Members</div>
@@ -256,6 +265,6 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/admin-dashboard.js"></script>
+    <script src="/js/admin-dashboard.js?v=20260926-002"></script>
 </body>
 </html>

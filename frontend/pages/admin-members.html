@@ -6,27 +6,15 @@
     <title>Members - Admin Panel</title>
     <link rel="stylesheet" href="/css/module.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background: #f3f4f6;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         
         .admin-header {
             background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: white;
             padding: 2rem;
         }
-        
-        .admin-header h1 {
-            margin: 0 0 0.5rem 0;
-            font-size: 1.75rem;
-        }
+        .admin-header h1 { margin: 0 0 0.5rem 0; font-size: 1.75rem; }
         
         .admin-nav {
             display: flex;
@@ -34,7 +22,6 @@
             margin-top: 1.5rem;
             flex-wrap: wrap;
         }
-        
         .admin-nav a {
             padding: 0.75rem 1.5rem;
             background: rgba(255, 255, 255, 0.2);
@@ -42,80 +29,98 @@
             text-decoration: none;
             border-radius: 8px;
             font-weight: 600;
-            transition: all 0.3s;
         }
+        .admin-nav a.active { background: white; color: #2563eb; }
         
-        .admin-nav a:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .admin-nav a.active {
-            background: white;
-            color: #2563eb;
-        }
-        
-        .members-container {
-            padding: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-        
-        .search-box {
-            margin-bottom: 1.5rem;
-        }
+        .content { padding: 2rem; max-width: 1400px; margin: 0 auto; }
         
         .search-input {
             width: 100%;
+            max-width: 500px;
             padding: 0.875rem 1rem;
-            border: 2px solid var(--gray-200);
+            border: 2px solid #e5e7eb;
             border-radius: 10px;
             font-size: 1rem;
+            margin-bottom: 2rem;
         }
-        
+
+        .societies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .society-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #2563eb;
+        }
+        .society-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+        .society-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .society-count {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #2563eb;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
         .members-table {
             background: white;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
-        
-        .members-table table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        
+        .members-table table { width: 100%; border-collapse: collapse; }
         .members-table th {
-            background: var(--gray-800);
+            background: #1f2937;
             color: white;
             padding: 1rem;
             text-align: left;
             font-weight: 600;
         }
-        
         .members-table td {
             padding: 1rem;
-            border-bottom: 1px solid var(--gray-200);
+            border-bottom: 1px solid #e5e7eb;
         }
-        
-        .members-table tr:hover {
-            background: var(--gray-50);
-        }
-        
-        .btn-view {
+        .members-table tr:hover { background: #f9fafb; }
+
+        .view-btn {
             padding: 0.5rem 1rem;
-            background: var(--blue-primary);
+            background: #2563eb;
             color: white;
             border: none;
             border-radius: 6px;
             cursor: pointer;
+            font-size: 0.875rem;
             font-weight: 600;
         }
-        
-        .btn-view:hover {
-            background: var(--blue-dark);
-        }
-        
-        /* Member Modal */
+
+        /* Modal Styles - EXACT from backup */
         .modal {
             display: none;
             position: fixed;
@@ -142,13 +147,6 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-        }
-        
-        .modal-body {
-            padding: 1.5rem;
-            overflow-x: auto;
-            overflow-y: auto;
-            flex: 1;
         }
         
         .modal-header {
@@ -230,30 +228,7 @@
             color: #2563eb;
             font-weight: 700;
         }
-        
-        .editable-input {
-            width: 100%;
-            padding: 0.25rem;
-            border: 2px solid var(--blue-primary);
-            border-radius: 4px;
-            text-align: center;
-            font-size: 0.875rem;
-        }
-        
-        .btn-edit-tx,
-        .btn-save-tx,
-        .btn-cancel-tx {
-            background: none;
-            border: none;
-            font-size: 1.25rem;
-            cursor: pointer;
-            padding: 0.25rem 0.5rem;
-        }
-        
-        .btn-edit-tx:hover {
-            transform: scale(1.2);
-        }
-        
+
         .btn-add-day {
             background: var(--blue-primary);
             color: white;
@@ -265,86 +240,54 @@
             margin-bottom: 1rem;
             width: 100%;
         }
-        
-        .btn-add-day:hover {
-            background: var(--blue-dark);
-        }
-        
-        .calculated-balance {
-            display: inline-block;
-            font-weight: 600;
-            padding: 0.25rem 0.5rem;
-            background: rgba(37, 99, 235, 0.1);
-            border-radius: 4px;
-            color: var(--blue-primary);
-        }
-        
-        .editable-input {
-            width: 100%;
-            padding: 0.5rem;
-            border: 2px solid var(--gray-300);
-            border-radius: 6px;
-            font-size: 0.9rem;
-        }
-        
-        .editable-input:focus {
-            outline: none;
-            border-color: var(--blue-primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
     </style>
 </head>
 <body>
-    <!-- Admin Header with Navigation -->
     <div class="admin-header">
-                    <h1>👥 Members Management</h1>
-                    <p>View and manage all cooperative members and their transactions</p>
-                    <div class="admin-nav">
-                        <a href="/pages/admin.html">📊 Dashboard</a>
-                        <a href="/pages/admin-members.html" class="active">👥 Members</a>
-                        <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
-                        <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
-                        <a href="/pages/admin-transactions.html">📋 All Transactions</a>
-                        <a href="/pages/admin-requests.html">⚠️ Requests</a>
-                        <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
-                    </div>
-                </div>
-
-    <!-- Members Container -->
-    <div class="members-container">
-                <!-- Search Box -->
-                <div class="search-box">
-                    <input type="text" id="memberSearch" class="search-input" placeholder="🔍 Search members by name, email, member ID, or society...">
-                </div>
-
-                <!-- Members Table -->
-                <div class="members-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Member ID</th>
-                                <th>Full Name</th>
-                                <th>Email</th>
-                                <th>Society</th>
-                                <th>Shares</th>
-                                <th>Loans</th>
-                                <th>Savings</th>
-                                <th>Deposits</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="membersTableBody">
-                            <tr>
-                                <td colspan="9" style="text-align: center; padding: 2rem;">Loading members...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <h1>👥 Members Management</h1>
+        <p>View and manage all cooperative members by society</p>
+        <div class="admin-nav">
+            <a href="/pages/admin.html">📊 Dashboard</a>
+            <a href="/pages/admin-members.html" class="active">👥 Members</a>
+            <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+            <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
+            <a href="/pages/admin-transactions.html">📋 All Transactions</a>
+            <a href="/pages/admin-requests.html">⚠️ Requests</a>
+            <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
         </div>
     </div>
 
-    <!-- Member Transaction Card Modal -->
+    <!-- View 1: Societies List -->
+    <div class="content" id="societiesView">
+        <input type="text" id="societySearch" class="search-input" placeholder="🔍 Search societies...">
+        <div class="societies-grid" id="societiesGrid"></div>
+    </div>
+
+    <!-- View 2: Members List -->
+    <div class="content" id="membersView" style="display: none;">
+        <button class="back-btn" onclick="showSocieties()">← Back to Societies</button>
+        <h2 id="societyTitle" style="margin-bottom: 1.5rem; color: #1f2937;"></h2>
+        <input type="text" id="memberSearch" class="search-input" placeholder="🔍 Search members...">
+        <div class="members-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Shares</th>
+                        <th>Loans</th>
+                        <th>Savings</th>
+                        <th>Deposits</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="membersBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- View 3: Member Transaction Card Modal - EXACT from backup -->
     <div id="memberModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -391,6 +334,8 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
     </div>
 
     <!-- Loading Overlay -->
@@ -398,6 +343,650 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/admin-members.js"></script>
+    <script src="/js/config.js"></script>
+    <script src="/js/societies.js"></script>
+    <script>
+        // Authentication check
+        function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            const isAdmin = localStorage.getItem('is_admin');
+            
+            if (!token || isAdmin !== 'true') {
+                window.location.href = '/pages/admin-login.html';
+                return false;
+            }
+            return true;
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-NG', {
+                style: 'currency',
+                currency: 'NGN',
+                minimumFractionDigits: 2
+            }).format(amount || 0);
+        }
+
+        // Override the auto-initialization from admin-members.js
+        // We handle societies navigation differently
+        
+        let allUsers = [];
+        let currentSociety = '';
+
+        async function loadUsersForSocieties() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/users`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    window.location.href = '/pages/admin-login.html';
+                    return;
+                }
+
+                allUsers = await response.json();
+                allMembers = allUsers; // Set global from admin-members.js
+                
+                // Debug: Log first user to see structure
+                if (allUsers.length > 0) {
+                    console.log('Sample user object:', allUsers[0]);
+                    console.log('User has accounts?', allUsers[0].accounts);
+                    console.log('User has balances?', allUsers[0].balances);
+                }
+                
+                renderSocieties();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load users');
+            }
+        }
+
+        function renderSocieties() {
+            const groups = {};
+            
+            // Initialize from SOCIETIES array
+            SOCIETIES.forEach(s => groups[s] = []);
+            
+            // Group users
+            allUsers.forEach(user => {
+                const society = user.society || 'Unassigned';
+                if (!groups[society]) groups[society] = [];
+                groups[society].push(user);
+            });
+
+            const grid = document.getElementById('societiesGrid');
+            const societies = Object.keys(groups).sort();
+
+            grid.innerHTML = societies.map(society => `
+                <div class="society-card" onclick="viewSociety('${society.replace(/'/g, "\\'")}')">
+                    <div class="society-name">🏛️ ${society}</div>
+                    <div class="society-count">${groups[society].length} members</div>
+                </div>
+            `).join('');
+
+            // Search
+            document.getElementById('societySearch').oninput = (e) => {
+                const search = e.target.value.toLowerCase();
+                document.querySelectorAll('.society-card').forEach(card => {
+                    const name = card.querySelector('.society-name').textContent.toLowerCase();
+                    card.style.display = name.includes(search) ? 'block' : 'none';
+                });
+            };
+        }
+
+        function viewSociety(society) {
+            currentSociety = society;
+            const members = allUsers.filter(u => (u.society || 'Unassigned') === society);
+
+            document.getElementById('societyTitle').textContent = `${society} (${members.length} members)`;
+            
+            if (members.length === 0) {
+                document.getElementById('membersBody').innerHTML = `
+                    <tr><td colspan="8" style="text-align: center; padding: 2rem; color: #6b7280;">No members in this society yet</td></tr>
+                `;
+            } else {
+                document.getElementById('membersBody').innerHTML = members.map(m => {
+                    // Try to get balance from different possible structures
+                    const getBalance = (module) => {
+                        // Try accounts array first
+                        if (m.accounts && Array.isArray(m.accounts)) {
+                            const account = m.accounts.find(a => a.module === module);
+                            if (account) return account.balance || 0;
+                        }
+                        // Try direct balances object
+                        if (m.balances && m.balances[module] !== undefined) {
+                            return m.balances[module];
+                        }
+                        // Default to 0
+                        return 0;
+                    };
+                    
+                    return `
+                        <tr>
+                            <td><strong>${m.member_id}</strong></td>
+                            <td>${m.full_name}</td>
+                            <td>${m.email}</td>
+                            <td>${formatCurrency(getBalance('shares'))}</td>
+                            <td>${formatCurrency(getBalance('loans'))}</td>
+                            <td>${formatCurrency(getBalance('savings'))}</td>
+                            <td>${formatCurrency(getBalance('deposits'))}</td>
+                            <td><button class="view-btn" onclick="openMemberDetail(${m.id})">View Card</button></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('societiesView').style.display = 'none';
+            document.getElementById('membersView').style.display = 'block';
+
+            // Member search
+            document.getElementById('memberSearch').oninput = (e) => {
+                const search = e.target.value.toLowerCase();
+                document.querySelectorAll('#membersBody tr').forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(search) ? '' : 'none';
+                });
+            };
+        }
+
+        function showSocieties() {
+            document.getElementById('societiesView').style.display = 'block';
+            document.getElementById('membersView').style.display = 'none';
+        }
+
+        // ── Open Member Transaction Card Modal ────────────────────────────────────
+        let currentMemberId = null;
+        let currentMemberData = null;
+
+        async function openMemberDetail(memberId) {
+            try {
+                showLoading();
+                currentMemberId = memberId;
+                
+                const response = await fetch(`${API_BASE_URL}/admin/members/${memberId}`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    localStorage.clear();
+                    window.location.href = '/pages/admin-login.html';
+                    return;
+                }
+                
+                if (!response.ok) throw new Error('Failed to load member details');
+                
+                currentMemberData = await response.json();
+                
+                // Update modal header
+                document.getElementById('modalMemberName').textContent = currentMemberData.user.full_name;
+                document.getElementById('modalMemberId').textContent = `ID: ${currentMemberData.user.member_id}`;
+                
+                // Render transaction card
+                renderTransactionCard(currentMemberData.transactions);
+                
+                // Show modal
+                document.getElementById('memberModal').classList.add('active');
+                
+            } catch (error) {
+                console.error('Error loading member details:', error);
+                alert('Failed to load member details');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderTransactionCard(transactions) {
+            const tbody = document.getElementById('transactionGridBody');
+            
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="14" style="text-align: center; padding: 2rem;">No transactions yet</td></tr>';
+                return;
+            }
+            
+            // Group transactions by date
+            const grouped = {};
+            transactions.forEach(tx => {
+                const txDate = new Date(tx.created_at);
+                const dateKey = txDate.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                
+                if (!grouped[dateKey]) {
+                    grouped[dateKey] = {
+                        date: dateKey,
+                        time: txDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+                        shares: { credit: 0, debit: 0, balance: 0 },
+                        loans: { credit: 0, debit: 0, balance: 0 },
+                        savings: { credit: 0, debit: 0, balance: 0 },
+                        deposits: { credit: 0, debit: 0, balance: 0 },
+                        transactions: []
+                    };
+                }
+                
+                const sessionData = grouped[dateKey];
+                sessionData.transactions.push(tx);
+                
+                // Aggregate amounts
+                if (tx.module === 'shares') {
+                    if (tx.tx_type === 'credit') sessionData.shares.credit += tx.amount;
+                    else sessionData.shares.debit += tx.amount;
+                } else if (tx.module === 'loans') {
+                    if (tx.tx_type === 'credit') sessionData.loans.credit += tx.amount;
+                    else sessionData.loans.debit += tx.amount;
+                } else if (tx.module === 'savings') {
+                    if (tx.tx_type === 'credit') sessionData.savings.credit += tx.amount;
+                    else sessionData.savings.debit += tx.amount;
+                } else if (tx.module === 'deposits') {
+                    if (tx.tx_type === 'credit') sessionData.deposits.credit += tx.amount;
+                    else sessionData.deposits.debit += tx.amount;
+                }
+            });
+            
+            // For each grouped date, set shares balance from the MOST RECENT transaction
+            Object.values(grouped).forEach(sessionData => {
+                // Sort transactions by created_at to find the LAST one (most recent)
+                const sortedTxs = sessionData.transactions.sort((a, b) => 
+                    new Date(a.created_at) - new Date(b.created_at)
+                );
+                
+                // Get the LAST shares transaction (reverse order to find latest)
+                const sharesTxs = sortedTxs.filter(tx => tx.module === 'shares');
+                if (sharesTxs.length > 0) {
+                    const latestSharesTx = sharesTxs[sharesTxs.length - 1]; // Get the LAST one
+                    sessionData.shares.balance = latestSharesTx.balance_after;
+                }
+            });
+            
+            // Convert to array and sort by most recent first
+            const groupedData = Object.values(grouped).sort((a, b) => {
+                const dateA = new Date(a.transactions[0].created_at);
+                const dateB = new Date(b.transactions[0].created_at);
+                return dateB - dateA;
+            });
+            
+            // Render rows
+            const rows = groupedData.map((sessionData, index) => {
+                const txIds = sessionData.transactions.map(t => t.id).join(',');
+                const loansNet = sessionData.loans.credit - sessionData.loans.debit;
+                const savingsNet = sessionData.savings.credit - sessionData.savings.debit;
+                const depositsNet = sessionData.deposits.credit - sessionData.deposits.debit;
+                
+                return `
+                    <tr id="tx-row-${txIds}" data-tx-ids="${txIds}" data-date="${sessionData.date}">
+                        <td>${index + 1}</td>
+                        <td>${sessionData.date}<br><small style="color: var(--gray-500);">${sessionData.time}</small></td>
+                        <td class="credit-col" data-field="shares-credit">${sessionData.shares.credit > 0 ? formatCurrency(sessionData.shares.credit) : '-'}</td>
+                        <td class="debit-col" data-field="shares-debit">${sessionData.shares.debit > 0 ? formatCurrency(sessionData.shares.debit) : '-'}</td>
+                        <td class="balance-col" data-field="shares-balance">${sessionData.shares.balance > 0 ? formatCurrency(sessionData.shares.balance) : '-'}</td>
+                        <td class="credit-col" data-field="loans-credit">${sessionData.loans.credit > 0 ? formatCurrency(sessionData.loans.credit) : '-'}</td>
+                        <td class="debit-col" data-field="loans-debit">${sessionData.loans.debit > 0 ? formatCurrency(sessionData.loans.debit) : '-'}</td>
+                        <td class="balance-col" data-field="loans-balance">${loansNet !== 0 ? formatCurrency(Math.abs(loansNet)) : '-'}</td>
+                        <td class="credit-col" data-field="savings-credit">${sessionData.savings.credit > 0 ? formatCurrency(sessionData.savings.credit) : '-'}</td>
+                        <td class="debit-col" data-field="savings-debit">${sessionData.savings.debit > 0 ? formatCurrency(sessionData.savings.debit) : '-'}</td>
+                        <td class="balance-col" data-field="savings-balance">${savingsNet !== 0 ? formatCurrency(Math.abs(savingsNet)) : '-'}</td>
+                        <td class="credit-col" data-field="deposits-credit">${sessionData.deposits.credit > 0 ? formatCurrency(sessionData.deposits.credit) : '-'}</td>
+                        <td class="debit-col" data-field="deposits-debit">${sessionData.deposits.debit > 0 ? formatCurrency(sessionData.deposits.debit) : '-'}</td>
+                        <td class="balance-col" data-field="deposits-balance">${depositsNet !== 0 ? formatCurrency(Math.abs(depositsNet)) : '-'}</td>
+                        <td>
+                            <button class="btn-edit-tx" onclick="enableRowEditing('${txIds}')" title="Edit this day's transactions">✏️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            tbody.innerHTML = rows;
+        }
+
+        function closeMemberModal() {
+            document.getElementById('memberModal').classList.remove('active');
+            currentMemberId = null;
+            currentMemberData = null;
+        }
+
+        // ── Add New Meeting Day ───────────────────────────────────────────────────
+        
+        function addNewMeetingDay() {
+            if (!currentMemberId) {
+                alert('No member selected');
+                return;
+            }
+            
+            const tbody = document.getElementById('transactionGridBody');
+            const today = new Date().toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            
+            const tempId = `new-${Date.now()}`;
+            
+            const newRow = `
+                <tr id="tx-row-${tempId}" data-tx-ids="${tempId}" data-date="${today}" class="editing new-row">
+                    <td>NEW</td>
+                    <td>${today}</td>
+                    <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-credit"></td>
+                    <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-debit"></td>
+                    <td class="balance-col">-</td>
+                    <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-credit"></td>
+                    <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-debit"></td>
+                    <td class="balance-col">-</td>
+                    <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-credit"></td>
+                    <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-debit"></td>
+                    <td class="balance-col">-</td>
+                    <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-credit"></td>
+                    <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-debit"></td>
+                    <td class="balance-col">-</td>
+                    <td>
+                        <button class="btn-save-tx" onclick="saveNewMeetingDay('${tempId}')" title="Save">💾</button>
+                        <button class="btn-cancel-tx" onclick="cancelNewMeetingDay('${tempId}')" title="Cancel">✖️</button>
+                    </td>
+                </tr>
+            `;
+            
+            tbody.insertAdjacentHTML('afterbegin', newRow);
+            tbody.querySelector(`#tx-row-${tempId} input`).focus();
+        }
+
+        async function saveNewMeetingDay(tempId) {
+            const row = document.getElementById(`tx-row-${tempId}`);
+            if (!row) return;
+            
+            const inputs = row.querySelectorAll('input[type="number"]');
+            const [sharesCr, sharesDb, loansCr, loansDb, savingsCr, savingsDb, depositsCr, depositsDb] = 
+                Array.from(inputs).map(input => parseFloat(input.value) || 0);
+            
+            const transactions = [];
+            if (sharesCr > 0) transactions.push({ module: 'shares', tx_type: 'credit', amount: sharesCr });
+            if (sharesDb > 0) transactions.push({ module: 'shares', tx_type: 'debit', amount: sharesDb });
+            if (loansCr > 0) transactions.push({ module: 'loans', tx_type: 'credit', amount: loansCr });
+            if (loansDb > 0) transactions.push({ module: 'loans', tx_type: 'debit', amount: loansDb });
+            if (savingsCr > 0) transactions.push({ module: 'savings', tx_type: 'credit', amount: savingsCr });
+            if (savingsDb > 0) transactions.push({ module: 'savings', tx_type: 'debit', amount: savingsDb });
+            if (depositsCr > 0) transactions.push({ module: 'deposits', tx_type: 'credit', amount: depositsCr });
+            if (depositsDb > 0) transactions.push({ module: 'deposits', tx_type: 'debit', amount: depositsDb });
+            
+            if (transactions.length === 0) {
+                alert('Please enter at least one transaction amount');
+                return;
+            }
+            
+            try {
+                showLoading();
+                
+                for (const tx of transactions) {
+                    const response = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({
+                            user_id: currentMemberId,
+                            module: tx.module,
+                            tx_type: tx.tx_type,
+                            amount: tx.amount,
+                            description: `Meeting transaction - ${new Date().toLocaleDateString('en-GB')}`
+                        })
+                    });
+                    
+                    if (!response.ok) throw new Error('Failed to create transaction');
+                }
+                
+                await openMemberDetail(currentMemberId);
+                alert('✅ New meeting day added successfully!');
+                
+            } catch (error) {
+                console.error('Error saving transactions:', error);
+                alert('Failed to save transactions');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function cancelNewMeetingDay(tempId) {
+            const row = document.getElementById(`tx-row-${tempId}`);
+            if (row && confirm('Cancel this new meeting day?')) {
+                row.remove();
+            }
+        }
+
+        // ── Edit Row Functions ────────────────────────────────────────────────────
+        
+        function enableRowEditing(txIdsStr) {
+            const row = document.getElementById(`tx-row-${txIdsStr}`);
+            if (!row) return;
+            
+            row.classList.add('editing');
+            row.setAttribute('data-editing-tx-ids', txIdsStr);
+            
+            const cells = row.querySelectorAll('td[data-field]');
+            cells.forEach(cell => {
+                const field = cell.getAttribute('data-field');
+                const currentValue = cell.textContent.trim();
+                const isBalanceField = field.includes('-balance');
+                
+                let numValue = '';
+                if (currentValue !== '-') {
+                    numValue = currentValue.replace('₦', '').replace(/,/g, '');
+                }
+                
+                if (isBalanceField) {
+                    cell.setAttribute('data-original-balance', numValue);
+                    cell.innerHTML = `<span class="calculated-balance" data-module="${field.split('-')[0]}">₦0.00</span>`;
+                } else {
+                    cell.innerHTML = `<input type="number" class="editable-input" 
+                        value="${numValue}" 
+                        step="0.01" 
+                        min="0"
+                        data-field="${field}"
+                        oninput="updateBalancesLive()"
+                        placeholder="0.00">`;
+                }
+            });
+            
+            const actionCell = row.querySelector('td:last-child');
+            actionCell.innerHTML = `
+                <button class="btn-save-tx" onclick="saveRowEditing('${txIdsStr}')">💾</button>
+                <button class="btn-cancel-tx" onclick="cancelRowEditing()">✖️</button>
+            `;
+            
+            updateBalancesLive();
+        }
+
+        function updateBalancesLive() {
+            const editingRow = document.querySelector('tr.editing');
+            if (!editingRow) return;
+            
+            const modules = ['shares', 'loans', 'savings', 'deposits'];
+            
+            modules.forEach(module => {
+                const creditInput = editingRow.querySelector(`input[data-field="${module}-credit"]`);
+                const debitInput = editingRow.querySelector(`input[data-field="${module}-debit"]`);
+                const balanceSpan = editingRow.querySelector(`.calculated-balance[data-module="${module}"]`);
+                
+                if (creditInput && debitInput && balanceSpan) {
+                    const credit = parseFloat(creditInput.value) || 0;
+                    const debit = parseFloat(debitInput.value) || 0;
+                    
+                    let newBalance = 0;
+                    
+                    if (module === 'shares') {
+                        let previousBalance = 0;
+                        if (currentMemberData && currentMemberData.balances) {
+                            previousBalance = currentMemberData.balances[module] || 0;
+                        }
+                        newBalance = previousBalance + credit - debit;
+                    } else {
+                        newBalance = credit - debit;
+                    }
+                    
+                    balanceSpan.textContent = formatCurrency(Math.abs(newBalance));
+                    balanceSpan.style.color = newBalance < 0 ? '#ef4444' : 'inherit';
+                }
+            });
+        }
+
+        function cancelRowEditing() {
+            openMemberDetail(currentMemberId);
+        }
+
+        async function saveRowEditing(txIdsStr) {
+            const row = document.getElementById(`tx-row-${txIdsStr}`);
+            if (!row) {
+                alert('Row not found');
+                return;
+            }
+            
+            const txIds = txIdsStr.split(',').map(id => parseInt(id));
+            const originalDate = row.getAttribute('data-date');
+            
+            let originalDateISO = null;
+            try {
+                const dateParts = originalDate.split(' ');
+                const day = dateParts[0];
+                const monthStr = dateParts[1];
+                const year = dateParts[2];
+                
+                const months = {
+                    'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+                    'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+                    'Sep': '09', 'Sept': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+                };
+                
+                const month = months[monthStr];
+                if (month && day && year) {
+                    originalDateISO = `${year}-${month}-${day.padStart(2, '0')}T12:00:00Z`;
+                }
+            } catch (err) {
+                console.warn('Could not parse original date:', err);
+            }
+            
+            const newValues = {
+                shares: { credit: 0, debit: 0 },
+                loans: { credit: 0, debit: 0 },
+                savings: { credit: 0, debit: 0 },
+                deposits: { credit: 0, debit: 0 }
+            };
+            
+            const inputs = row.querySelectorAll('.editable-input');
+            inputs.forEach(input => {
+                const field = input.getAttribute('data-field');
+                const value = parseFloat(input.value) || 0;
+                
+                if (field) {
+                    const [module, type] = field.split('-');
+                    if (newValues[module] && (type === 'credit' || type === 'debit')) {
+                        newValues[module][type] = value;
+                    }
+                }
+            });
+            
+            let hasAnyTransaction = false;
+            for (const module in newValues) {
+                if (newValues[module].credit > 0 || newValues[module].debit > 0) {
+                    hasAnyTransaction = true;
+                    break;
+                }
+            }
+            
+            if (!hasAnyTransaction) {
+                alert('Please enter at least one transaction amount');
+                return;
+            }
+            
+            if (!confirm('Save changes to this transaction row?\\n\\nThis will update the transactions and recalculate balances.')) {
+                return;
+            }
+            
+            try {
+                showLoading();
+                
+                // Delete old transactions
+                for (const txId of txIds) {
+                    const deleteResponse = await fetch(`${API_BASE_URL}/admin/transactions/${txId}`, {
+                        method: 'DELETE',
+                        headers: getAuthHeaders()
+                    });
+                    
+                    if (!deleteResponse.ok) {
+                        throw new Error(`Failed to delete transaction ${txId}`);
+                    }
+                }
+                
+                // Create new transactions
+                for (const [module, amounts] of Object.entries(newValues)) {
+                    if (amounts.credit > 0) {
+                        const creditResponse = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
+                            method: 'POST',
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify({
+                                user_id: currentMemberId,
+                                module: module,
+                                tx_type: 'credit',
+                                amount: amounts.credit,
+                                description: `${module.charAt(0).toUpperCase() + module.slice(1)} credit - Updated by admin`,
+                                created_at: originalDateISO
+                            })
+                        });
+                        
+                        if (!creditResponse.ok) {
+                            throw new Error(`Failed to create ${module} credit`);
+                        }
+                    }
+                    
+                    if (amounts.debit > 0) {
+                        const debitResponse = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
+                            method: 'POST',
+                            headers: getAuthHeaders(),
+                            body: JSON.stringify({
+                                user_id: currentMemberId,
+                                module: module,
+                                tx_type: 'debit',
+                                amount: amounts.debit,
+                                description: `${module.charAt(0).toUpperCase() + module.slice(1)} debit - Updated by admin`,
+                                created_at: originalDateISO
+                            })
+                        });
+                        
+                        if (!debitResponse.ok) {
+                            throw new Error(`Failed to create ${module} debit`);
+                        }
+                    }
+                }
+                
+                await openMemberDetail(currentMemberId);
+                alert('✅ Changes saved successfully!');
+                
+            } catch (error) {
+                console.error('Error saving transaction edits:', error);
+                alert(`❌ Failed to save changes:\\n\\n${error.message}`);
+                await openMemberDetail(currentMemberId);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showLoading() {
+            const loader = document.getElementById('loadingOverlay');
+            if (loader) loader.classList.add('active');
+        }
+
+        function hideLoading() {
+            const loader = document.getElementById('loadingOverlay');
+            if (loader) loader.classList.remove('active');
+        }
+
+        // Initialize - don't call loadAllMembers from admin-members.js
+        if (!checkAuth()) {
+            // Already redirected
+        } else {
+            loadUsersForSocieties();
+        }
+    </script>
 </body>
 </html>

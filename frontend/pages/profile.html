@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Profile - Coop Union</title>
     <link rel="stylesheet" href="/css/module.css?v=20260924153647">
+    <link rel="stylesheet" href="/css/theme.css?v=20260925150000">
     <style>
         /* Mobile responsive adjustments for top bar */
         @media (max-width: 768px) {
@@ -61,18 +62,21 @@
         <!-- Main Content Wrapper -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--gray-200); gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--gray-100); border-radius: 8px; text-decoration: none; color: var(--gray-700); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--gray-200)'" onmouseout="this.style.background='var(--gray-100)'">
+            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); gap: 1rem;">
+                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='var(--bg-secondary)'">
                     <span style="font-size: 1.25rem;">←</span>
                     <span>Back</span>
                 </a>
                 <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--gray-900);">Profile</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--gray-500);">Manage your account settings</p>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Profile</h1>
+                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Manage your account settings</p>
                 </div>
                 <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--gray-600); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-900); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" style="background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+                        <span id="themeIcon">☀️</span>
+                    </button>
+                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
                 </div>
             </header>
 
@@ -112,62 +116,62 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto;">
                     
                     <!-- Personal Information Card -->
-                    <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--gray-200);">
+                    <div style="background: var(--bg-primary); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color);">
                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                             <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                                 👤
                             </div>
                             <div>
-                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--gray-900);">Personal Information</h3>
-                                <p style="margin: 0; font-size: 0.875rem; color: var(--gray-500);">Your account details</p>
+                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">Personal Information</h3>
+                                <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Your account details</p>
                             </div>
                         </div>
                         
                         <div>
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Full Name</label>
-                                <input type="text" id="fullName" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Full Name</label>
+                                <input type="text" id="fullName" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.9375rem;">
                             </div>
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Email Address</label>
-                                <input type="email" id="email" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Email Address</label>
+                                <input type="email" id="email" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.9375rem;">
                             </div>
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Member ID</label>
-                                <input type="text" id="memberIdDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Member ID</label>
+                                <input type="text" id="memberIdDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.9375rem;">
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
-                                <label style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Society/Group</label>
-                                <input type="text" id="societyDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); cursor: not-allowed; color: var(--gray-600); font-size: 0.9375rem;">
+                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Society/Group</label>
+                                <input type="text" id="societyDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.9375rem;">
                             </div>
                         </div>
                     </div>
 
                     <!-- Security Card -->
-                    <div style="background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--gray-200);">
+                    <div style="background: var(--bg-primary); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color);">
                         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
                             <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                                 🔐
                             </div>
                             <div>
-                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--gray-900);">Security</h3>
-                                <p style="margin: 0; font-size: 0.875rem; color: var(--gray-500);">Change your password</p>
+                                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">Security</h3>
+                                <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Change your password</p>
                             </div>
                         </div>
                         
                         <form id="changePasswordForm">
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="currentPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Current Password</label>
-                                <input type="password" id="currentPassword" required placeholder="Enter current password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
+                                <label for="currentPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Current Password</label>
+                                <input type="password" id="currentPassword" required placeholder="Enter current password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
                             </div>
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="newPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">New Password</label>
-                                <input type="password" id="newPassword" required placeholder="Enter new password" minlength="6" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
-                                <p style="font-size: 0.75rem; color: var(--gray-500); margin: 0.5rem 0 0 0;">Minimum 6 characters</p>
+                                <label for="newPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">New Password</label>
+                                <input type="password" id="newPassword" required placeholder="Enter new password" minlength="6" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
+                                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0.5rem 0 0 0;">Minimum 6 characters</p>
                             </div>
                             <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="confirmPassword" style="display: block; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; font-size: 0.875rem;">Confirm New Password</label>
-                                <input type="password" id="confirmPassword" required placeholder="Confirm new password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--gray-300); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--gray-50);">
+                                <label for="confirmPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" required placeholder="Confirm new password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.9375rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
                             </div>
                             <div class="form-error" id="passwordError" style="display: none; color: #ef4444; font-size: 0.875rem; padding: 0.75rem 1rem; background: #fee2e2; border-radius: 8px; margin-bottom: 1rem; font-weight: 500;"></div>
                             <button type="submit" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);">
@@ -199,6 +203,7 @@
         <div class="spinner"></div>
     </div>
 
+    <script src="/js/theme.js?v=20260925150000"></script>
     <script src="/js/profile.js?v=20260924153647"></script>
 </body>
 </html>

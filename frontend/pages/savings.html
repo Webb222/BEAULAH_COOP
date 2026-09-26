@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Savings - Coop Union</title>
+    <link rel="stylesheet" href="/css/theme.css?v=20260925152000">
     <link rel="stylesheet" href="/css/module.css?v=20260925152000">
     <style>
         /* Mobile responsive adjustments for top bar */
@@ -61,18 +62,21 @@
         <!-- Main Content Wrapper -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-                                    <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--gray-200); gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--gray-100); border-radius: 8px; text-decoration: none; color: var(--gray-700); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--gray-200)'" onmouseout="this.style.background='var(--gray-100)'">
+            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; gap: 1rem;">
+                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-tertiary); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
                     <span style="font-size: 1.25rem;">←</span>
                     <span>Back</span>
                 </a>
                 <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--gray-900);">Savings</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--gray-500);">Grow your savings securely</p>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Savings</h1>
+                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Grow your savings securely</p>
                 </div>
                 <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--gray-600); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-900); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-800); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
                 </div>
             </header>
 
@@ -262,6 +266,7 @@
     </div>
 
     <script src="https://js.paystack.co/v1/inline.js"></script>
+    <script src="/js/theme.js?v=20260925150000"></script>
     <script src="/js/savings.js?v=20260925150000"></script>
 </body>
 </html>

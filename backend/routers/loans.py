@@ -74,6 +74,9 @@ def apply_loan(
         bank_name         = payload.bank_name,
         account_number    = payload.account_number,
         account_name      = payload.account_name,
+        phone_number      = payload.phone_number,
+        guarantor_name    = payload.guarantor_name,
+        guarantor_phone   = payload.guarantor_phone,
         status            = models.LoanStatus.pending,  # Pending until admin approves
         due_date          = None,  # Set after approval
     )

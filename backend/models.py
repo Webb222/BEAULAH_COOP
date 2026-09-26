@@ -34,6 +34,7 @@ class User(Base):
     hashed_pw  = Column(String,  nullable=False)
     is_admin   = Column(Boolean, default=False, nullable=False)
     society    = Column(String,  nullable=True)  # Society/Group name
+    phone_number = Column(String, nullable=True)  # User phone number
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     accounts     = relationship("Account",     back_populates="user", cascade="all, delete-orphan")
@@ -91,6 +92,9 @@ class Loan(Base):
     bank_name         = Column(String, nullable=True)            # disbursement bank
     account_number    = Column(String, nullable=True)            # disbursement account
     account_name      = Column(String, nullable=True)            # account holder name
+    phone_number      = Column(String, nullable=True)            # applicant phone number
+    guarantor_name    = Column(String, nullable=True)            # guarantor full name
+    guarantor_phone   = Column(String, nullable=True)            # guarantor phone number
     status            = Column(Enum(LoanStatus), default=LoanStatus.active)
     disbursed_at      = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     due_date          = Column(DateTime, nullable=True)

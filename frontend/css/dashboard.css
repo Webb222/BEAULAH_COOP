@@ -25,8 +25,8 @@
 
 body {
     font-family: 'Inter', -apple-system, sans-serif;
-    background: var(--gray-50);
-    color: var(--gray-900);
+    background: var(--bg-primary);
+    color: var(--text-primary);
     line-height: 1.4;
     font-size: 13px;
 }
@@ -43,8 +43,8 @@ body {
 /* SIDEBAR */
 .sidebar {
     width: 240px;
-    background: var(--white);
-    border-right: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
@@ -59,7 +59,7 @@ body {
     gap: 0.75rem;
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--gray-200);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .brand-icon {
@@ -70,7 +70,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--white);
+    color: #ffffff;
     font-size: 1.25rem;
     font-weight: 700;
 }
@@ -78,12 +78,12 @@ body {
 .brand-text h2 {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .brand-text p {
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 .sidebar-section {
@@ -95,7 +95,7 @@ body {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--gray-500);
+    color: var(--text-secondary);
     margin-bottom: 0.75rem;
 }
 
@@ -111,7 +111,7 @@ body {
     gap: 0.75rem;
     padding: 0.75rem 1rem;
     border-radius: 8px;
-    color: var(--gray-700);
+    color: var(--text-secondary);
     text-decoration: none;
     font-size: 0.9375rem;
     font-weight: 500;
@@ -119,13 +119,13 @@ body {
 }
 
 .sidebar-link:hover {
-    background: var(--gray-100);
-    color: var(--gray-900);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 .sidebar-link.active {
     background: var(--blue-primary);
-    color: var(--white);
+    color: #ffffff;
 }
 
 .sidebar-icon {
@@ -136,7 +136,7 @@ body {
 .sidebar-footer {
     margin-top: auto;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--gray-200);
+    border-top: 1px solid var(--border-color);
 }
 
 .user-profile {
@@ -150,7 +150,7 @@ body {
 }
 
 .user-profile:hover {
-    background: var(--gray-100);
+    background: var(--bg-tertiary);
 }
 
 .user-avatar {
@@ -161,7 +161,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--white);
+    color: #ffffff;
     font-weight: 700;
     font-size: 0.875rem;
 }
@@ -169,12 +169,12 @@ body {
 .user-info h4 {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .user-info p {
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 /* MAIN CONTENT */
@@ -186,8 +186,8 @@ body {
 }
 
 .top-bar {
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
     padding: 1rem 2rem;
     display: flex;
     justify-content: space-between;
@@ -213,7 +213,7 @@ body {
 .menu-toggle span {
     width: 24px;
     height: 2px;
-    background: var(--gray-900);
+    background: var(--text-primary);
     border-radius: 2px;
     transition: all 0.3s;
 }
@@ -221,12 +221,12 @@ body {
 .page-title-section h1 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .page-title-section p {
     font-size: 0.8125rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 .top-bar-right {
@@ -237,12 +237,12 @@ body {
 
 .date-display {
     font-size: 0.875rem;
-    color: var(--gray-600);
+    color: var(--text-secondary);
 }
 
 .btn-logout {
-    background: var(--gray-900);
-    color: var(--white);
+    background: var(--gray-800);
+    color: #ffffff;
     border: none;
     padding: 0.625rem 1.25rem;
     border-radius: 8px;
@@ -308,8 +308,8 @@ body {
 }
 
 .balance-card {
-    background: var(--white);
-    border: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 1.25rem;
     transition: all 0.2s;
@@ -349,13 +349,13 @@ body {
 .card-amount {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
     margin-bottom: 0.375rem;
 }
 
 .card-description {
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 /* ==============================================
@@ -616,6 +616,7 @@ body {
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
+    color: var(--text-primary);
 }
 
 /* Show mobile brand on small screens */

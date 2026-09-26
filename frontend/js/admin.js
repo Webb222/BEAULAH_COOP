@@ -114,7 +114,4 @@ document.head.appendChild(style);
 
 if (checkAuth()) {
     loadDashboardStats();
-    
-    // Refresh stats every 30 seconds
-    setInterval(loadDashboardStats, 30000);
 }

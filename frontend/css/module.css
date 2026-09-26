@@ -27,8 +27,8 @@
 
 body {
     font-family: 'Inter', -apple-system, sans-serif;
-    background: var(--gray-50);
-    color: var(--gray-900);
+    background: var(--bg-primary);
+    color: var(--text-primary);
     line-height: 1.4;
     font-size: 13px;
 }
@@ -45,8 +45,8 @@ body {
 /* SIDEBAR */
 .sidebar {
     width: 240px;
-    background: var(--white);
-    border-right: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
@@ -80,12 +80,12 @@ body {
 .brand-text h2 {
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .brand-text p {
     font-size: 0.6875rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 .sidebar-section {
@@ -113,7 +113,7 @@ body {
     gap: 0.75rem;
     padding: 0.625rem 0.875rem;
     border-radius: 8px;
-    color: var(--gray-700);
+    color: var(--text-secondary);
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
@@ -121,13 +121,13 @@ body {
 }
 
 .sidebar-link:hover {
-    background: var(--gray-100);
-    color: var(--gray-900);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 .sidebar-link.active {
     background: var(--blue-primary);
-    color: var(--white);
+    color: #ffffff;
 }
 
 .sidebar-icon {
@@ -171,12 +171,12 @@ body {
 .user-info h4 {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .user-info p {
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 /* MAIN CONTENT */
@@ -188,8 +188,8 @@ body {
 }
 
 .top-bar {
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
     padding: 1rem 2rem;
     display: flex;
     justify-content: space-between;
@@ -223,12 +223,12 @@ body {
 .page-title-section h1 {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .page-title-section p {
     font-size: 0.8125rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
 }
 
 .top-bar-right {
@@ -282,7 +282,7 @@ body {
     font-size: 0.6875rem;
     font-weight: 600;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
     margin-bottom: 0.5rem;
     letter-spacing: 0.1em;
 }
@@ -290,7 +290,7 @@ body {
 .balance-amount {
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--white);
+    color: #ffffff;
 }
 
 /* ==============================================
@@ -354,17 +354,17 @@ body {
 
 .transactions-section,
 .loans-section {
-    background: var(--white);
+    background: var(--bg-secondary);
     border-radius: 12px;
     padding: 1.25rem;
-    border: 1px solid var(--gray-200);
+    border: 1px solid var(--border-color);
 }
 
 .transactions-section h3,
 .loans-section h3 {
     font-size: 0.9375rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
     margin-bottom: 1rem;
 }
 
@@ -380,8 +380,8 @@ body {
 }
 
 .transaction-table thead {
-    background: var(--gray-50);
-    border-bottom: 1px solid var(--gray-200);
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .transaction-table th {
@@ -389,7 +389,7 @@ body {
     text-align: left;
     font-size: 0.625rem;
     font-weight: 700;
-    color: var(--gray-700);
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
@@ -397,8 +397,8 @@ body {
 .transaction-table td {
     padding: 0.625rem 0.75rem;
     font-size: 0.8125rem;
-    border-bottom: 1px solid var(--gray-100);
-    color: var(--gray-700);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
     font-weight: 500;
 }
 
@@ -407,7 +407,7 @@ body {
 }
 
 .transaction-table tbody tr:hover {
-    background: var(--gray-50);
+    background: var(--bg-tertiary);
 }
 
 .transaction-table tbody tr:last-child td {
@@ -416,7 +416,7 @@ body {
 
 .no-data {
     text-align: center;
-    color: var(--gray-500);
+    color: var(--text-secondary);
     padding: 4rem !important;
     font-weight: 500;
 }
@@ -452,7 +452,7 @@ body {
 }
 
 .modal-content {
-    background: var(--white);
+    background: var(--bg-primary);
     border-radius: 16px;
     width: 90%;
     max-width: 500px;
@@ -465,23 +465,23 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--gray-200);
+    border-bottom: 1px solid var(--border-color);
 }
 
 .modal-header h3 {
     font-size: 1.125rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .close-btn {
-    background: var(--gray-100);
+    background: var(--bg-secondary);
     border: none;
     width: 36px;
     height: 36px;
     border-radius: 8px;
     cursor: pointer;
-    color: var(--gray-600);
+    color: var(--text-secondary);
     font-size: 1.25rem;
     display: flex;
     align-items: center;
@@ -490,12 +490,13 @@ body {
 }
 
 .close-btn:hover {
-    background: var(--gray-200);
-    color: var(--gray-900);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 .modal-body {
     padding: 2rem;
+    background: var(--bg-primary);
 }
 
 /* ==============================================
@@ -509,7 +510,7 @@ body {
 .form-group label {
     display: block;
     font-weight: 600;
-    color: var(--gray-900);
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
     font-size: 0.9375rem;
 }
@@ -519,14 +520,14 @@ body {
 .form-group select {
     width: 100%;
     padding: 0.625rem 0.875rem;
-    border: 1.5px solid var(--gray-300);
+    border: 1.5px solid var(--border-color);
     border-radius: 8px;
     font-size: 0.875rem;
     transition: all 0.2s;
     font-family: inherit;
-    background: var(--white);
+    background: var(--bg-secondary);
     font-weight: 500;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .form-group input:focus,
@@ -535,6 +536,12 @@ body {
     outline: none;
     border-color: var(--blue-primary);
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
 }
 
 .form-error {
@@ -553,7 +560,7 @@ body {
 }
 
 .info-note {
-    background: rgba(37, 99, 235, 0.1);
+    background: var(--bg-tertiary);
     padding: 1rem 1.25rem;
     border-radius: 10px;
     margin-bottom: 1.5rem;
@@ -562,7 +569,7 @@ body {
 
 .info-note p {
     font-size: 0.9375rem;
-    color: var(--gray-700);
+    color: var(--text-primary);
     margin: 0;
     font-weight: 500;
 }
@@ -579,8 +586,8 @@ body {
 }
 
 .summary-card {
-    background: var(--white);
-    border: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 1rem;
     text-align: center;
@@ -595,7 +602,7 @@ body {
 .summary-card h4 {
     font-size: 0.6875rem;
     font-weight: 700;
-    color: var(--gray-500);
+    color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.5rem;
@@ -604,7 +611,7 @@ body {
 .summary-value {
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .summary-value.highlight {
@@ -612,8 +619,8 @@ body {
 }
 
 .loan-card {
-    background: var(--white);
-    border: 1px solid var(--gray-200);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
     border-left: 3px solid var(--blue-primary);
     border-radius: 10px;
     padding: 1rem;
@@ -635,7 +642,7 @@ body {
 .loan-info h4 {
     font-size: 0.875rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
     margin-bottom: 0.25rem;
 }
 
@@ -675,7 +682,7 @@ body {
 
 .detail-label {
     font-size: 0.6875rem;
-    color: var(--gray-500);
+    color: var(--text-secondary);
     margin-bottom: 0.25rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -685,7 +692,7 @@ body {
 .detail-value {
     font-size: 0.875rem;
     font-weight: 700;
-    color: var(--gray-900);
+    color: var(--text-primary);
 }
 
 .loan-actions {
@@ -694,7 +701,7 @@ body {
 }
 
 .repayment-info {
-    background: var(--gray-50);
+    background: var(--bg-tertiary);
     padding: 1rem 1.25rem;
     border-radius: 10px;
     margin-bottom: 1rem;
@@ -703,7 +710,7 @@ body {
 
 .repayment-info p {
     font-size: 0.9375rem;
-    color: var(--gray-700);
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
     font-weight: 500;
 }

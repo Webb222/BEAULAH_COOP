@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transaction Card - Coop Union</title>
     <link rel="stylesheet" href="/css/dashboard.css?v=20260924153647">
+    <link rel="stylesheet" href="/css/theme.css?v=20260925150000">
     <style>
         /* Mobile responsive adjustments for top bar */
         @media (max-width: 768px) {
@@ -88,9 +89,10 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             border-radius: 12px;
-            border: 2px solid var(--gray-200);
+            border: 2px solid var(--border-color);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             margin-bottom: 1rem;
+            background: var(--bg-primary);
         }
 
         .transaction-table {
@@ -98,41 +100,44 @@
             border-collapse: collapse;
             font-size: 0.8125rem;
             min-width: 900px;
+            background: var(--bg-primary);
         }
 
         .transaction-table thead th {
             padding: 0.75rem 0.5rem;
             text-align: center;
             font-weight: 600;
-            border: 1px solid var(--gray-300);
+            border: 1px solid var(--border-color);
             position: sticky;
             top: 0;
             z-index: 10;
             white-space: nowrap;
+            background: var(--bg-primary);
         }
 
         .transaction-table tbody td {
             padding: 0.75rem 0.5rem;
             text-align: center;
-            border: 1px solid var(--gray-200);
+            border: 1px solid var(--border-color);
             white-space: nowrap;
+            color: var(--text-primary);
         }
 
         .transaction-table tbody tr:hover {
-            background: var(--gray-50);
+            background: var(--bg-tertiary);
         }
 
         /* Module colors */
         .module-header {
-            color: white;
+            color: white !important;  /* Always white text on colored backgrounds */
             font-weight: 700;
             font-size: 0.875rem;
         }
 
-        .shares-header { background: var(--blue-primary); }
-        .loans-header { background: #f59e0b; }
-        .savings-header { background: #10b981; }
-        .deposits-header { background: #8b5cf6; }
+        .shares-header { background: var(--blue-primary) !important; }
+        .loans-header { background: #f59e0b !important; }
+        .savings-header { background: #10b981 !important; }
+        .deposits-header { background: #8b5cf6 !important; }
 
         .credit-col { 
             background: rgba(16, 185, 129, 0.08);
@@ -153,7 +158,7 @@
         }
 
         .info-box {
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            background: var(--bg-tertiary);
             border-left: 4px solid var(--blue-primary);
             padding: 1rem;
             border-radius: 8px;
@@ -162,7 +167,7 @@
 
         .info-box p {
             margin: 0;
-            color: var(--gray-700);
+            color: var(--text-primary);
             font-size: 0.875rem;
             line-height: 1.5;
         }
@@ -170,7 +175,7 @@
         .empty-state {
             text-align: center;
             padding: 3rem 1rem;
-            color: var(--gray-500);
+            color: var(--text-secondary);
         }
 
         .empty-state-icon {
@@ -182,11 +187,11 @@
         .scroll-hint {
             display: none;
             text-align: center;
-            color: var(--gray-500);
+            color: var(--text-secondary);
             font-size: 0.8125rem;
             margin-top: 0.5rem;
             padding: 0.5rem;
-            background: var(--gray-50);
+            background: var(--bg-secondary);
             border-radius: 6px;
         }
 
@@ -322,18 +327,21 @@
         <!-- Main Content Wrapper -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--gray-200); gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--gray-100); border-radius: 8px; text-decoration: none; color: var(--gray-700); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--gray-200)'" onmouseout="this.style.background='var(--gray-100)'">
+            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); gap: 1rem;">
+                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='var(--bg-secondary)'">
                     <span style="font-size: 1.25rem;">←</span>
                     <span>Back</span>
                 </a>
                 <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--gray-900);">Membership Card</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--gray-500);">Complete transaction history</p>
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Membership Card</h1>
+                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Complete transaction history</p>
                 </div>
                 <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--gray-600); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-900); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" style="background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+                        <span id="themeIcon">☀️</span>
+                    </button>
+                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
                 </div>
             </header>
 
@@ -351,8 +359,8 @@
                         <table class="transaction-table">
                             <thead>
                                 <tr>
-                                    <th rowspan="2" style="background: var(--gray-800); color: white;">No</th>
-                                    <th rowspan="2" style="background: var(--gray-800); color: white;">Date</th>
+                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700;">No</th>
+                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700;">Date</th>
                                     <th colspan="3" class="module-header shares-header">Chair Money</th>
                                     <th colspan="3" class="module-header loans-header">Loans</th>
                                     <th colspan="3" class="module-header savings-header">Savings</th>
@@ -393,7 +401,7 @@
                         <button id="loadMoreBtn" class="btn-primary" style="padding: 0.75rem 2rem; font-size: 1rem;">
                             📊 Load More Transactions
                         </button>
-                        <p style="margin-top: 0.5rem; color: var(--gray-600); font-size: 0.875rem;">
+                        <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">
                             Showing <span id="rowsShown">0</span> of <span id="totalRows">0</span> rows
                         </p>
                     </div>
@@ -420,6 +428,7 @@
         <div class="spinner"></div>
     </div>
 
+    <script src="/js/theme.js?v=20260925150000"></script>
     <script src="/js/config.js?v=20260924153647"></script>
     <script>
         // Authentication check

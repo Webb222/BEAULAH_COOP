@@ -2,12 +2,7 @@
 // ADMIN MEMBERS PAGE - Transaction Card Management
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulahcoop-production.up.railway.app/api'
-        : window.location.hostname.includes('railway.app')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
+// API_BASE_URL is loaded from config.js
 let currentMemberId = null;
 let currentMemberData = null;
 let allMembers = [];

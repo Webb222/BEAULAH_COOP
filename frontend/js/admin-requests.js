@@ -92,6 +92,9 @@ async function loadPendingRequests() {
 // ── Render Pending Requests ───────────────────────────────────────────────────
 
 function renderPendingRequests(data) {
+    // Store data for detail views
+    currentRequests = data;
+    
     const container = document.getElementById('requestsContainer');
     
     const totalLoans = data.loans?.length || 0;
@@ -121,25 +124,39 @@ function renderPendingRequests(data) {
         html += '<h2 style="margin-bottom: 1rem; color: var(--gray-700);">💳 Loan Applications</h2>';
         
         data.loans.forEach(loan => {
-            const requestDate = new Date(loan.created_at).toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
+            // Parse date properly - use created_at or disbursed_at
+            const dateStr = loan.created_at || loan.disbursed_at;
+            let requestDate = 'Date not available';
+            if (dateStr) {
+                try {
+                    const date = new Date(dateStr);
+                    if (!isNaN(date.getTime())) {
+                        requestDate = date.toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    }
+                } catch (e) {
+                    console.error('Date parsing error:', e);
+                }
+            }
+            
+            const society = loan.user.society || 'N/A';
             
             html += `
-                <div class="request-card">
+                <div class="request-card" style="cursor: pointer;" onclick="viewLoanDetails(${loan.id})">
                     <div class="request-header">
                         <div>
                             <span class="request-type-badge badge-loan">LOAN APPLICATION</span>
                             <h3>${loan.user.full_name} (${loan.user.member_id})</h3>
                             <p style="color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-                                Applied on: ${requestDate}
+                                🏛️ ${society} • Applied on: ${requestDate}
                             </p>
                         </div>
-                        <div class="request-actions">
+                        <div class="request-actions" onclick="event.stopPropagation()">
                             <button class="btn-approve" onclick="approveLoan(${loan.id})">✓ Approve</button>
                             <button class="btn-reject" onclick="rejectLoan(${loan.id})">✗ Reject</button>
                         </div>
@@ -164,12 +181,28 @@ function renderPendingRequests(data) {
                             </div>
                         </div>
                         <div>
+                            <strong>Guarantor</strong>
+                            <div style="font-size: 0.9375rem;">
+                                ${loan.guarantor_name || 'Not provided'}<br>
+                                <span style="color: var(--gray-600);">${loan.guarantor_phone || ''}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <strong>Applicant Phone</strong>
+                            <div style="font-size: 0.9375rem;">
+                                ${loan.phone_number || 'Not provided'}
+                            </div>
+                        </div>
+                        <div>
                             <strong>Member's Shares Balance</strong>
                             <div style="font-size: 1.125rem; font-weight: 600; color: #8b5cf6;">
                                 ${formatCurrency(loan.user.balances?.shares || 0)}
                             </div>
                         </div>
                     </div>
+                    <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--gray-500); font-style: italic;">
+                        💡 Click card for full details
+                    </p>
                 </div>
             `;
         });
@@ -180,13 +213,27 @@ function renderPendingRequests(data) {
         html += '<h2 style="margin: 2rem 0 1rem 0; color: var(--gray-700);">💸 Withdrawal Requests</h2>';
         
         data.withdrawals.forEach(withdrawal => {
-            const requestDate = new Date(withdrawal.created_at).toLocaleDateString('en-GB', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
+            // Parse date properly
+            const dateStr = withdrawal.created_at || withdrawal.requested_at;
+            let requestDate = 'Date not available';
+            if (dateStr) {
+                try {
+                    const date = new Date(dateStr);
+                    if (!isNaN(date.getTime())) {
+                        requestDate = date.toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    }
+                } catch (e) {
+                    console.error('Date parsing error:', e);
+                }
+            }
+            
+            const society = withdrawal.user.society || 'N/A';
             
             const moduleColor = {
                 'deposits': '#3b82f6',
@@ -195,7 +242,7 @@ function renderPendingRequests(data) {
             }[withdrawal.module] || '#6b7280';
             
             html += `
-                <div class="request-card">
+                <div class="request-card" style="cursor: pointer;" onclick="viewWithdrawalDetails(${withdrawal.id})">
                     <div class="request-header">
                         <div>
                             <span class="request-type-badge badge-withdrawal" style="background: rgba(239, 68, 68, 0.2); color: ${moduleColor};">
@@ -203,10 +250,10 @@ function renderPendingRequests(data) {
                             </span>
                             <h3>${withdrawal.user.full_name} (${withdrawal.user.member_id})</h3>
                             <p style="color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-                                Requested on: ${requestDate}
+                                🏛️ ${society} • Requested on: ${requestDate}
                             </p>
                         </div>
-                        <div class="request-actions">
+                        <div class="request-actions" onclick="event.stopPropagation()">
                             <button class="btn-approve" onclick="approveWithdrawal(${withdrawal.id})">✓ Approve</button>
                             <button class="btn-reject" onclick="rejectWithdrawal(${withdrawal.id})">✗ Reject</button>
                         </div>
@@ -239,6 +286,9 @@ function renderPendingRequests(data) {
                             </div>
                         </div>
                     </div>
+                    <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--gray-500); font-style: italic;">
+                        💡 Click card for full details
+                    </p>
                 </div>
             `;
         });
@@ -407,9 +457,189 @@ async function rejectWithdrawal(withdrawalId) {
 
 // ── Initialize ────────────────────────────────────────────────────────────────
 
+// Store current data for detail views
+let currentRequests = { loans: [], withdrawals: [] };
+
+function viewLoanDetails(loanId) {
+    const loan = currentRequests.loans.find(l => l.id === loanId);
+    if (!loan) {
+        alert('Loan not found');
+        return;
+    }
+    
+    const dateStr = loan.created_at || loan.disbursed_at;
+    let requestDate = 'Date not available';
+    if (dateStr) {
+        try {
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                requestDate = date.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        } catch (e) {
+            console.error('Date parsing error:', e);
+        }
+    }
+    
+    const detailHTML = `
+        <div style="padding: 2rem; background: white; border-radius: 12px; max-width: 800px; margin: 2rem auto;">
+            <h2 style="margin: 0 0 1.5rem 0;">💳 Loan Application Details</h2>
+            
+            <div style="display: grid; gap: 1.5rem;">
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">👤 Applicant Information</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Name:</strong> ${loan.user.full_name}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Member ID:</strong> ${loan.user.member_id}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Email:</strong> ${loan.user.email}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Society:</strong> ${loan.user.society || 'N/A'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Phone:</strong> ${loan.phone_number || 'Not provided'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Applied on:</strong> ${requestDate}</p>
+                </div>
+                
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">💰 Loan Details</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Amount Requested:</strong> ${formatCurrency(loan.principal)}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Tenure:</strong> ${loan.tenure_months} months</p>
+                    <p style="margin: 0.25rem 0;"><strong>Purpose:</strong> ${loan.purpose || 'Not specified'}</p>
+                </div>
+                
+                <div style="padding: 1rem; background: #eff6ff; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">🏦 Disbursement Account Details</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Bank Name:</strong> ${loan.bank_name || 'Not provided'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Account Number:</strong> ${loan.account_number || 'Not provided'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Account Name:</strong> ${loan.account_name || 'Not provided'}</p>
+                </div>
+                
+                <div style="padding: 1rem; background: #f0fdf4; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">🤝 Guarantor Information</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Guarantor Name:</strong> ${loan.guarantor_name || 'Not provided'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Guarantor Phone:</strong> ${loan.guarantor_phone || 'Not provided'}</p>
+                </div>
+                
+                <div style="padding: 1rem; background: #fef3c7; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">📊 Member's Financial Status</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Shares Balance:</strong> ${formatCurrency(loan.user.balances?.shares || 0)}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Savings Balance:</strong> ${formatCurrency(loan.user.balances?.savings || 0)}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Deposits Balance:</strong> ${formatCurrency(loan.user.balances?.deposits || 0)}</p>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                    <button class="btn-approve" onclick="approveLoan(${loan.id}); document.getElementById('detailModal').style.display='none';" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                        ✓ Approve Loan
+                    </button>
+                    <button class="btn-reject" onclick="rejectLoan(${loan.id}); document.getElementById('detailModal').style.display='none';" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                        ✗ Reject Loan
+                    </button>
+                    <button onclick="document.getElementById('detailModal').style.display='none'" style="padding: 0.875rem 2rem; background: #6b7280; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    showDetailModal(detailHTML);
+}
+
+function viewWithdrawalDetails(withdrawalId) {
+    const withdrawal = currentRequests.withdrawals.find(w => w.id === withdrawalId);
+    if (!withdrawal) {
+        alert('Withdrawal request not found');
+        return;
+    }
+    
+    const dateStr = withdrawal.created_at || withdrawal.requested_at;
+    let requestDate = 'Date not available';
+    if (dateStr) {
+        try {
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                requestDate = date.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        } catch (e) {
+            console.error('Date parsing error:', e);
+        }
+    }
+    
+    const moduleColor = {
+        'deposits': '#3b82f6',
+        'savings': '#10b981',
+        'loans': '#f59e0b'
+    }[withdrawal.module] || '#6b7280';
+    
+    const detailHTML = `
+        <div style="padding: 2rem; background: white; border-radius: 12px; max-width: 800px; margin: 2rem auto;">
+            <h2 style="margin: 0 0 1.5rem 0;">💸 Withdrawal Request Details</h2>
+            
+            <div style="display: grid; gap: 1.5rem;">
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">👤 Member Information</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Name:</strong> ${withdrawal.user.full_name}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Member ID:</strong> ${withdrawal.user.member_id}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Email:</strong> ${withdrawal.user.email}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Society:</strong> ${withdrawal.user.society || 'N/A'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Requested on:</strong> ${requestDate}</p>
+                </div>
+                
+                <div style="padding: 1rem; background: #fef2f2; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">💰 Withdrawal Details</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Module:</strong> ${withdrawal.module.toUpperCase()}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Amount:</strong> <span style="color: #ef4444; font-weight: 700; font-size: 1.25rem;">${formatCurrency(withdrawal.amount)}</span></p>
+                    <p style="margin: 0.25rem 0;"><strong>Reason:</strong> ${withdrawal.reason || 'Not specified'}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Available Balance:</strong> <span style="color: ${moduleColor}; font-weight: 600;">${formatCurrency(withdrawal.user.balances?.[withdrawal.module] || 0)}</span></p>
+                </div>
+                
+                <div style="padding: 1rem; background: #eff6ff; border-radius: 8px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.125rem;">🏦 Bank Details</h3>
+                    <p style="margin: 0.25rem 0;"><strong>Bank Name:</strong> ${withdrawal.bank_name}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Account Number:</strong> ${withdrawal.account_number}</p>
+                    <p style="margin: 0.25rem 0;"><strong>Account Name:</strong> ${withdrawal.account_name}</p>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1rem;">
+                    <button class="btn-approve" onclick="approveWithdrawal(${withdrawal.id}); document.getElementById('detailModal').style.display='none';" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                        ✓ Approve Withdrawal
+                    </button>
+                    <button class="btn-reject" onclick="rejectWithdrawal(${withdrawal.id}); document.getElementById('detailModal').style.display='none';" style="padding: 0.875rem 2rem; font-size: 1rem;">
+                        ✗ Reject Withdrawal
+                    </button>
+                    <button onclick="document.getElementById('detailModal').style.display='none'" style="padding: 0.875rem 2rem; background: #6b7280; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    showDetailModal(detailHTML);
+}
+
+function showDetailModal(htmlContent) {
+    let modal = document.getElementById('detailModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'detailModal';
+        modal.style.cssText = 'display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; overflow-y: auto; padding: 1rem;';
+        modal.onclick = (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        };
+        document.body.appendChild(modal);
+    }
+    modal.innerHTML = htmlContent;
+    modal.style.display = 'block';
+}
+
 if (checkAuth()) {
     loadPendingRequests();
-    
-    // Auto-refresh every 30 seconds
-    setInterval(loadPendingRequests, 30000);
 }

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Societies - Admin</title>
+    <link rel="stylesheet" href="/css/module.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        
+        .admin-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 2rem;
+        }
+        
+        .admin-header h1 { margin: 0 0 0.5rem 0; font-size: 2rem; }
+        
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav a {
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .admin-nav a.active { background: white; color: #2563eb; }
+
+        .content { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .societies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .society-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #2563eb;
+        }
+
+        .society-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .society-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .society-count {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .members-section {
+            display: none;
+        }
+
+        .members-section.active { display: block; }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: #2563eb;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .members-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .members-table table { width: 100%; border-collapse: collapse; }
+        .members-table th {
+            background: #f9fafb;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .members-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #1f2937;
+        }
+        .members-table tr:hover { background: #f9fafb; }
+
+        .view-btn {
+            padding: 0.5rem 1rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1>🏛️ Societies Management</h1>
+        <p>View and manage all cooperative societies</p>
+        <div class="admin-nav">
+            <a href="/pages/admin.html">📊 Dashboard</a>
+            <a href="/pages/admin-societies.html" class="active">🏛️ Societies</a>
+            <a href="/pages/admin-members.html">👥 Members</a>
+            <a href="/pages/admin-bulk-import.html">📤 Bulk Import</a>
+            <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
+            <a href="/pages/admin-transactions.html">📋 All Transactions</a>
+            <a href="/pages/admin-requests.html">⚠️ Requests</a>
+            <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Societies List -->
+        <div id="societiesView">
+            <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search societies...">
+            <div class="societies-grid" id="societiesGrid"></div>
+        </div>
+
+        <!-- Members List (hidden initially) -->
+        <div id="membersView" class="members-section">
+            <a href="#" class="back-btn" onclick="showSocieties(); return false;">← Back to Societies</a>
+            <h2 id="societyName" style="margin-bottom: 1.5rem; color: #1f2937;"></h2>
+            <div class="members-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Member ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/societies.js"></script>
+    <script>
+        let allUsers = [];
+        let currentSociety = '';
+
+        function getAuthHeaders() {
+            return {
+                'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/users`, {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    window.location.href = '/pages/admin-login.html';
+                    return;
+                }
+
+                allUsers = await response.json();
+                renderSocieties();
+            } catch (error) {
+                console.error('Error loading users:', error);
+                alert('Failed to load users');
+            }
+        }
+
+        function renderSocieties() {
+            const societyGroups = {};
+            
+            // Initialize all societies from SOCIETIES array with 0 members
+            SOCIETIES.forEach(society => {
+                societyGroups[society] = [];
+            });
+
+            // Add users to their respective societies
+            allUsers.forEach(user => {
+                const society = user.society || 'Unassigned';
+                if (!societyGroups[society]) {
+                    societyGroups[society] = [];
+                }
+                societyGroups[society].push(user);
+            });
+
+            const grid = document.getElementById('societiesGrid');
+            const societies = Object.keys(societyGroups).sort();
+
+            grid.innerHTML = societies.map(society => `
+                <div class="society-card" onclick="viewSociety('${society.replace(/'/g, "\\'")}')">
+                    <div class="society-name">🏛️ ${society}</div>
+                    <div class="society-count">${societyGroups[society].length} members</div>
+                </div>
+            `).join('');
+
+            // Search functionality
+            document.getElementById('searchBox').oninput = (e) => {
+                const search = e.target.value.toLowerCase();
+                document.querySelectorAll('.society-card').forEach(card => {
+                    const name = card.querySelector('.society-name').textContent.toLowerCase();
+                    card.style.display = name.includes(search) ? 'block' : 'none';
+                });
+            };
+        }
+
+        function viewSociety(society) {
+            currentSociety = society;
+            const members = allUsers.filter(u => (u.society || 'Unassigned') === society);
+
+            document.getElementById('societyName').textContent = `${society} (${members.length} members)`;
+            
+            if (members.length === 0) {
+                document.getElementById('membersBody').innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: #6b7280;">
+                            No members in this society yet
+                        </td>
+                    </tr>
+                `;
+            } else {
+                document.getElementById('membersBody').innerHTML = members.map(m => `
+                    <tr>
+                        <td>${m.member_id}</td>
+                        <td>${m.full_name}</td>
+                        <td>${m.email}</td>
+                        <td>
+                            <button class="view-btn" onclick="viewMemberCard('${m.member_id}')">View Card</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('societiesView').style.display = 'none';
+            document.getElementById('membersView').classList.add('active');
+        }
+
+        function showSocieties() {
+            document.getElementById('societiesView').style.display = 'block';
+            document.getElementById('membersView').classList.remove('active');
+        }
+
+        function viewMemberCard(memberId) {
+            window.location.href = `/pages/admin-members.html?member=${memberId}`;
+        }
+
+        // Initialize
+        if (!localStorage.getItem('access_token')) {
+            window.location.href = '/pages/admin-login.html';
+        } else {
+            loadUsers();
+        }
+    </script>
+</body>
+</html>

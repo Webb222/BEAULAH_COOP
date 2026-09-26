@@ -395,9 +395,15 @@ def get_all_pending_requests(
     current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
 ):
     """Get all pending loan applications and withdrawal requests - OPTIMIZED with eager loading"""
-    # TODO: Add admin role check
     
     from sqlalchemy.orm import joinedload
+    
+    # Helper function to get user balances
+    def get_user_balances(user_id: int) -> dict:
+        accounts = db.query(models.Account).filter(
+            models.Account.user_id == user_id
+        ).all()
+        return {acc.module.value: round(acc.balance, 2) for acc in accounts}
     
     # Get pending loans with eager loaded users
     loans = db.query(models.Loan).filter(
@@ -406,30 +412,43 @@ def get_all_pending_requests(
         joinedload(models.Loan.user)
     ).all()
     
-    loans_out = [
-        schemas.LoanOutWithUser(
-            id=loan.id,
-            principal=loan.principal,
-            interest_rate=loan.interest_rate,
-            tenure_months=loan.tenure_months,
-            monthly_repayment=loan.monthly_repayment,
-            total_repayable=loan.total_repayable,
-            amount_repaid=loan.amount_repaid,
-            outstanding=round(loan.total_repayable - loan.amount_repaid, 2),
-            purpose=loan.purpose,
-            status=loan.status.value,
-            disbursed_at=loan.disbursed_at,
-            due_date=loan.due_date,
-            user=schemas.UserBasicOut(
-                id=loan.user.id,
-                full_name=loan.user.full_name,
-                email=loan.user.email,
-                member_id=loan.user.member_id
-            ),
-            payments=[]
+    loans_out = []
+    for loan in loans:
+        # Get user balances
+        balances = get_user_balances(loan.user.id)
+        
+        loans_out.append(
+            schemas.LoanOutWithUser(
+                id=loan.id,
+                principal=loan.principal,
+                interest_rate=loan.interest_rate,
+                tenure_months=loan.tenure_months,
+                monthly_repayment=loan.monthly_repayment,
+                total_repayable=loan.total_repayable,
+                amount_repaid=loan.amount_repaid,
+                outstanding=round(loan.total_repayable - loan.amount_repaid, 2),
+                purpose=loan.purpose,
+                status=loan.status.value,
+                disbursed_at=loan.disbursed_at,
+                due_date=loan.due_date,
+                created_at=loan.disbursed_at,  # Use disbursed_at as created_at
+                phone_number=loan.phone_number,
+                guarantor_name=loan.guarantor_name,
+                guarantor_phone=loan.guarantor_phone,
+                bank_name=loan.bank_name,
+                account_number=loan.account_number,
+                account_name=loan.account_name,
+                user=schemas.UserBasicOut(
+                    id=loan.user.id,
+                    full_name=loan.user.full_name,
+                    email=loan.user.email,
+                    member_id=loan.user.member_id,
+                    society=loan.user.society,
+                    balances=balances
+                ),
+                payments=[]
+            )
         )
-        for loan in loans
-    ]
     
     # Get all pending withdrawals with eager loaded users
     withdrawals = db.query(models.WithdrawalRequest).filter(
@@ -438,27 +457,34 @@ def get_all_pending_requests(
         joinedload(models.WithdrawalRequest.user)
     ).all()
     
-    withdrawals_out = [
-        schemas.WithdrawalRequestOutWithUser(
-            id=w.id,
-            module=w.module.value,
-            amount=w.amount,
-            bank_name=w.bank_name,
-            account_number=w.account_number,
-            account_name=w.account_name,
-            reason=w.reason,
-            status=w.status.value,
-            requested_at=w.requested_at,
-            processed_at=w.processed_at,
-            user=schemas.UserBasicOut(
-                id=w.user.id,
-                full_name=w.user.full_name,
-                email=w.user.email,
-                member_id=w.user.member_id
+    withdrawals_out = []
+    for w in withdrawals:
+        # Get user balances
+        balances = get_user_balances(w.user.id)
+        
+        withdrawals_out.append(
+            schemas.WithdrawalRequestOutWithUser(
+                id=w.id,
+                module=w.module.value,
+                amount=w.amount,
+                bank_name=w.bank_name,
+                account_number=w.account_number,
+                account_name=w.account_name,
+                reason=w.reason,
+                status=w.status.value,
+                requested_at=w.requested_at,
+                created_at=w.requested_at,  # Use requested_at as created_at
+                processed_at=w.processed_at,
+                user=schemas.UserBasicOut(
+                    id=w.user.id,
+                    full_name=w.user.full_name,
+                    email=w.user.email,
+                    member_id=w.user.member_id,
+                    society=w.user.society,
+                    balances=balances
+                )
             )
         )
-        for w in withdrawals
-    ]
     
     return schemas.PendingRequestsOut(
         loans=loans_out,

@@ -89,6 +89,9 @@ class LoanApplicationRequest(BaseModel):
     bank_name:      str
     account_number: str
     account_name:   str
+    phone_number:   Optional[str] = None
+    guarantor_name: Optional[str] = None
+    guarantor_phone: Optional[str] = None
 
     @field_validator("principal")
     @classmethod
@@ -237,6 +240,7 @@ class UserBasicOut(BaseModel):
     email: str
     member_id: str
     society: Optional[str] = None
+    balances: Optional[dict] = None  # For pending requests page
 
 class LoanOutWithUser(BaseModel):
     id: int
@@ -251,6 +255,13 @@ class LoanOutWithUser(BaseModel):
     status: str
     disbursed_at: Optional[datetime]
     due_date: Optional[datetime]
+    created_at: Optional[datetime] = None  # Application date
+    phone_number: Optional[str] = None  # Applicant phone
+    guarantor_name: Optional[str] = None
+    guarantor_phone: Optional[str] = None
+    bank_name: Optional[str] = None  # Disbursement bank details
+    account_number: Optional[str] = None
+    account_name: Optional[str] = None
     user: UserBasicOut
     payments: List[LoanPaymentOut]
 
@@ -264,6 +275,7 @@ class WithdrawalRequestOutWithUser(BaseModel):
     reason: str
     status: str
     requested_at: datetime
+    created_at: Optional[datetime] = None  # For consistency
     processed_at: Optional[datetime]
     user: UserBasicOut
 

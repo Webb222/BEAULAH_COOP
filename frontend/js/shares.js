@@ -258,57 +258,6 @@ function handleCreditSubmit(event) {
     });
 }
 
-function handleDebitSubmit(event) {
-    event.preventDefault();
-    hideError('debitError');
-
-    const amount = parseFloat(document.getElementById('debitAmount').value);
-    const descriptionSelect = document.getElementById('debitDescriptionSelect').value;
-    const customDescription = document.getElementById('debitDescription').value;
-    
-    // Determine which description to use
-    let description;
-    if (descriptionSelect === 'custom') {
-        description = customDescription.trim();
-        if (!description) {
-            showError('debitError', 'Please enter a custom reason');
-            return;
-        }
-    } else {
-        description = descriptionSelect;
-        if (!description) {
-            showError('debitError', 'Please select a reason');
-            return;
-        }
-    }
-
-    if (!confirm(`Are you sure you want to withdraw ${formatCurrency(amount)}?`)) {
-        return;
-    }
-
-    showLoading();
-
-    makeWithdrawal(amount, description)
-        .then(async () => {
-            const balance = await fetchBalance();
-            const transactions = await fetchTransactions();
-            
-            if (balance) updateBalance(balance);
-            if (transactions) updateTransactionTable(transactions);
-            
-            closeModal('debitModal');
-            document.getElementById('debitForm').reset();
-            document.getElementById('customDebitDescriptionGroup').style.display = 'none';
-            // Success - UI already updated, no alert needed
-        })
-        .catch(error => {
-            showError('debitError', error.message);
-        })
-        .finally(() => {
-            hideLoading();
-        });
-}
-
 // ============================
 // Initialization
 // ============================
@@ -320,13 +269,10 @@ async function init() {
 
     // Setup event listeners
     document.getElementById('creditBtn').addEventListener('click', () => openModal('creditModal'));
-    document.getElementById('debitBtn').addEventListener('click', () => openModal('debitModal'));
     document.getElementById('creditForm').addEventListener('submit', handleCreditSubmit);
-    document.getElementById('debitForm').addEventListener('submit', handleDebitSubmit);
     
     // Event listeners for dropdowns (if they exist)
     const creditDescSelect = document.getElementById('creditDescriptionSelect');
-    const debitDescSelect = document.getElementById('debitDescriptionSelect');
     const logoutBtn = document.getElementById('logoutBtn');
     
     if (creditDescSelect) {
@@ -338,19 +284,6 @@ async function init() {
             } else {
                 customGroup.style.display = 'none';
                 document.getElementById('creditDescription').required = false;
-            }
-        });
-    }
-    
-    if (debitDescSelect) {
-        debitDescSelect.addEventListener('change', function() {
-            const customGroup = document.getElementById('customDebitDescriptionGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-                document.getElementById('debitDescription').required = true;
-            } else {
-                customGroup.style.display = 'none';
-                document.getElementById('debitDescription').required = false;
             }
         });
     }

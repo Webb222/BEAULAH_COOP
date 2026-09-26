@@ -363,6 +363,11 @@ function handleApplyLoan(event) {
     const bank_name = document.getElementById('loanBankName').value.trim();
     const account_number = document.getElementById('loanAccountNumber').value.trim();
     const account_name = document.getElementById('loanAccountName').value.trim();
+    
+    // Get new fields: phone number and guarantor info
+    const phone_number = document.getElementById('loanPhoneNumber').value.trim();
+    const guarantor_name = document.getElementById('loanGuarantorName').value.trim();
+    const guarantor_phone = document.getElementById('loanGuarantorPhone').value.trim();
 
     if (!purpose) {
         showError('loanError', 'Please enter a loan purpose');
@@ -378,8 +383,23 @@ function handleApplyLoan(event) {
         showError('loanError', 'Account number must be exactly 10 digits');
         return;
     }
+    
+    if (!phone_number || !/^\d{11}$/.test(phone_number)) {
+        showError('loanError', 'Please provide a valid 11-digit phone number');
+        return;
+    }
+    
+    if (!guarantor_name) {
+        showError('loanError', 'Please provide guarantor name');
+        return;
+    }
+    
+    if (!guarantor_phone || !/^\d{11}$/.test(guarantor_phone)) {
+        showError('loanError', 'Please provide a valid 11-digit guarantor phone number');
+        return;
+    }
 
-    console.log('Applying for loan:', { principal, tenure_months, purpose, bank_name, account_number, account_name });
+    console.log('Applying for loan:', { principal, tenure_months, purpose, bank_name, account_number, account_name, phone_number, guarantor_name, guarantor_phone });
     showLoading();
 
     applyForLoan({
@@ -388,7 +408,10 @@ function handleApplyLoan(event) {
         purpose,
         bank_name,
         account_number,
-        account_name
+        account_name,
+        phone_number,
+        guarantor_name,
+        guarantor_phone
     })
         .then(async (newLoan) => {
             console.log('Loan application successful:', newLoan);
