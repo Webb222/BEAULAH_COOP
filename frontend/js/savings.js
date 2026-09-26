@@ -53,6 +53,13 @@ function formatDate(dateString) {
     });
 }
 
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 function showError(elementId, message) {
     const errorElement = document.getElementById(elementId);
     if (errorElement) {
@@ -385,12 +392,14 @@ function handleWithdrawalSubmit(event) {
     const bankNameInput = document.getElementById('bankName');
     const accountNumberInput = document.getElementById('accountNumber');
     const accountNameInput = document.getElementById('accountName');
+    const phoneNumberInput = document.getElementById('withdrawalPhone');
     const reasonInput = document.getElementById('withdrawalReason') || document.getElementById('debitDescriptionSelect') || document.getElementById('debitDescription');
 
     const amount = parseFloat(amountInput ? amountInput.value : '');
     const bankName = bankNameInput ? bankNameInput.value.trim() : '';
     const accountNumber = accountNumberInput ? accountNumberInput.value.trim() : '';
     const accountName = accountNameInput ? accountNameInput.value.trim() : '';
+    const phoneNumber = phoneNumberInput ? phoneNumberInput.value.trim() : '';
     const reason = reasonInput ? reasonInput.value.trim() : '';
 
     if (!amount || isNaN(amount) || amount <= 0) {
@@ -417,6 +426,12 @@ function handleWithdrawalSubmit(event) {
         return;
     }
 
+    if (phoneNumber && !/^[0-9]{11}$/.test(phoneNumber)) {
+        showError('withdrawalError', 'Phone number must be exactly 11 digits');
+        showError('debitError', 'Phone number must be exactly 11 digits');
+        return;
+    }
+
     if (!reason) {
         showError('withdrawalError', 'Please specify a reason for withdrawal');
         showError('debitError', 'Please specify a reason for withdrawal');
@@ -431,6 +446,7 @@ function handleWithdrawalSubmit(event) {
         bank_name: bankName,
         account_number: accountNumber,
         account_name: accountName,
+        phone_number: phoneNumber,
         reason: reason
     })
         .then(async () => {

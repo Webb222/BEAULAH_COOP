@@ -220,6 +220,35 @@ def approve_loan(
     return _to_loan_out(loan)
 
 
+# ── Admin: Reject loan application ────────────────────────────────────────────
+
+@router.put("/{loan_id}/reject", status_code=status.HTTP_200_OK)
+def reject_loan(
+    loan_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """
+    Admin endpoint to reject a pending loan application.
+    This deletes the loan application from the database.
+    """
+    loan = db.query(models.Loan).filter(models.Loan.id == loan_id).first()
+    if not loan:
+        raise HTTPException(status_code=404, detail="Loan not found.")
+    
+    if loan.status != models.LoanStatus.pending:
+        raise HTTPException(
+            status_code=400, 
+            detail="Only pending loan applications can be rejected."
+        )
+    
+    # Delete the loan application
+    db.delete(loan)
+    db.commit()
+    
+    return {"message": "Loan application rejected successfully"}
+
+
 # ── Make a repayment ──────────────────────────────────────────────────────────
 
 @router.post("/{loan_id}/repay", response_model=schemas.LoanOut, status_code=status.HTTP_201_CREATED)

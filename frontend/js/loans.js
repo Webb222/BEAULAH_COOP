@@ -142,9 +142,26 @@ async function applyForLoan(data) {
 
     if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.detail || 'Loan application failed');
+        throw new Error(error.detail || 'Failed to apply for loan');
     }
 
+    return await response.json();
+}
+
+async function fetchTransactions() {
+    const response = await fetch(`${API_BASE_URL}/loans/transactions`, {
+        headers: {
+            'Authorization': `Bearer ${getAuthToken()}`
+        }
+    });
+
+    if (response.status === 401) {
+        clearAuthToken();
+        redirectToLogin();
+        return null;
+    }
+
+    if (!response.ok) throw new Error('Failed to fetch transactions');
     return await response.json();
 }
 
@@ -314,6 +331,25 @@ function updateLoansDisplay(loans) {
             `}
         </div>
     `}).join('');
+}
+
+function updateTransactionTable(transactions) {
+    const tbody = document.getElementById('transactionTableBody');
+    
+    if (!transactions || transactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="no-data">No transactions yet</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = transactions.map(tx => `
+        <tr>
+            <td>${formatDate(tx.created_at)}</td>
+            <td><span class="tx-${tx.tx_type}">${tx.tx_type.toUpperCase()}</span></td>
+            <td>${formatCurrency(tx.amount)}</td>
+            <td>${tx.description}</td>
+            <td>${formatCurrency(tx.balance_after)}</td>
+        </tr>
+    `).join('');
 }
 
 function updateUserName() {
@@ -488,9 +524,11 @@ function handleRepayLoan(event) {
             
             const summary = await fetchLoanSummary();
             const loans = await fetchLoans();
+            const transactions = await fetchTransactions();
             
             if (summary) updateSummary(summary);
             if (loans) updateLoansDisplay(loans);
+            if (transactions) updateTransactionTable(transactions);
             
             closeModal('repayLoanModal');
             document.getElementById('repayLoanForm').reset();
@@ -539,9 +577,11 @@ async function init() {
     try {
         const summary = await fetchLoanSummary();
         const loans = await fetchLoans();
+        const transactions = await fetchTransactions();
         
         if (summary) updateSummary(summary);
         if (loans) updateLoansDisplay(loans);
+        if (transactions) updateTransactionTable(transactions);
     } catch (error) {
         console.error('Error loading data:', error);
         alert('Failed to load data. Please refresh the page.');

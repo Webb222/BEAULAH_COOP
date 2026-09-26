@@ -80,6 +80,7 @@ def get_pending_withdrawals(
             bank_name=w.bank_name,
             account_number=w.account_number,
             account_name=w.account_name,
+            phone_number=w.phone_number,
             reason=w.reason,
             status=w.status.value,
             requested_at=w.requested_at,

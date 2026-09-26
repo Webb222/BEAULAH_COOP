@@ -53,6 +53,13 @@ function formatDate(dateString) {
     });
 }
 
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 function showError(elementId, message) {
     const errorElement = document.getElementById(elementId);
     if (errorElement) {
@@ -251,16 +258,48 @@ function updatePendingWithdrawals(requests) {
     if (pending.length > 0) {
         const req = pending[0];
         info.innerHTML = `
-            <p style="margin: 0 0 0.5rem 0; font-size: 0.875rem;">
-                <strong>Amount:</strong> ${formatCurrency(req.amount)}<br>
-                ${req.bank_name ? `<strong>Bank:</strong> ${escapeHtml(req.bank_name)}<br>` : ''}
-                ${req.account_number ? `<strong>Account:</strong> ${escapeHtml(req.account_number)} -${escapeHtml(req.account_name || '')}<br>` : ''}
-                ${req.reason ? `<strong>Reason:</strong> ${escapeHtml(req.reason)}<br>` : ''}
-                <strong>Requested:</strong> ${formatDate(req.created_at || req.requested_at)}
-            </p>
-            <button class="btn-secondary btn-small" onclick="handleCancelWithdrawal('${req.id}')" style="background: #fce8e6; color: #c5221f; border: none;">
-                Cancel Request
-            </button>
+            <div style="background: var(--bg-primary); border-radius: 8px; padding: 1rem; border-left: 4px solid var(--blue-primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <strong style="color: var(--text-primary); font-size: 1rem;">Withdrawal Request</strong>
+                    <span style="background: #fef3c7; color: #92400e; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600;">PENDING</span>
+                </div>
+                <p style="margin: 0 0 0.75rem 0; font-size: 0.875rem; color: var(--text-secondary);">
+                    Your withdrawal request is being reviewed. Funds will be sent to your account upon approval.
+                </p>
+                <div style="display: grid; gap: 0.5rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Amount:</span>
+                        <strong style="color: var(--blue-primary); font-size: 1rem;">${formatCurrency(req.amount)}</strong>
+                    </div>
+                    ${req.bank_name ? `
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Bank:</span>
+                        <span style="color: var(--text-primary); font-size: 0.875rem;">${escapeHtml(req.bank_name)}</span>
+                    </div>` : ''}
+                    ${req.account_number ? `
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Account:</span>
+                        <span style="color: var(--text-primary); font-size: 0.875rem;">${escapeHtml(req.account_number)} - ${escapeHtml(req.account_name || '')}</span>
+                    </div>` : ''}
+                    ${req.phone_number ? `
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Phone:</span>
+                        <span style="color: var(--text-primary); font-size: 0.875rem;">${escapeHtml(req.phone_number)}</span>
+                    </div>` : ''}
+                    ${req.reason ? `
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Reason:</span>
+                        <span style="color: var(--text-primary); font-size: 0.875rem;">${escapeHtml(req.reason)}</span>
+                    </div>` : ''}
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary); font-size: 0.875rem;">Requested:</span>
+                        <span style="color: var(--text-primary); font-size: 0.875rem;">${formatDate(req.created_at || req.requested_at)}</span>
+                    </div>
+                </div>
+                <button class="btn-secondary btn-small" onclick="handleCancelWithdrawal('${req.id}')" style="background: #fce8e6; color: #c5221f; border: none; width: 100%;">
+                    Cancel Request
+                </button>
+            </div>
         `;
         section.style.display = 'block';
     } else {
@@ -387,6 +426,7 @@ function handleDebitSubmit(event) {
     const bankName = document.getElementById('bankName')?.value || '';
     const accountNumber = document.getElementById('accountNumber')?.value || '';
     const accountName = document.getElementById('accountName')?.value || '';
+    const phoneNumber = document.getElementById('withdrawalPhone')?.value || '';
     const reasonSelect = document.getElementById('debitDescriptionSelect')?.value || '';
     const customReason = document.getElementById('debitDescription')?.value || '';
 
@@ -406,6 +446,12 @@ function handleDebitSubmit(event) {
         }
     }
 
+    // Validate phone number
+    if (phoneNumber && !/^[0-9]{11}$/.test(phoneNumber)) {
+        showError('withdrawalError', 'Phone number must be exactly 11 digits');
+        return;
+    }
+
 //    if (!bankName || !accountNumber || !accountName) {
 //        showError('withdrawalError', 'Please fill in all bank details');
 //        return;
@@ -419,6 +465,7 @@ function handleDebitSubmit(event) {
         bank_name: bankName,
         account_number: accountNumber,
         account_name: accountName,
+        phone_number: phoneNumber,
         reason: reason
     })
         .then(async () => {

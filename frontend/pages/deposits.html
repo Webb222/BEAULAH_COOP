@@ -212,6 +212,11 @@
                         <input type="text" id="accountName" required placeholder="Enter account name">
                     </div>
                     <div class="form-group">
+                        <label for="withdrawalPhone">Phone Number</label>
+                        <input type="tel" id="withdrawalPhone" required placeholder="Enter your phone number" maxlength="11" pattern="[0-9]{11}">
+                        <small style="display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.75rem;">11-digit phone number</small>
+                    </div>
+                    <div class="form-group">
                         <label for="withdrawalReason">Reason for Withdrawal</label>
                         <input type="text" id="withdrawalReason" list="withdrawalReasons" class="form-select" placeholder="Type or select reason" required>
                         <datalist id="withdrawalReasons">

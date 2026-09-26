@@ -70,6 +70,7 @@ def create_withdrawal_request(
         bank_name      = payload.bank_name,
         account_number = payload.account_number,
         account_name   = payload.account_name,
+        phone_number   = payload.phone_number,  # Save phone number
         reason         = payload.reason,
         status         = models.WithdrawalStatus.pending,
     )

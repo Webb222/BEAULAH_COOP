@@ -350,8 +350,8 @@ async function rejectLoan(loanId) {
     
     try {
         showLoading();
-        const response = await fetch(`${API_BASE_URL}/loans/${loanId}`, {
-            method: 'DELETE',
+        const response = await fetch(`${API_BASE_URL}/loans/${loanId}/reject`, {
+            method: 'PUT',
             headers: getAuthHeaders()
         });
         

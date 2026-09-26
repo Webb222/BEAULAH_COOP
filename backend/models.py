@@ -130,6 +130,7 @@ class WithdrawalRequest(Base):
     bank_name      = Column(String, nullable=False)
     account_number = Column(String, nullable=False)
     account_name   = Column(String, nullable=False)
+    phone_number   = Column(String, nullable=True)  # applicant phone number
     reason         = Column(String, default="")
     status         = Column(Enum(WithdrawalStatus), default=WithdrawalStatus.pending)
     requested_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc))

@@ -197,6 +197,7 @@ class WithdrawalRequestCreate(BaseModel):
     bank_name:     str
     account_number: str
     account_name:   str
+    phone_number:  Optional[str] = None  # applicant phone number
     reason:        str = ""
 
     @field_validator("amount")
@@ -272,6 +273,7 @@ class WithdrawalRequestOutWithUser(BaseModel):
     bank_name: str
     account_number: str
     account_name: str
+    phone_number: Optional[str] = None
     reason: str
     status: str
     requested_at: datetime
