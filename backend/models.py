@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Boolean
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Boolean, Text, JSON
 from sqlalchemy.orm import relationship
 import enum
 
@@ -24,6 +24,21 @@ class TxType(str, enum.Enum):
     debit  = "debit"
 
 
+class NotificationType(str, enum.Enum):
+    loan_reminder = "loan_reminder"
+    meeting = "meeting"
+    approval = "approval"
+    general = "general"
+    system = "system"
+
+
+class NotificationPriority(str, enum.Enum):
+    low = "low"
+    normal = "normal"
+    high = "high"
+    urgent = "urgent"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -40,6 +55,7 @@ class User(Base):
     accounts     = relationship("Account",     back_populates="user", cascade="all, delete-orphan")
     transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
     loans        = relationship("Loan",        back_populates="user", cascade="all, delete-orphan")
+    notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
 
 
 class Account(Base):
@@ -138,4 +154,21 @@ class WithdrawalRequest(Base):
     processed_by   = Column(String, nullable=True)  # admin email who processed it
 
     user = relationship("User", backref="withdrawal_requests")
+
+
+class Notification(Base):
+    """User notifications for various events."""
+    __tablename__ = "notifications"
+
+    id        = Column(Integer, primary_key=True, index=True)
+    user_id   = Column(Integer, ForeignKey("users.id"), nullable=False)
+    title     = Column(String, nullable=False)
+    message   = Column(Text, nullable=False)
+    type      = Column(Enum(NotificationType), nullable=False)
+    priority  = Column(Enum(NotificationPriority), default=NotificationPriority.normal)
+    is_read   = Column(Boolean, default=False)
+    data      = Column(JSON, nullable=True)  # Additional data as JSON
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    user = relationship("User", back_populates="notifications")
 

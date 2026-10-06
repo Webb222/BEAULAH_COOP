@@ -270,6 +270,10 @@ function setupAutoRefresh() {
 // ============================
 document.addEventListener('DOMContentLoaded', () => {
     initDashboard();
+    loadNotificationCount(); // Load notification badge count
+    
+    // Auto-refresh notification count every 60 seconds
+    setInterval(loadNotificationCount, 60000);
     
     // Mobile menu toggle
     const menuToggle = document.getElementById('menuToggle');
@@ -441,3 +445,39 @@ function renderMemberTransactionGrid(transactions) {
 
 // Note: Member card is now a separate page at /pages/transaction-card.html
 // Modal functionality removed - buttons now navigate to the page
+
+// ============================
+// Notification Functions
+// ============================
+async function loadNotificationCount() {
+    try {
+        const token = getAuthToken();
+        if (!token) return;
+        
+        const response = await fetch(`${API_BASE_URL}/notifications/count`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            updateNotificationBadge(data.unread_count);
+        }
+    } catch (error) {
+        console.error('Error loading notification count:', error);
+    }
+}
+
+function updateNotificationBadge(count) {
+    const badge = document.getElementById('notificationBadge');
+    if (badge) {
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : count.toString();
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+}

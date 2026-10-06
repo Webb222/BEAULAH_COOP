@@ -16,7 +16,7 @@ import security
 # Create all tables
 models.Base.metadata.create_all(bind=engine)
 
-from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks
+from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks, notifications
 
 app = FastAPI(
     title="Coop Union API",
@@ -61,6 +61,7 @@ app.include_router(loans.router)
 app.include_router(withdrawals.router)
 app.include_router(admin.router)
 app.include_router(webhooks.router)  # ✅ Paystack webhooks
+app.include_router(notifications.router)  # ✅ Notification system
 
 # ── Serve frontend static files ───────────────────────────────────────────────
 # Updated for new folder structure (frontend/ directory)

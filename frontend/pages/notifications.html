@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Notifications - Coop Union</title>
+    <link rel="stylesheet" href="/css/theme.css?v=20260925160000">
+    <link rel="stylesheet" href="/css/module.css?v=20260925160000">
+    <style>
+        /* Mobile responsive adjustments for top bar */
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 0.75rem 1rem !important;
+                gap: 0.5rem !important;
+            }
+            .back-button {
+                padding: 0.375rem 0.75rem !important;
+                gap: 0.25rem !important;
+            }
+            .back-button span:last-child {
+                display: none;
+            }
+            .page-title-section h1 {
+                font-size: 1rem !important;
+            }
+            .page-title-section p {
+                font-size: 0.75rem !important;
+            }
+            .date-display {
+                display: none !important;
+            }
+            .btn-logout {
+                padding: 0.375rem 0.75rem !important;
+                font-size: 0.8125rem !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 0.625rem 0.875rem !important;
+            }
+            .back-button {
+                padding: 0.25rem 0.5rem !important;
+            }
+            .page-title-section h1 {
+                font-size: 0.9375rem !important;
+            }
+            .page-title-section p {
+                font-size: 0.6875rem !important;
+            }
+            .btn-logout {
+                padding: 0.375rem 0.625rem !important;
+                font-size: 0.75rem !important;
+            }
+        }
+
+        /* Notification specific styles */
+        .notification-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+
+        .notification-item.unread {
+            background: var(--blue-50);
+            border-left: 4px solid var(--blue-primary);
+        }
+
+        .notification-item.read {
+            background: var(--bg-secondary);
+            opacity: 0.8;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .notification-icon.loan_reminder {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .notification-icon.meeting {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .notification-icon.approval {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+        }
+
+        .notification-icon.general {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 0.25rem 0;
+            font-size: 0.875rem;
+        }
+
+        .notification-message {
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .notification-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .notification-priority {
+            padding: 0.125rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 500;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-urgent {
+            background: #fecaca;
+            color: #b91c1c;
+        }
+
+        .priority-normal {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding: 0 1rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            transition: all 0.2s;
+        }
+
+        .filter-tab.active {
+            background: var(--blue-primary);
+            color: white;
+            border-color: var(--blue-primary);
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-mark-read {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .btn-mark-read:hover {
+            background: var(--bg-quaternary);
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: #fecaca;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Content Wrapper -->
+        <div class="main-wrapper" style="margin-left: 0; width: 100%;">
+            <!-- Top Bar -->
+            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; gap: 1rem;">
+                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-tertiary); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                    <span style="font-size: 1.25rem;">←</span>
+                    <span>Back</span>
+                </a>
+                <div class="page-title-section" style="flex: 1; min-width: 0;">
+                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Notifications</h1>
+                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Stay updated with important alerts</p>
+                </div>
+                <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
+                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-800); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Action Bar -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div class="filter-tabs">
+                        <div class="filter-tab active" data-filter="all">All</div>
+                        <div class="filter-tab" data-filter="unread">Unread</div>
+                        <div class="filter-tab" data-filter="loan_reminder">Loans</div>
+                        <div class="filter-tab" data-filter="meeting">Meetings</div>
+                        <div class="filter-tab" data-filter="approval">Approvals</div>
+                    </div>
+                    <button id="markAllReadBtn" class="btn-small btn-mark-read">Mark All Read</button>
+                </div>
+
+                <!-- Notifications Container -->
+                <div id="notificationsContainer">
+                    <!-- Notifications will be loaded here -->
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-state-icon">🔔</div>
+                        <h3>No notifications yet</h3>
+                        <p>You'll see important updates and reminders here.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="/js/theme.js?v=20260925160000"></script>
+    <script src="/js/notifications.js?v=20260925160000"></script>
+    <script src="/js/pull-to-refresh.js?v=20260925160000"></script>
+</body>
+</html>

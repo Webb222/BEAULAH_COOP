@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cooperative theme colors -->
+    <color name="colorPrimary">#667eea</color>
+    <color name="colorPrimaryDark">#5a67d8</color>
+    <color name="colorAccent">#764ba2</color>
+    
+    <!-- Splash screen colors -->
+    <color name="splash_background">#f8fafc</color>
+    <color name="white">#ffffff</color>
+</resources>

@@ -53,7 +53,7 @@ body {
 }
 
 .auth-header h1 {
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 800;
     margin-bottom: 0.5rem;
     letter-spacing: -0.03em;
@@ -97,14 +97,14 @@ body {
 .form-group label {
     font-weight: 500;
     color: var(--gray-700);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
 }
 
 .form-group input {
     padding: 0.75rem 1rem;
     border: 2px solid var(--gray-300);
     border-radius: 0.5rem;
-    font-size: 1rem;
+    font-size: 0.75rem;
     transition: all 0.3s ease;
 }
 
@@ -116,7 +116,7 @@ body {
 
 .form-error {
     color: var(--error);
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     padding: 0.75rem;
     background: #fee2e2;
     border-radius: 0.5rem;
@@ -133,7 +133,7 @@ body {
     border: none;
     padding: 0.875rem;
     border-radius: 0.5rem;
-    font-size: 1rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -178,7 +178,7 @@ body {
     margin-top: 2rem;
     text-align: center;
     color: var(--gray-500);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
 }
 
 .auth-footer a {
@@ -196,7 +196,7 @@ body {
     padding: 1rem;
     background: var(--gray-100);
     border-radius: 0.5rem;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
 }
 
 .demo-info strong {
@@ -222,12 +222,12 @@ body {
     }
 
     .auth-header h1 {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
         flex-wrap: wrap;
     }
 
     .auth-header p {
-        font-size: 0.875rem;
+        font-size: 0.75rem;
     }
 
     .auth-form {
@@ -235,27 +235,27 @@ body {
     }
 
     .form-group label {
-        font-size: 0.875rem;
+        font-size: 0.75rem;
     }
 
     .form-group input {
         padding: 0.75rem 0.875rem;
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
     }
 
     .btn-submit {
         padding: 0.875rem;
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
     }
 
     .auth-footer {
         margin-top: 1.5rem;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
     }
 
     .demo-info {
         padding: 0.875rem;
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 }
 
@@ -274,11 +274,11 @@ body {
     }
     
     .auth-header h1 {
-        font-size: 1.5rem;
+        font-size: 1rem;
     }
 
     .auth-header p {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 
     .auth-form {
@@ -286,33 +286,33 @@ body {
     }
 
     .form-group label {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 
     .form-group input {
         padding: 0.625rem 0.75rem;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
     }
 
     .btn-submit {
         padding: 0.75rem;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
     }
 
     .form-error {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         padding: 0.625rem;
     }
 
     .auth-footer {
         margin-top: 1.25rem;
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 
     .demo-info {
         margin-top: 0.875rem;
         padding: 0.75rem;
-        font-size: 0.75rem;
+        font-size: 0.875rem;
         border-radius: 0.375rem;
     }
 
@@ -332,10 +332,10 @@ body {
     }
 
     .auth-header h1 {
-        font-size: 1.375rem;
+        font-size: 1.5rem;
     }
 
     .btn-submit {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
     }
 }
