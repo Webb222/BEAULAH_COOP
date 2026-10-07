@@ -7,6 +7,7 @@ from database import get_db
 import models
 import schemas
 import security
+from routers.notifications import create_notification, NotificationCreate
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -147,6 +148,24 @@ def approve_withdrawal_request(
     )
     db.add(tx)
     
+    # Create notification for user
+    notification = NotificationCreate(
+        user_id=withdrawal.user_id,
+        title="💰 Withdrawal Approved",
+        message=f"Your {withdrawal.module.value} withdrawal request of ₦{withdrawal.amount:,.2f} has been approved and the funds have been wired to your account.",
+        type="approval",
+        priority="high",
+        data={
+            "withdrawal_id": withdrawal.id,
+            "module": withdrawal.module.value,
+            "amount": float(withdrawal.amount),
+            "bank_name": withdrawal.bank_name,
+            "account_number": withdrawal.account_number[-4:]  # Last 4 digits only
+        }
+    )
+    
+    create_notification(db, notification)
+    
     db.commit()
     return {"message": "Withdrawal approved and processed"}
 
@@ -175,6 +194,23 @@ def reject_withdrawal_request(
     withdrawal.status = models.WithdrawalStatus.rejected
     from datetime import datetime, timezone
     withdrawal.processed_at = datetime.now(timezone.utc)
+    
+    # Create notification for user
+    notification = NotificationCreate(
+        user_id=withdrawal.user_id,
+        title="❌ Withdrawal Request Rejected",
+        message=f"Your {withdrawal.module.value} withdrawal request of ₦{withdrawal.amount:,.2f} has been reviewed and rejected. Please contact support for more information.",
+        type="rejection", 
+        priority="normal",
+        data={
+            "withdrawal_id": withdrawal.id,
+            "module": withdrawal.module.value,
+            "amount": float(withdrawal.amount),
+            "rejected_at": withdrawal.processed_at.isoformat()
+        }
+    )
+    
+    create_notification(db, notification)
     
     db.commit()
     return {"message": "Withdrawal request rejected"}

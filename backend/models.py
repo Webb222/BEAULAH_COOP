@@ -28,6 +28,7 @@ class NotificationType(str, enum.Enum):
     loan_reminder = "loan_reminder"
     meeting = "meeting"
     approval = "approval"
+    rejection = "rejection"
     general = "general"
     system = "system"
 
