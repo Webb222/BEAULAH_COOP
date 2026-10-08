@@ -72,6 +72,18 @@ app.mount("/css",   StaticFiles(directory=os.path.join(FRONTEND_DIR, "css")),   
 app.mount("/js",    StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")),    name="js")
 app.mount("/pages", StaticFiles(directory=os.path.join(FRONTEND_DIR, "pages")), name="pages")
 
+# Mount root frontend files (images, etc.)
+app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+# Serve specific files from frontend root
+@app.get("/app_logo.jpg", include_in_schema=False)
+def serve_logo():
+    return FileResponse(os.path.join(FRONTEND_DIR, "app_logo.jpg"))
+
+@app.get("/dashboard.html", include_in_schema=False)  
+def serve_dashboard_html():
+    return FileResponse(os.path.join(FRONTEND_DIR, "dashboard.html"))
+
 # Serve landing page at root
 @app.get("/", include_in_schema=False)
 def serve_landing():
@@ -81,8 +93,32 @@ def serve_landing():
 # Serve dashboard at /dashboard
 @app.get("/dashboard", include_in_schema=False)
 def serve_dashboard():
-    dashboard_path = os.path.join(FRONTEND_DIR, "index.html")
+    dashboard_path = os.path.join(FRONTEND_DIR, "dashboard.html")
     return FileResponse(dashboard_path)
+
+# Serve login page
+@app.get("/login", include_in_schema=False)
+def serve_login():
+    login_path = os.path.join(FRONTEND_DIR, "pages", "login.html")
+    return FileResponse(login_path)
+
+# Serve admin login page  
+@app.get("/admin-login", include_in_schema=False)
+def serve_admin_login():
+    admin_login_path = os.path.join(FRONTEND_DIR, "pages", "admin-login.html")
+    return FileResponse(admin_login_path)
+
+# Serve admin dashboard
+@app.get("/admin", include_in_schema=False)
+def serve_admin_dashboard():
+    admin_path = os.path.join(FRONTEND_DIR, "pages", "admin.html")
+    return FileResponse(admin_path)
+
+# Serve user registration page
+@app.get("/register", include_in_schema=False)
+def serve_register():
+    register_path = os.path.join(FRONTEND_DIR, "pages", "register.html")
+    return FileResponse(register_path)
 
 @app.get("/test")
 def test_endpoint():
