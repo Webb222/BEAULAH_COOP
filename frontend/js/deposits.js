@@ -3,8 +3,8 @@
 // ============================
 const API_BASE_URL =
     window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulahcoop-production.up.railway.app/api'
-        : window.location.hostname.includes('railway.app')
+        ? 'https://beaulah-coop.onrender.com/api'
+        : window.location.hostname.includes('onrender.com')
         ? `https://${window.location.hostname}/api`
         : window.location.origin + '/api';
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';

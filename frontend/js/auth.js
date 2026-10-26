@@ -3,10 +3,10 @@
 // ============================
 const API_BASE_URL =
     window.location.protocol === 'capacitor:'
-        ? 'https://beaulahcoop-production.up.railway.app/api'
+        ? 'https://beaulah-coop.onrender.com/api'
         : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
         ? 'http://127.0.0.1:8000/api'
-        : window.location.hostname.includes('railway.app')
+        : window.location.hostname.includes('onrender.com')
         ? `https://${window.location.hostname}/api`
         : window.location.origin + '/api';
 

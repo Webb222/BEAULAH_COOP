@@ -5,8 +5,8 @@
   "server": {
     "cleartext": true,
     "allowNavigation": [
-      "https://beaulahcoop-production.up.railway.app",
-      "https://*.railway.app"
+      "https://beaulah-coop.onrender.com",
+      "https://*.onrender.com"
     ],
     "androidScheme": "https"
   },

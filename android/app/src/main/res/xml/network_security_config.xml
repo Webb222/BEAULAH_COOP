@@ -8,8 +8,8 @@
     
     <!-- Allow HTTPS to production API -->
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">beaulahcoop-production.up.railway.app</domain>
-        <domain includeSubdomains="true">railway.app</domain>
+        <domain includeSubdomains="true">beaulah-coop.onrender.com</domain>
+        <domain includeSubdomains="true">onrender.com</domain>
     </domain-config>
     
     <!-- Debug configuration - Remove in production -->
