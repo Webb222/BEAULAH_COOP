@@ -327,11 +327,23 @@ def repay_loan(
     amount_decimal = Decimal(str(payload.amount))
     
     outstanding = (loan.total_repayable - loan.amount_repaid).quantize(Decimal('0.01'))
-    if amount_decimal > outstanding:
+    
+    # Minimum payment validation
+    if amount_decimal < Decimal('100.00'):
         raise HTTPException(
             status_code=400,
-            detail=f"Payment of ₦{amount_decimal:,.2f} exceeds outstanding balance of ₦{outstanding:,.2f}.",
+            detail=f"Minimum repayment amount is ₦100.00",
         )
+    
+    # Allow overpayment - users can pay more than outstanding if they want
+    # This allows early loan clearance at any time before the last month
+    actual_payment = min(amount_decimal, loan.total_repayable - loan.amount_repaid).quantize(Decimal('0.01'))
+    
+    # If they overpay, we only apply up to the outstanding amount
+    if amount_decimal > outstanding:
+        # Log that they overpaid but we're only applying what's needed
+        payload.note = f"{payload.note or 'Loan repayment'} (Paid: ₦{amount_decimal:,.2f}, Applied: ₦{actual_payment:,.2f})"
+        amount_decimal = actual_payment
 
     # Record payment
     payment = models.LoanPayment(

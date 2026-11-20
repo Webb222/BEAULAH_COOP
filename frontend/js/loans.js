@@ -470,19 +470,49 @@ function handleDebitSubmit(event) {
         return;
     }
 
-    const amount = parseFloat(document.getElementById('debitAmount').value);
+    const amountInput = document.getElementById('debitAmount');
+    const amount = parseFloat(amountInput.value);
     const description = document.getElementById('debitDescription').value.trim() || 'Loan repayment';
     const outstanding = parseFloat(document.getElementById('modalOutstanding').textContent.replace(/[^0-9.]/g, ''));
 
-    if (!amount || amount < 100) {
+    console.log('Loan Repayment - Amount entered:', amount, 'Outstanding:', outstanding);
+    console.log('Loan details:', {
+        tenure: currentActiveLoan.tenure_months,
+        disbursed: currentActiveLoan.disbursed_at,
+        monthly: currentActiveLoan.monthly_repayment,
+        total: currentActiveLoan.total_repayable,
+        paid: currentActiveLoan.amount_repaid
+    });
+
+    // Validation
+    if (!amount || isNaN(amount)) {
+        showError('debitError', 'Please enter a valid amount');
+        return;
+    }
+    
+    if (amount < 100) {
         showError('debitError', 'Minimum repayment amount is ₦100');
         return;
     }
     
-    if (amount > outstanding) {
-        showError('debitError', `Amount exceeds outstanding balance of ${formatCurrency(outstanding)}`);
+    // Calculate months elapsed since disbursement
+    const disbursedDate = new Date(currentActiveLoan.disbursed_at);
+    const currentDate = new Date();
+    const monthsElapsed = Math.floor((currentDate - disbursedDate) / (1000 * 60 * 60 * 24 * 30));
+    const isLastMonth = monthsElapsed >= (currentActiveLoan.tenure_months - 1);
+    
+    console.log('Months elapsed:', monthsElapsed, 'Tenure:', currentActiveLoan.tenure_months, 'Is last month:', isLastMonth);
+    
+    // Last month rule: Must pay full outstanding (or more)
+    if (isLastMonth && amount < outstanding) {
+        showError('debitError', `This is the final month of your loan. You must pay at least ${formatCurrency(outstanding)} to clear your outstanding balance.`);
         return;
     }
+    
+    // Before last month: Allow partial payments (₦100+) or overpayment
+    // No maximum limit - users can pay more than outstanding if they want
+
+    console.log('Validation passed. Initiating Paystack payment...');
 
     // Get user email from localStorage
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
