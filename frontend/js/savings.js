@@ -507,37 +507,39 @@ function handleCreditSubmit(event) {
         return;
     }
 
+    // Get user email from localStorage
+    const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+    
+    if (!userData.email) {
+        showError('creditError', 'User email not found');
+        return;
+    }
+
     // Initialize Paystack for payment
-    initializePaystack(amount, getUserEmail(), async (reference) => {
+    initializePaystack(amount, userData.email, async (reference) => {
         console.log('Payment successful, reference:', reference);
         
         try {
             showLoading();
             
-            // Verify payment and create transaction
-            const response = await fetch(`${API_BASE_URL}/webhooks/paystack`, {
+            // After successful payment, record the savings credit
+            const response = await fetch(`${API_BASE_URL}/${MODULE}/credit`, {
                 method: 'POST',
                 headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    event: 'charge.success',
-                    data: {
-                        reference: reference,
-                        amount: amount * 100,
-                        customer: { email: getUserEmail() },
-                        metadata: {
-                            module: MODULE,
-                            description: description
-                        }
-                    }
+                    amount: amount,
+                    description: `${description} (Ref: ${reference})`
                 })
             });
 
             hideLoading();
 
             if (!response.ok) {
-                throw new Error('Failed to process payment');
+                const errorData = await response.json();
+                throw new Error(errorData.detail || 'Failed to process payment');
             }
 
             // Reload balance and transactions
