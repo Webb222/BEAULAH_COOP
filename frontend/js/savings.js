@@ -542,8 +542,12 @@ function handleCreditSubmit(event) {
                 throw new Error(errorData.detail || 'Failed to process payment');
             }
 
-            // Reload balance and transactions
-            await loadModuleData();
+            // Refresh balance and transactions
+            const balance = await fetchBalance();
+            const transactions = await fetchTransactions();
+            
+            if (balance) updateBalance(balance);
+            if (transactions) updateTransactionTable(transactions);
             
             closeModal('creditModal');
             document.getElementById('creditForm').reset();

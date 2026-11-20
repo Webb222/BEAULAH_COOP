@@ -173,6 +173,7 @@ def approve_loan(
     This calculates monthly payment, total repayable, and updates account balance.
     Creates notification for user and changes loan status from pending to active.
     """
+    from decimal import Decimal
     from routers.notifications import create_notification, NotificationCreate
     
     loan = db.query(models.Loan).filter(models.Loan.id == loan_id).first()
@@ -182,14 +183,17 @@ def approve_loan(
     if loan.status != models.LoanStatus.pending:
         raise HTTPException(status_code=400, detail="Only pending loans can be approved.")
     
+    # Convert interest_rate to Decimal for calculations
+    interest_rate_decimal = Decimal(str(interest_rate))
+    
     # Calculate loan details based on admin-set interest rate
-    total_interest    = round(loan.principal * (interest_rate / 100) * loan.tenure_months, 2)
-    total_repayable   = round(loan.principal + total_interest, 2)
-    monthly_repayment = round(total_repayable / loan.tenure_months, 2)
+    total_interest    = (loan.principal * (interest_rate_decimal / Decimal('100')) * Decimal(str(loan.tenure_months))).quantize(Decimal('0.01'))
+    total_repayable   = (loan.principal + total_interest).quantize(Decimal('0.01'))
+    monthly_repayment = (total_repayable / Decimal(str(loan.tenure_months))).quantize(Decimal('0.01'))
     due_date          = datetime.now(timezone.utc) + timedelta(days=30 * loan.tenure_months)
     
     # Update loan
-    loan.interest_rate     = interest_rate
+    loan.interest_rate     = interest_rate_decimal
     loan.monthly_repayment = monthly_repayment
     loan.total_repayable   = total_repayable
     loan.due_date          = due_date
@@ -205,10 +209,10 @@ def approve_loan(
         .first()
     )
     if not acc:
-        acc = models.Account(user_id=loan.user_id, module=models.ModuleType.loans, balance=0.0)
+        acc = models.Account(user_id=loan.user_id, module=models.ModuleType.loans, balance=Decimal('0.00'))
         db.add(acc)
     
-    acc.balance = round(acc.balance + total_repayable, 2)
+    acc.balance = (acc.balance + total_repayable).quantize(Decimal('0.01'))
     
     # Log as a transaction (credit = money received)
     tx = models.Transaction(
@@ -317,26 +321,31 @@ def repay_loan(
     if loan.status == models.LoanStatus.completed:
         raise HTTPException(status_code=400, detail="This loan is already fully repaid.")
 
-    outstanding = round(loan.total_repayable - loan.amount_repaid, 2)
-    if payload.amount > outstanding:
+    from decimal import Decimal
+    
+    # Convert payload.amount to Decimal
+    amount_decimal = Decimal(str(payload.amount))
+    
+    outstanding = (loan.total_repayable - loan.amount_repaid).quantize(Decimal('0.01'))
+    if amount_decimal > outstanding:
         raise HTTPException(
             status_code=400,
-            detail=f"Payment of ₦{payload.amount:,.2f} exceeds outstanding balance of ₦{outstanding:,.2f}.",
+            detail=f"Payment of ₦{amount_decimal:,.2f} exceeds outstanding balance of ₦{outstanding:,.2f}.",
         )
 
     # Record payment
     payment = models.LoanPayment(
         loan_id = loan.id,
         user_id = current_user.id,
-        amount  = payload.amount,
+        amount  = amount_decimal,
         note    = payload.note or "Loan repayment",
     )
     db.add(payment)
 
-    loan.amount_repaid = round(loan.amount_repaid + payload.amount, 2)
+    loan.amount_repaid = (loan.amount_repaid + amount_decimal).quantize(Decimal('0.01'))
 
     # Mark completed if fully paid
-    if round(loan.total_repayable - loan.amount_repaid, 2) <= 0:
+    if (loan.total_repayable - loan.amount_repaid).quantize(Decimal('0.01')) <= Decimal('0'):
         loan.status = models.LoanStatus.completed
 
     # Update account balance (debit = reducing outstanding)
@@ -349,16 +358,16 @@ def repay_loan(
         .first()
     )
     if acc:
-        acc.balance = max(0.0, round(acc.balance - payload.amount, 2))
+        acc.balance = max(Decimal('0.00'), (acc.balance - amount_decimal).quantize(Decimal('0.01')))
 
     # Log as a transaction (debit = repayment reduces balance owed)
     tx = models.Transaction(
         user_id       = current_user.id,
         module        = models.ModuleType.loans,
         tx_type       = models.TxType.debit,
-        amount        = payload.amount,
+        amount        = amount_decimal,
         description   = payload.note or "Loan repayment",
-        balance_after = acc.balance if acc else 0.0,
+        balance_after = acc.balance if acc else Decimal('0.00'),
     )
     db.add(tx)
     db.commit()
