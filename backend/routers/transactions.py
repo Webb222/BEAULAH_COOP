@@ -1,6 +1,8 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Path, status
 from sqlalchemy.orm import Session
+from sqlalchemy import select
+from decimal import Decimal
 
 from database import get_db
 import models
@@ -77,21 +79,41 @@ def credit(
     current_user: models.User = Depends(security.get_current_user),
 ):
     mod = _validate_module(module)
-    acc = _get_account(current_user, mod, db)
-    acc.balance = round(acc.balance + payload.amount, 2)
+    
+    try:
+        # Use row-level locking to prevent race conditions
+        acc = db.execute(
+            select(models.Account)
+            .where(models.Account.user_id == current_user.id)
+            .where(models.Account.module == mod)
+            .with_for_update()  # Lock row until transaction completes
+        ).scalar_one_or_none()
+        
+        if not acc:
+            # Auto-create if missing
+            acc = models.Account(user_id=current_user.id, module=mod, balance=Decimal('0.00'))
+            db.add(acc)
+            db.flush()
+        
+        # Convert to Decimal for precision
+        amount = Decimal(str(payload.amount))
+        acc.balance = acc.balance + amount
 
-    tx = models.Transaction(
-        user_id       = current_user.id,
-        module        = mod,
-        tx_type       = models.TxType.credit,
-        amount        = payload.amount,
-        description   = payload.description or "Credit",
-        balance_after = acc.balance,
-    )
-    db.add(tx)
-    db.commit()
-    db.refresh(tx)
-    return tx
+        tx = models.Transaction(
+            user_id       = current_user.id,
+            module        = mod,
+            tx_type       = models.TxType.credit,
+            amount        = amount,
+            description   = payload.description or "Credit",
+            balance_after = acc.balance,
+        )
+        db.add(tx)
+        db.commit()  # Commits both balance update and ledger entry atomically
+        db.refresh(tx)
+        return tx
+    except Exception as e:
+        db.rollback()  # Rollback both changes on failure
+        raise HTTPException(status_code=500, detail=f"Transaction failed: {str(e)}")
 
 
 # ── Debit ─────────────────────────────────────────────────────────────────────
@@ -104,22 +126,41 @@ def debit(
     current_user: models.User = Depends(security.get_current_user),
 ):
     mod = _validate_module(module)
-    acc = _get_account(current_user, mod, db)
+    
+    try:
+        # Use row-level locking to prevent race conditions
+        acc = db.execute(
+            select(models.Account)
+            .where(models.Account.user_id == current_user.id)
+            .where(models.Account.module == mod)
+            .with_for_update()  # Lock row until transaction completes
+        ).scalar_one_or_none()
+        
+        if not acc:
+            raise HTTPException(status_code=404, detail="Account not found.")
+        
+        # Convert to Decimal for precision
+        amount = Decimal(str(payload.amount))
+        
+        if amount > acc.balance:
+            raise HTTPException(status_code=400, detail="Insufficient balance.")
 
-    if payload.amount > acc.balance:
-        raise HTTPException(status_code=400, detail="Insufficient balance.")
+        acc.balance = acc.balance - amount
 
-    acc.balance = round(acc.balance - payload.amount, 2)
-
-    tx = models.Transaction(
-        user_id       = current_user.id,
-        module        = mod,
-        tx_type       = models.TxType.debit,
-        amount        = payload.amount,
-        description   = payload.description or "Debit",
-        balance_after = acc.balance,
-    )
-    db.add(tx)
-    db.commit()
-    db.refresh(tx)
-    return tx
+        tx = models.Transaction(
+            user_id       = current_user.id,
+            module        = mod,
+            tx_type       = models.TxType.debit,
+            amount        = amount,
+            description   = payload.description or "Debit",
+            balance_after = acc.balance,
+        )
+        db.add(tx)
+        db.commit()  # Commits both balance update and ledger entry atomically
+        db.refresh(tx)
+        return tx
+    except HTTPException:
+        raise  # Re-raise validation errors
+    except Exception as e:
+        db.rollback()  # Rollback both changes on failure
+        raise HTTPException(status_code=500, detail=f"Transaction failed: {str(e)}")

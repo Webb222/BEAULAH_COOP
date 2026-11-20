@@ -2,9 +2,9 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname.includes('onrender.com')
+    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
+        ? 'https://web-production-e6c917c1.up.railway.app/api'
+        : window.location.hostname.includes('railway.app')
         ? `https://${window.location.hostname}/api`
         : window.location.origin + '/api';
 
@@ -107,6 +107,16 @@ function displayUserProfile(user) {
     document.getElementById('profileEmail').textContent = user.email;
     document.getElementById('profileMemberId').textContent = user.member_id;
     document.getElementById('profileSocietyHeader').textContent = user.society || 'Unassigned';
+    
+    // Update member since date (format: Jan 2024)
+    if (user.created_at) {
+        const joinDate = new Date(user.created_at);
+        const formattedDate = joinDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        const memberSinceElement = document.getElementById('memberSince');
+        if (memberSinceElement) {
+            memberSinceElement.textContent = formattedDate;
+        }
+    }
     
     // Update form fields
     document.getElementById('fullName').value = user.full_name;

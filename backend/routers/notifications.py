@@ -123,6 +123,8 @@ def delete_notification(
 # Notification creation functions
 def create_notification(db: Session, notification: NotificationCreate):
     """Create a new notification"""
+    from datetime import timezone as tz
+    
     db_notification = Notification(
         user_id=notification.user_id,
         title=notification.title,
@@ -130,7 +132,7 @@ def create_notification(db: Session, notification: NotificationCreate):
         type=NotificationType(notification.type),
         priority=NotificationPriority(notification.priority),
         data=notification.data,
-        created_at=datetime.utcnow()
+        created_at=datetime.now(tz.utc)  # Use timezone-aware UTC
     )
     
     db.add(db_notification)

@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bulk Import - Admin Panel</title>
-    <link rel="stylesheet" href="/css/module.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,90 +14,251 @@
             box-sizing: border-box;
         }
         
+        :root {
+            --sidebar-bg: #1a1d29;
+            --sidebar-hover: #252936;
+            --topbar-bg: white;
+            --content-bg: #f8f9fc;
+            --card-bg: white;
+            --border-color: #e5e7eb;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --primary-blue: #6366f1;
+            --primary-purple: #8b5cf6;
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
         body {
-            background: #f3f4f6;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        }
-        
-        .admin-header {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-            padding: 2rem;
-        }
-        
-        .admin-header h1 {
-            margin: 0 0 0.5rem 0;
-            font-size: 1.75rem;
-        }
-        
-        .admin-nav {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--content-bg);
             display: flex;
-            gap: 1rem;
-            margin-top: 1.5rem;
-            flex-wrap: wrap;
+            min-height: 100vh;
+            color: var(--text-primary);
         }
         
-        .admin-nav a {
-            padding: 0.75rem 1.5rem;
-            background: rgba(255, 255, 255, 0.2);
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
             color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-logo {
+            padding: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s;
+            transition: all 0.2s;
+            font-size: 0.9375rem;
+            font-weight: 500;
         }
         
-        .admin-nav a:hover {
-            background: rgba(255, 255, 255, 0.3);
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: white;
         }
         
-        .admin-nav a.active {
-            background: white;
-            color: #2563eb;
+        .nav-item.active {
+            background: var(--sidebar-hover);
+            color: white;
+            border-left: 3px solid var(--primary-blue);
         }
         
-        .page-container {
+        .nav-item-icon {
+            font-size: 1.125rem;
+        }
+        
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* ========== TOP BAR ========== */
+        .topbar {
+            background: var(--topbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .topbar h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .topbar-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        
+        /* ========== CONTENT AREA ========== */
+        .content {
+            flex: 1;
             padding: 2rem;
-            max-width: 1400px;
+            max-width: 1200px;
+            width: 100%;
             margin: 0 auto;
         }
         
+        /* ========== INSTRUCTIONS CARD ========== */
+        .instructions-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-left: 4px solid var(--warning-orange);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .instructions-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--warning-orange);
+            margin-bottom: 1rem;
+        }
+        
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .instructions-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .instructions-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--warning-orange);
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+        
+        /* ========== UPLOAD CARD ========== */
         .upload-card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
             padding: 2rem;
             max-width: 800px;
             margin: 0 auto 2rem auto;
         }
         
+        .btn-download {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(99, 102, 241, 0.3);
+        }
+        
         .upload-zone {
-            border: 3px dashed var(--gray-300);
+            border: 3px dashed var(--border-color);
             border-radius: 12px;
             padding: 3rem;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
             margin-bottom: 1.5rem;
+            background: var(--content-bg);
         }
         
         .upload-zone:hover {
-            border-color: var(--blue-primary);
-            background: rgba(37, 99, 235, 0.05);
+            border-color: var(--primary-blue);
+            background: rgba(99, 102, 241, 0.05);
         }
         
         .upload-zone.drag-over {
-            border-color: var(--blue-primary);
-            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary-blue);
+            background: rgba(99, 102, 241, 0.1);
+            border-style: solid;
         }
         
         .upload-icon {
             font-size: 4rem;
             margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .upload-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
         }
         
         .file-info {
-            background: rgba(37, 99, 235, 0.1);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+            border: 1px solid rgba(99, 102, 241, 0.3);
             padding: 1rem;
             border-radius: 8px;
             margin-bottom: 1rem;
@@ -106,132 +269,206 @@
             display: block;
         }
         
-        .btn-primary {
-            background: var(--blue-primary);
+        .file-info-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-upload {
+            background: var(--success-green);
             color: white;
             border: none;
-            padding: 1rem 2rem;
+            padding: 1rem 1.5rem;
             border-radius: 10px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
             width: 100%;
+            font-family: 'Inter', sans-serif;
         }
         
-        .btn-primary:hover {
-            background: var(--blue-dark);
+        .btn-upload:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
         }
         
-        .btn-primary:disabled {
-            background: var(--gray-300);
+        .btn-upload:disabled {
+            background: var(--border-color);
             cursor: not-allowed;
+            opacity: 0.5;
         }
         
-        .btn-secondary {
-            background: white;
-            color: var(--blue-primary);
-            border: 2px solid var(--blue-primary);
-            padding: 1rem 2rem;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            width: 100%;
-            margin-bottom: 1rem;
-        }
-        
-        .btn-secondary:hover {
-            background: rgba(37, 99, 235, 0.1);
-        }
-        
-        .instructions {
-            background: rgba(245, 158, 11, 0.1);
-            border-left: 4px solid #f59e0b;
-            padding: 1.5rem;
-            border-radius: 8px;
-            margin-bottom: 2rem;
-        }
-        
-        .instructions h3 {
-            color: #f59e0b;
-            margin: 0 0 1rem 0;
-        }
-        
-        .instructions ul {
-            margin: 0;
-            padding-left: 1.5rem;
-        }
-        
-        .instructions li {
-            margin-bottom: 0.5rem;
-        }
-        
+        /* ========== RESULTS ========== */
         #importResults {
             display: none;
             margin-top: 2rem;
         }
+        
+        /* ========== LOADING OVERLAY ========== */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .topbar {
+                padding: 1rem;
+            }
+            
+            .topbar h1 {
+                font-size: 1.25rem;
+            }
+            
+            .content {
+                padding: 1rem;
+            }
+            
+            .upload-card {
+                padding: 1.5rem;
+            }
+            
+            .upload-zone {
+                padding: 2rem 1rem;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- Admin Header with Navigation -->
-    <div class="admin-header">
-                    <h1>📤 Bulk Import</h1>
-                    <p>Import historical transactions from CSV files</p>
-                    <div class="admin-nav">
-                        <a href="/pages/admin.html">📊 Dashboard</a>
-                        <a href="/pages/admin-members.html">👥 Members</a>
-                        <a href="/pages/admin-bulk-import.html" class="active">📤 Bulk Import</a>
-                        <a href="/pages/admin-shares-deduction.html">💺 Shares Deduction</a>
-                        <a href="/pages/admin-transactions.html">📋 All Transactions</a>
-                        <a href="/pages/admin-requests.html">⚠️ Requests</a>
-                        <a href="/pages/admin-login.html" onclick="localStorage.clear()">🚪 Logout</a>
-                    </div>
-                </div>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            🏦 Beulah Coop
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/pages/admin.html" class="nav-item">
+                <span class="nav-item-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/pages/admin-members.html" class="nav-item">
+                <span class="nav-item-icon">👥</span>
+                <span>Members</span>
+            </a>
+            <a href="/pages/admin-transactions.html" class="nav-item">
+                <span class="nav-item-icon">📋</span>
+                <span>Transactions</span>
+            </a>
+            <a href="/pages/admin-requests.html" class="nav-item">
+                <span class="nav-item-icon">⚠️</span>
+                <span>Pending Requests</span>
+            </a>
+            <a href="/pages/admin-bulk-import.html" class="nav-item active">
+                <span class="nav-item-icon">📤</span>
+                <span>Bulk Import</span>
+            </a>
+            <a href="/pages/admin-shares-deduction.html" class="nav-item">
+                <span class="nav-item-icon">💺</span>
+                <span>Shares Deduction</span>
+            </a>
+            <a href="/pages/admin-reports.html" class="nav-item">
+                <span class="nav-item-icon">📥</span>
+                <span>Reports & Export</span>
+            </a>
+            <a href="/pages/admin-login.html" class="nav-item" onclick="localStorage.clear()">
+                <span class="nav-item-icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
 
-    <!-- Page Container -->
-    <div class="page-container">
-                <!-- Instructions -->
-                <div class="instructions">
-                    <h3>⚠️ Important Instructions</h3>
-                    <ul>
-                        <li><strong>Download the template first</strong> to ensure correct format</li>
-                        <li>CSV must include: member_id, date, shares_credit, shares_debit, loans_credit, loans_debit, savings_credit, savings_debit, deposits_credit, deposits_debit, description</li>
-                        <li>Dates should be in format: YYYY-MM-DD (e.g., 2024-01-15)</li>
-                        <li>Member IDs must exist in the database (e.g., MEM-000, MEM-001)</li>
-                        <li>All amounts should be positive numbers (no negative values)</li>
-                        <li>Loans with loans_credit > 0 will automatically create loan records</li>
-                        <li>Loans with loans_debit > 0 will track loan payments</li>
-                        <li><strong>Backup your database before importing large datasets</strong></li>
-                    </ul>
-                </div>
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div>
+                <h1>📤 Bulk Import</h1>
+                <p class="topbar-subtitle">Import historical transactions from CSV files</p>
+            </div>
+        </div>
 
-                <!-- Upload Card -->
-                <div class="upload-card">
-                    <button class="btn-secondary" onclick="downloadTemplate()">
-                        📥 Download CSV Template
-                    </button>
-                    
-                    <div class="upload-zone" onclick="document.getElementById('csvFileInput').click()">
-                        <div class="upload-icon">📁</div>
-                        <h3>Click to select CSV file or drag & drop</h3>
-                        <p style="color: var(--gray-600); margin-top: 0.5rem;">Supported format: .csv only</p>
-                        <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
-                    </div>
-                    
-                    <div class="file-info" id="fileInfo">
-                        <strong>📄 Selected File:</strong>
-                        <div id="fileName" style="margin-top: 0.5rem;"></div>
-                    </div>
-                    
-                    <button class="btn-primary" id="uploadBtn" onclick="uploadCSV()" disabled>
-                        🚀 Start Import
-                    </button>
-                </div>
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Instructions Card -->
+            <div class="instructions-card">
+                <h3 class="instructions-title">⚠️ Important Instructions</h3>
+                <ul class="instructions-list">
+                    <li><strong>Download the template first</strong> to ensure correct format</li>
+                    <li>CSV must include: member_id, date, shares_credit, shares_debit, loans_credit, loans_debit, savings_credit, savings_debit, deposits_credit, deposits_debit, description</li>
+                    <li>Dates should be in format: YYYY-MM-DD (e.g., 2024-01-15)</li>
+                    <li>Member IDs must exist in the database (e.g., MEM-000, MEM-001)</li>
+                    <li>All amounts should be positive numbers (no negative values)</li>
+                    <li>Loans with loans_credit > 0 will automatically create loan records</li>
+                    <li>Loans with loans_debit > 0 will track loan payments</li>
+                    <li><strong>Backup your database before importing large datasets</strong></li>
+                </ul>
+            </div>
 
-                <!-- Import Results -->
-                <div id="importResults"></div>
+            <!-- Upload Card -->
+            <div class="upload-card">
+                <button class="btn-download" onclick="downloadTemplate()">
+                    <span>📥</span>
+                    <span>Download CSV Template</span>
+                </button>
+                
+                <div class="upload-zone" onclick="document.getElementById('csvFileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <h3 class="upload-title">Click to select CSV file or drag & drop</h3>
+                    <p class="upload-subtitle">Supported format: .csv only</p>
+                    <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <div class="file-info-title">
+                        <span>📄</span>
+                        <span>Selected File:</span>
+                    </div>
+                    <div id="fileName"></div>
+                </div>
+                
+                <button class="btn-upload" id="uploadBtn" onclick="uploadCSV()" disabled>
+                    🚀 Start Import
+                </button>
+            </div>
+
+            <!-- Import Results -->
+            <div id="importResults"></div>
+        </div>
     </div>
 
     <!-- Loading Overlay -->

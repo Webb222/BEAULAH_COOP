@@ -2,13 +2,13 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
+    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
+        ? 'https://web-production-e6c917c1.up.railway.app/api'  // Android app
         : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://127.0.0.1:8000/api'
-        : window.location.hostname.includes('onrender.com')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
+        ? 'http://127.0.0.1:8000/api'  // Web development
+        : window.location.hostname.includes('railway.app')
+        ? `https://${window.location.hostname}/api`  // Railway production
+        : window.location.origin + '/api';  // Other
 
 // ============================
 // Utility Functions
@@ -483,3 +483,61 @@ function updateNotificationBadge(count) {
         }
     }
 }
+
+
+// ============================
+// Mobile Menu Toggle
+// ============================
+function initializeMobileMenu() {
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    
+    if (!menuToggle || !sidebar || !sidebarOverlay) {
+        console.warn('Menu toggle elements not found');
+        return;
+    }
+    
+    // Toggle sidebar on button click
+    menuToggle.addEventListener('click', function(e) {
+        e.stopPropagation();
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+    });
+    
+    // Close sidebar when clicking overlay
+    sidebarOverlay.addEventListener('click', function() {
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+    
+    // Close sidebar when clicking a menu link on mobile
+    const sidebarLinks = sidebar.querySelectorAll('.sidebar-link');
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', function() {
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+    
+    // Close sidebar on window resize if desktop
+    window.addEventListener('resize', function() {
+        if (window.innerWidth > 1024) {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    });
+    
+    console.log('Mobile menu initialized successfully');
+}
+
+// Initialize mobile menu when DOM loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeMobileMenu();
+});

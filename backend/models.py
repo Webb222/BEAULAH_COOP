@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Boolean, Text, JSON
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Enum, Boolean, Text, JSON, Numeric
 from sqlalchemy.orm import relationship
+from sqlalchemy.dialects.postgresql import TIMESTAMP
+from decimal import Decimal
 import enum
 
 from database import Base
@@ -51,7 +53,7 @@ class User(Base):
     is_admin   = Column(Boolean, default=False, nullable=False)
     society    = Column(String,  nullable=True)  # Society/Group name
     phone_number = Column(String, nullable=True)  # User phone number
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     accounts     = relationship("Account",     back_populates="user", cascade="all, delete-orphan")
     transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
@@ -66,7 +68,7 @@ class Account(Base):
     id      = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     module  = Column(Enum(ModuleType), nullable=False)
-    balance = Column(Float, default=0.0, nullable=False)
+    balance = Column(Numeric(10, 2), default=0.0, nullable=False)  # Changed from Float to Numeric for precision
 
     user = relationship("User", back_populates="accounts")
 
@@ -78,10 +80,10 @@ class Transaction(Base):
     user_id       = Column(Integer, ForeignKey("users.id"), nullable=False)
     module        = Column(Enum(ModuleType), nullable=False)
     tx_type       = Column(Enum(TxType),    nullable=False)
-    amount        = Column(Float,  nullable=False)
+    amount        = Column(Numeric(10, 2), nullable=False)  # Changed from Float to Numeric for precision
     description   = Column(String, nullable=False)
-    balance_after = Column(Float,  nullable=False)
-    created_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    balance_after = Column(Numeric(10, 2), nullable=False)  # Changed from Float to Numeric for precision
+    created_at    = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="transactions")
 
@@ -99,22 +101,22 @@ class Loan(Base):
 
     id                = Column(Integer, primary_key=True, index=True)
     user_id           = Column(Integer, ForeignKey("users.id"), nullable=False)
-    principal         = Column(Float,  nullable=False)           # amount disbursed
-    interest_rate     = Column(Float,  nullable=False)           # % per month e.g. 5.0
-    tenure_months     = Column(Integer, nullable=False)          # repayment period
-    monthly_repayment = Column(Float,  nullable=False)           # computed installment
-    total_repayable   = Column(Float,  nullable=False)           # principal + interest
-    amount_repaid     = Column(Float,  default=0.0)              # running total paid
+    principal         = Column(Numeric(10, 2), nullable=False)           # amount disbursed
+    interest_rate     = Column(Numeric(5, 2), nullable=False)            # % per month e.g. 5.0
+    tenure_months     = Column(Integer, nullable=False)                  # repayment period
+    monthly_repayment = Column(Numeric(10, 2), nullable=False)           # computed installment
+    total_repayable   = Column(Numeric(10, 2), nullable=False)           # principal + interest
+    amount_repaid     = Column(Numeric(10, 2), default=0.0)              # running total paid
     purpose           = Column(String, nullable=False)
-    bank_name         = Column(String, nullable=True)            # disbursement bank
-    account_number    = Column(String, nullable=True)            # disbursement account
-    account_name      = Column(String, nullable=True)            # account holder name
-    phone_number      = Column(String, nullable=True)            # applicant phone number
-    guarantor_name    = Column(String, nullable=True)            # guarantor full name
-    guarantor_phone   = Column(String, nullable=True)            # guarantor phone number
+    bank_name         = Column(String, nullable=True)                    # disbursement bank
+    account_number    = Column(String, nullable=True)                    # disbursement account
+    account_name      = Column(String, nullable=True)                    # account holder name
+    phone_number      = Column(String, nullable=True)                    # applicant phone number
+    guarantor_name    = Column(String, nullable=True)                    # guarantor full name
+    guarantor_phone   = Column(String, nullable=True)                    # guarantor phone number
     status            = Column(Enum(LoanStatus), default=LoanStatus.active)
-    disbursed_at      = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    due_date          = Column(DateTime, nullable=True)
+    disbursed_at      = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
+    due_date          = Column(TIMESTAMP(timezone=True), nullable=True)
 
     user     = relationship("User",      back_populates="loans")
     payments = relationship("LoanPayment", back_populates="loan", cascade="all, delete-orphan")
@@ -127,9 +129,9 @@ class LoanPayment(Base):
     id         = Column(Integer, primary_key=True, index=True)
     loan_id    = Column(Integer, ForeignKey("loans.id"), nullable=False)
     user_id    = Column(Integer, ForeignKey("users.id"), nullable=False)
-    amount     = Column(Float,  nullable=False)
+    amount     = Column(Numeric(10, 2), nullable=False)  # Changed from Float to Numeric for precision
     note       = Column(String, default="")
-    paid_at    = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    paid_at    = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     loan = relationship("Loan", back_populates="payments")
  
@@ -143,15 +145,15 @@ class WithdrawalRequest(Base):
     id             = Column(Integer, primary_key=True, index=True)
     user_id        = Column(Integer, ForeignKey("users.id"), nullable=False)
     module         = Column(Enum(ModuleType), nullable=False)
-    amount         = Column(Float, nullable=False)
+    amount         = Column(Numeric(10, 2), nullable=False)  # Changed from Float to Numeric for precision
     bank_name      = Column(String, nullable=False)
     account_number = Column(String, nullable=False)
     account_name   = Column(String, nullable=False)
     phone_number   = Column(String, nullable=True)  # applicant phone number
     reason         = Column(String, default="")
     status         = Column(Enum(WithdrawalStatus), default=WithdrawalStatus.pending)
-    requested_at   = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    processed_at   = Column(DateTime, nullable=True)
+    requested_at   = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
+    processed_at   = Column(TIMESTAMP(timezone=True), nullable=True)
     processed_by   = Column(String, nullable=True)  # admin email who processed it
 
     user = relationship("User", backref="withdrawal_requests")
@@ -169,7 +171,7 @@ class Notification(Base):
     priority  = Column(Enum(NotificationPriority), default=NotificationPriority.normal)
     is_read   = Column(Boolean, default=False)
     data      = Column(JSON, nullable=True)  # Additional data as JSON
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="notifications")
 

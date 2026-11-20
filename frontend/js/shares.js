@@ -2,9 +2,9 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname.includes('onrender.com')
+    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
+        ? 'https://web-production-e6c917c1.up.railway.app/api'
+        : window.location.hostname.includes('railway.app')
         ? `https://${window.location.hostname}/api`
         : window.location.origin + '/api';
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';
@@ -161,6 +161,13 @@ function updateBalance(balanceData) {
 
 function updateTransactionTable(transactions) {
     const tbody = document.getElementById('transactionTableBody');
+    const countBadge = document.getElementById('transactionCount');
+    
+    // Update count badge
+    if (countBadge) {
+        const count = transactions ? transactions.length : 0;
+        countBadge.textContent = count === 1 ? '1 transaction' : `${count} transactions`;
+    }
     
     if (!transactions || transactions.length === 0) {
         tbody.innerHTML = '<tr><td colspan="5" class="no-data">No transactions yet</td></tr>';
@@ -197,6 +204,7 @@ function initializePaystack(amount, email, onSuccess) {
         currency: 'NGN',
         ref: 'SHARES_' + Math.floor((Math.random() * 1000000000) + 1),
         callback: function(response) {
+            showLoading(); // Show loading during verification
             onSuccess(response.reference);
         },
         onClose: function() {
@@ -205,6 +213,8 @@ function initializePaystack(amount, email, onSuccess) {
         }
     });
     
+    // Hide loading before opening iframe so it doesn't block Paystack
+    hideLoading();
     handler.openIframe();
 }
 

@@ -1,11 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// ADMIN MEMBERS PAGE - Transaction Card Management
+// ADMIN MEMBERS PAGE - Societies and Members Management
 // ══════════════════════════════════════════════════════════════════════════════
 
 // API_BASE_URL is loaded from config.js
-let currentMemberId = null;
-let currentMemberData = null;
+
 let allMembers = [];
+let currentSociety = '';
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
@@ -30,11 +30,13 @@ function getAuthHeaders() {
 // ── Loading State ─────────────────────────────────────────────────────────────
 
 function showLoading() {
-    document.getElementById('loadingOverlay').classList.add('active');
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.classList.add('active');
 }
 
 function hideLoading() {
-    document.getElementById('loadingOverlay').classList.remove('active');
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.classList.remove('active');
 }
 
 // ── Helper Functions ──────────────────────────────────────────────────────────
@@ -43,15 +45,17 @@ function formatCurrency(amount) {
     return new Intl.NumberFormat('en-NG', {
         style: 'currency',
         currency: 'NGN',
-        minimumFractionDigits: 2
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
     }).format(amount || 0);
 }
 
-// ── Load Members ──────────────────────────────────────────────────────────────
+// ── Load All Members and Render Societies ────────────────────────────────────
 
 async function loadAllMembers() {
     try {
         showLoading();
+        
         const response = await fetch(`${API_BASE_URL}/admin/users`, {
             headers: getAuthHeaders()
         });
@@ -62,60 +66,172 @@ async function loadAllMembers() {
             return;
         }
         
-        if (!response.ok) throw new Error('Failed to load members');
+        if (!response.ok) {
+            throw new Error('Failed to load members');
+        }
         
         allMembers = await response.json();
-        renderMembersTable(allMembers);
+        renderSocieties();
         
     } catch (error) {
         console.error('Error loading members:', error);
-        alert('Failed to load members');
+        const grid = document.getElementById('societiesGrid');
+        if (grid) {
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                    <div style="font-size: 4rem; margin-bottom: var(--space-4); opacity: 0.5;">❌</div>
+                    <p>Failed to load members</p>
+                    <button onclick="loadAllMembers()" style="margin-top: 1rem;" class="btn-view">Retry</button>
+                </div>
+            `;
+        }
     } finally {
         hideLoading();
     }
 }
 
-function renderMembersTable(members) {
-    const tbody = document.getElementById('membersTableBody');
+// ── Render Societies Grid ─────────────────────────────────────────────────────
+
+function renderSocieties() {
+    const grid = document.getElementById('societiesGrid');
+    if (!grid) return;
     
-    if (!members || members.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">No members found</td></tr>';
+    // Group members by society
+    const groups = {};
+    
+    // Initialize from SOCIETIES array (if available)
+    if (typeof SOCIETIES !== 'undefined') {
+        SOCIETIES.forEach(s => groups[s] = []);
+    }
+    
+    // Group users
+    allMembers.forEach(user => {
+        const society = user.society || 'Unassigned';
+        if (!groups[society]) groups[society] = [];
+        groups[society].push(user);
+    });
+    
+    const societies = Object.keys(groups).sort();
+    
+    if (societies.length === 0) {
+        grid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                <div style="font-size: 4rem; margin-bottom: var(--space-4); opacity: 0.5;">🏛️</div>
+                <p>No societies found</p>
+            </div>
+        `;
         return;
     }
     
-    tbody.innerHTML = members.map(member => `
-        <tr>
-            <td><strong>${member.member_id}</strong></td>
-            <td>${member.full_name}</td>
-            <td>${member.email}</td>
-            <td>${member.society || 'Unassigned'}</td>
-            <td>${formatCurrency(member.balances?.shares || 0)}</td>
-            <td>${formatCurrency(member.balances?.loans || 0)}</td>
-            <td>${formatCurrency(member.balances?.savings || 0)}</td>
-            <td>${formatCurrency(member.balances?.deposits || 0)}</td>
-            <td>
-                <button class="btn-view" onclick="openMemberDetail(${member.id})">View Card</button>
-            </td>
-        </tr>
+    grid.innerHTML = societies.map(society => `
+        <div class="society-card" onclick="viewSociety('${society.replace(/'/g, "\\'")}')">
+            <div class="society-name">🏛️ ${society}</div>
+            <div class="society-count">${groups[society].length} members</div>
+        </div>
     `).join('');
+    
+    // Setup search
+    const searchInput = document.getElementById('societySearch');
+    if (searchInput) {
+        searchInput.oninput = (e) => {
+            const search = e.target.value.toLowerCase();
+            document.querySelectorAll('.society-card').forEach(card => {
+                const name = card.querySelector('.society-name').textContent.toLowerCase();
+                card.style.display = name.includes(search) ? '' : 'none';
+            });
+        };
+    }
 }
 
-// ── Search Members ────────────────────────────────────────────────────────────
+// ── View Society Members ──────────────────────────────────────────────────────
 
-document.getElementById('memberSearch').addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase();
-    const filtered = allMembers.filter(m => 
-        m.full_name.toLowerCase().includes(query) ||
-        m.email.toLowerCase().includes(query) ||
-        m.member_id.toLowerCase().includes(query) ||
-        (m.society && m.society.toLowerCase().includes(query))
-    );
-    renderMembersTable(filtered);
-});
+function viewSociety(society) {
+    currentSociety = society;
+    const members = allMembers.filter(u => (u.society || 'Unassigned') === society);
+    
+    // Update page title
+    document.getElementById('pageTitle').textContent = society;
+    document.getElementById('pageSubtitle').textContent = `${members.length} members in this society`;
+    
+    // Render members table
+    const tbody = document.getElementById('membersBody');
+    if (!tbody) return;
+    
+    if (members.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                    <div style="font-size: 3rem; margin-bottom: var(--space-3); opacity: 0.5;">👥</div>
+                    <p>No members in this society yet</p>
+                </td>
+            </tr>
+        `;
+    } else {
+        tbody.innerHTML = members.map(m => {
+            // Helper to get balance from different structures
+            const getBalance = (module) => {
+                if (m.accounts && Array.isArray(m.accounts)) {
+                    const account = m.accounts.find(a => a.module === module);
+                    if (account) return account.balance || 0;
+                }
+                if (m.balances && m.balances[module] !== undefined) {
+                    return m.balances[module];
+                }
+                return 0;
+            };
+            
+            return `
+                <tr>
+                    <td>
+                        <div class="member-name">${m.full_name}</div>
+                        <div class="member-id">${m.member_id}</div>
+                    </td>
+                    <td>${m.email}</td>
+                    <td><span class="balance-amount">${formatCurrency(getBalance('shares'))}</span></td>
+                    <td><span class="balance-amount">${formatCurrency(getBalance('savings'))}</span></td>
+                    <td><span class="balance-amount">${formatCurrency(getBalance('loans'))}</span></td>
+                    <td><span class="balance-amount">${formatCurrency(getBalance('deposits'))}</span></td>
+                    <td>
+                        <button class="btn-view" onclick="viewMemberCard(${m.id})">View Card</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+    
+    // Show members view, hide societies view
+    document.getElementById('societiesView').style.display = 'none';
+    document.getElementById('membersView').style.display = 'block';
+    
+    // Setup member search
+    const searchInput = document.getElementById('memberSearch');
+    if (searchInput) {
+        searchInput.oninput = (e) => {
+            const search = e.target.value.toLowerCase();
+            document.querySelectorAll('#membersBody tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        };
+    }
+}
 
-// ── Open Member Transaction Card ──────────────────────────────────────────────
+// ── Show Societies View ───────────────────────────────────────────────────────
 
-async function openMemberDetail(memberId) {
+function showSocieties() {
+    document.getElementById('pageTitle').textContent = 'Members by Society';
+    document.getElementById('pageSubtitle').textContent = 'View and manage cooperative members';
+    
+    document.getElementById('societiesView').style.display = 'block';
+    document.getElementById('membersView').style.display = 'none';
+}
+
+// ── View Member Transaction Card ──────────────────────────────────────────────
+
+let currentMemberId = null;
+let currentMemberData = null;
+
+async function viewMemberCard(memberId) {
     try {
         showLoading();
         currentMemberId = memberId;
@@ -170,8 +286,6 @@ function renderTransactionCard(transactions) {
             year: 'numeric'
         });
         
-        console.log(`Transaction ${tx.id}: ${tx.module} ${tx.tx_type} ${tx.amount} - Date: ${dateKey}`);
-        
         if (!grouped[dateKey]) {
             grouped[dateKey] = {
                 date: dateKey,
@@ -191,38 +305,42 @@ function renderTransactionCard(transactions) {
         if (tx.module === 'shares') {
             if (tx.tx_type === 'credit') sessionData.shares.credit += tx.amount;
             else sessionData.shares.debit += tx.amount;
-            // For shares balance, we need the FINAL balance (from most recent transaction)
-            // Will be set after sorting transactions by time
         } else if (tx.module === 'loans') {
             if (tx.tx_type === 'credit') sessionData.loans.credit += tx.amount;
             else sessionData.loans.debit += tx.amount;
-            // Loans: Don't use balance_after, will calculate as Credit - Debit
         } else if (tx.module === 'savings') {
             if (tx.tx_type === 'credit') sessionData.savings.credit += tx.amount;
             else sessionData.savings.debit += tx.amount;
-            // Savings: Don't use balance_after, will calculate as Credit - Debit
         } else if (tx.module === 'deposits') {
             if (tx.tx_type === 'credit') sessionData.deposits.credit += tx.amount;
             else sessionData.deposits.debit += tx.amount;
-            // Deposits: Don't use balance_after, will calculate as Credit - Debit
         }
     });
     
-    // For each grouped date, set shares balance from the MOST RECENT transaction
+    // Set balance_after from most recent transaction per date
+    // Shares and Loans show cumulative balance
+    // Savings and Deposits show daily net (credit - debit)
     Object.values(grouped).forEach(sessionData => {
-        // Sort transactions by created_at to find the most recent
         const sortedTxs = sessionData.transactions.sort((a, b) => 
-            new Date(b.created_at) - new Date(a.created_at)
+            new Date(a.created_at) - new Date(b.created_at)
         );
         
-        // Find the most recent shares transaction to get final balance
-        const latestSharesTx = sortedTxs.find(tx => tx.module === 'shares');
-        if (latestSharesTx) {
+        // Shares balance (cumulative)
+        const sharesTxs = sortedTxs.filter(tx => tx.module === 'shares');
+        if (sharesTxs.length > 0) {
+            const latestSharesTx = sharesTxs[sharesTxs.length - 1];
             sessionData.shares.balance = latestSharesTx.balance_after;
+        }
+        
+        // Loans balance (cumulative)
+        const loansTxs = sortedTxs.filter(tx => tx.module === 'loans');
+        if (loansTxs.length > 0) {
+            const latestLoansTx = loansTxs[loansTxs.length - 1];
+            sessionData.loans.balance = latestLoansTx.balance_after;
         }
     });
     
-    // Convert to array and sort by most recent first
+    // Sort by most recent first
     const groupedData = Object.values(grouped).sort((a, b) => {
         const dateA = new Date(a.transactions[0].created_at);
         const dateB = new Date(b.transactions[0].created_at);
@@ -230,44 +348,43 @@ function renderTransactionCard(transactions) {
     });
     
     // Render rows
-    const rows = groupedData.map((sessionData, index) => {
+    tbody.innerHTML = groupedData.map((sessionData, index) => {
         const txIds = sessionData.transactions.map(t => t.id).join(',');
-        
-        console.log(`Row ${index + 1} (${sessionData.date}): Transaction IDs: ${txIds}`);
-        console.log(`  - Transactions count: ${sessionData.transactions.length}`);
-        
-        // Calculate net balance for non-shares modules (Credit - Debit for that day only)
-        const loansNet = sessionData.loans.credit - sessionData.loans.debit;
         const savingsNet = sessionData.savings.credit - sessionData.savings.debit;
         const depositsNet = sessionData.deposits.credit - sessionData.deposits.debit;
         
         return `
             <tr id="tx-row-${txIds}" data-tx-ids="${txIds}" data-date="${sessionData.date}">
                 <td>${index + 1}</td>
-                <td>${sessionData.date}<br><small style="color: var(--gray-500);">${sessionData.time}</small></td>
-                <td class="credit-col" data-field="shares-credit">${sessionData.shares.credit > 0 ? formatCurrency(sessionData.shares.credit) : '-'}</td>
-                <td class="debit-col" data-field="shares-debit">${sessionData.shares.debit > 0 ? formatCurrency(sessionData.shares.debit) : '-'}</td>
-                <td class="balance-col" data-field="shares-balance">${sessionData.shares.balance > 0 ? formatCurrency(sessionData.shares.balance) : '-'}</td>
-                <td class="credit-col" data-field="loans-credit">${sessionData.loans.credit > 0 ? formatCurrency(sessionData.loans.credit) : '-'}</td>
-                <td class="debit-col" data-field="loans-debit">${sessionData.loans.debit > 0 ? formatCurrency(sessionData.loans.debit) : '-'}</td>
-                <td class="balance-col" data-field="loans-balance">${loansNet !== 0 ? formatCurrency(Math.abs(loansNet)) : '-'}</td>
-                <td class="credit-col" data-field="savings-credit">${sessionData.savings.credit > 0 ? formatCurrency(sessionData.savings.credit) : '-'}</td>
-                <td class="debit-col" data-field="savings-debit">${sessionData.savings.debit > 0 ? formatCurrency(sessionData.savings.debit) : '-'}</td>
-                <td class="balance-col" data-field="savings-balance">${savingsNet !== 0 ? formatCurrency(Math.abs(savingsNet)) : '-'}</td>
-                <td class="credit-col" data-field="deposits-credit">${sessionData.deposits.credit > 0 ? formatCurrency(sessionData.deposits.credit) : '-'}</td>
-                <td class="debit-col" data-field="deposits-debit">${sessionData.deposits.debit > 0 ? formatCurrency(sessionData.deposits.debit) : '-'}</td>
-                <td class="balance-col" data-field="deposits-balance">${depositsNet !== 0 ? formatCurrency(Math.abs(depositsNet)) : '-'}</td>
+                <td>${sessionData.date}<br><small style="color: #6b7280;">${sessionData.time}</small></td>
+                <td class="credit-col">${sessionData.shares.credit > 0 ? formatCurrency(sessionData.shares.credit) : '-'}</td>
+                <td class="debit-col">${sessionData.shares.debit > 0 ? formatCurrency(sessionData.shares.debit) : '-'}</td>
+                <td class="balance-col">${sessionData.shares.balance > 0 ? formatCurrency(sessionData.shares.balance) : '-'}</td>
+                <td class="credit-col">${sessionData.loans.credit > 0 ? formatCurrency(sessionData.loans.credit) : '-'}</td>
+                <td class="debit-col">${sessionData.loans.debit > 0 ? formatCurrency(sessionData.loans.debit) : '-'}</td>
+                <td class="balance-col">${sessionData.loans.balance > 0 ? formatCurrency(sessionData.loans.balance) : '-'}</td>
+                <td class="credit-col">${sessionData.savings.credit > 0 ? formatCurrency(sessionData.savings.credit) : '-'}</td>
+                <td class="debit-col">${sessionData.savings.debit > 0 ? formatCurrency(sessionData.savings.debit) : '-'}</td>
+                <td class="balance-col">${savingsNet !== 0 ? formatCurrency(Math.abs(savingsNet)) : '-'}</td>
+                <td class="credit-col">${sessionData.deposits.credit > 0 ? formatCurrency(sessionData.deposits.credit) : '-'}</td>
+                <td class="debit-col">${sessionData.deposits.debit > 0 ? formatCurrency(sessionData.deposits.debit) : '-'}</td>
+                <td class="balance-col">${depositsNet !== 0 ? formatCurrency(Math.abs(depositsNet)) : '-'}</td>
                 <td>
-                    <button class="btn-edit-tx" onclick="enableRowEditing('${txIds}')" title="Edit this day's transactions">✏️</button>
+                    <button class="btn-edit-tx" data-tx-ids="${txIds}" title="Edit this day's transactions">✏️</button>
                 </td>
             </tr>
         `;
     }).join('');
     
-    tbody.innerHTML = rows;
+    // Add event delegation for edit buttons
+    tbody.querySelectorAll('.btn-edit-tx').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const txIds = this.getAttribute('data-tx-ids');
+            editMeetingDay(txIds);
+        });
+    });
 }
-
-// ── Close Modal ───────────────────────────────────────────────────────────────
 
 function closeMemberModal() {
     document.getElementById('memberModal').classList.remove('active');
@@ -293,24 +410,24 @@ function addNewMeetingDay() {
     const tempId = `new-${Date.now()}`;
     
     const newRow = `
-        <tr id="tx-row-${tempId}" data-tx-ids="${tempId}" data-date="${today}" class="editing new-row">
-            <td>NEW</td>
+        <tr id="tx-row-${tempId}" data-tx-ids="${tempId}" data-date="${today}" class="editing new-row" style="background: #f0fdf4;">
+            <td style="font-weight: 700; color: #10b981;">NEW</td>
             <td>${today}</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-credit"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-debit"></td>
+            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-credit"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-debit"></td>
+            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-credit"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-debit"></td>
+            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-credit"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-debit"></td>
+            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
             <td>
-                <button class="btn-save-tx" onclick="saveNewMeetingDay('${tempId}')" title="Save">💾</button>
-                <button class="btn-cancel-tx" onclick="cancelNewMeetingDay('${tempId}')" title="Cancel">✖️</button>
+                <button onclick="saveNewMeetingDay('${tempId}')" title="Save" style="background: #10b981; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer; margin-right: 4px;">💾</button>
+                <button onclick="cancelNewMeetingDay('${tempId}')" title="Cancel" style="background: #ef4444; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer;">✖️</button>
             </td>
         </tr>
     `;
@@ -361,7 +478,9 @@ async function saveNewMeetingDay(tempId) {
             if (!response.ok) throw new Error('Failed to create transaction');
         }
         
-        await openMemberDetail(currentMemberId);
+        // Reload member details to show updated data
+        await viewMemberCard(currentMemberId);
+        alert('✅ New meeting day added successfully!');
         
     } catch (error) {
         console.error('Error saving transactions:', error);
@@ -378,278 +497,168 @@ function cancelNewMeetingDay(tempId) {
     }
 }
 
-// ── Edit Row ──────────────────────────────────────────────────────────────────
+// ── Edit Existing Meeting Day ─────────────────────────────────────────────────
 
-function enableRowEditing(txIdsStr) {
-    const row = document.getElementById(`tx-row-${txIdsStr}`);
+function editMeetingDay(txIds) {
+    const row = document.getElementById(`tx-row-${txIds}`);
     if (!row) return;
     
+    // Check if already editing
+    if (row.classList.contains('editing')) {
+        alert('This row is already being edited');
+        return;
+    }
+    
+    // Get current values from the row
+    const cells = row.querySelectorAll('td');
+    const date = row.getAttribute('data-date');
+    
+    // Parse current values (skip first two cells: #, Date)
+    const sharesCr = parseFloat(cells[2].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const sharesDb = parseFloat(cells[3].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const loansCr = parseFloat(cells[5].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const loansDb = parseFloat(cells[6].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const savingsCr = parseFloat(cells[8].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const savingsDb = parseFloat(cells[9].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const depositsCr = parseFloat(cells[11].textContent.replace(/[^0-9.]/g, '')) || 0;
+    const depositsDb = parseFloat(cells[12].textContent.replace(/[^0-9.]/g, '')) || 0;
+    
+    // Store original HTML for cancel
+    row.setAttribute('data-original-html', row.innerHTML);
+    
+    // Convert to editable row
     row.classList.add('editing');
+    row.style.background = '#fef3c7';
     
-    // Store original transaction data for balance calculation
-    const txIds = txIdsStr.split(',');
-    row.setAttribute('data-editing-tx-ids', txIdsStr);
-    
-    const cells = row.querySelectorAll('td[data-field]');
-    cells.forEach(cell => {
-        const field = cell.getAttribute('data-field');
-        const currentValue = cell.textContent.trim();
-        const isBalanceField = field.includes('-balance');
-        
-        let numValue = '';
-        if (currentValue !== '-') {
-            numValue = currentValue.replace('₦', '').replace(/,/g, '');
-        }
-        
-        if (isBalanceField) {
-            // Balance fields show calculated value, readonly but updated by inputs
-            cell.setAttribute('data-original-balance', numValue);
-            cell.innerHTML = `<span class="calculated-balance" data-module="${field.split('-')[0]}">₦0.00</span>`;
-        } else {
-            cell.innerHTML = `<input type="number" class="editable-input" 
-                value="${numValue}" 
-                step="0.01" 
-                min="0"
-                data-field="${field}"
-                oninput="updateBalancesLive()"
-                placeholder="0.00">`;
-        }
-    });
-    
-    const actionCell = row.querySelector('td:last-child');
-    actionCell.innerHTML = `
-        <button class="btn-save-tx" onclick="saveRowEditing('${txIdsStr}')">💾</button>
-        <button class="btn-cancel-tx" onclick="cancelRowEditing()">✖️</button>
+    row.innerHTML = `
+        <td style="font-weight: 700; color: #f59e0b;">EDIT</td>
+        <td>${date}</td>
+        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${sharesCr}" data-field="shares-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${sharesDb}" data-field="shares-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="balance-col">-</td>
+        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${loansCr}" data-field="loans-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${loansDb}" data-field="loans-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="balance-col">-</td>
+        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${savingsCr}" data-field="savings-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${savingsDb}" data-field="savings-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="balance-col">-</td>
+        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${depositsCr}" data-field="deposits-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${depositsDb}" data-field="deposits-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="balance-col">-</td>
+        <td>
+            <button onclick="saveMeetingDayEdit('${txIds}')" title="Save" style="background: #10b981; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer; margin-right: 4px;">💾</button>
+            <button onclick="cancelMeetingDayEdit('${txIds}')" title="Cancel" style="background: #ef4444; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer;">✖️</button>
+        </td>
     `;
     
-    // Initial balance calculation
-    updateBalancesLive();
+    // Focus first input
+    row.querySelector('input').focus();
 }
 
-function updateBalancesLive() {
-    const editingRow = document.querySelector('tr.editing');
-    if (!editingRow) return;
+async function saveMeetingDayEdit(txIds) {
+    const row = document.getElementById(`tx-row-${txIds}`);
+    if (!row) return;
     
-    const modules = ['shares', 'loans', 'savings', 'deposits'];
+    const inputs = row.querySelectorAll('input[type="number"]');
+    const [sharesCr, sharesDb, loansCr, loansDb, savingsCr, savingsDb, depositsCr, depositsDb] = 
+        Array.from(inputs).map(input => parseFloat(input.value) || 0);
     
-    modules.forEach(module => {
-        const creditInput = editingRow.querySelector(`input[data-field="${module}-credit"]`);
-        const debitInput = editingRow.querySelector(`input[data-field="${module}-debit"]`);
-        const balanceSpan = editingRow.querySelector(`.calculated-balance[data-module="${module}"]`);
-        
-        if (creditInput && debitInput && balanceSpan) {
-            const credit = parseFloat(creditInput.value) || 0;
-            const debit = parseFloat(debitInput.value) || 0;
-            
-            let newBalance = 0;
-            
-            if (module === 'shares') {
-                // SHARES: Cumulative balance (previousBalance + credit - debit)
-                let previousBalance = 0;
-                if (currentMemberData && currentMemberData.balances) {
-                    previousBalance = currentMemberData.balances[module] || 0;
-                }
-                newBalance = previousBalance + credit - debit;
-            } else {
-                // LOANS, SAVINGS, DEPOSITS: Net for this day only (credit - debit)
-                newBalance = credit - debit;
-            }
-            
-            balanceSpan.textContent = formatCurrency(Math.abs(newBalance));
-            balanceSpan.style.color = newBalance < 0 ? '#ef4444' : 'inherit';
-        }
-    });
-}
-
-function cancelRowEditing() {
-    openMemberDetail(currentMemberId);
-}
-
-async function saveRowEditing(txIdsStr) {
-    const row = document.getElementById(`tx-row-${txIdsStr}`);
-    if (!row) {
-        alert('Row not found');
-        return;
-    }
-    
-    const txIds = txIdsStr.split(',').map(id => parseInt(id));
-    const originalDate = row.getAttribute('data-date'); // Get the original date for this row
-    
-    console.log('=== SAVE ROW EDITING ===');
-    console.log('Transaction IDs to delete:', txIds);
-    console.log('Original date:', originalDate);
-    
-    // Parse the original date to ISO format for backend
-    // originalDate format: "16 Sept 2026"
-    let originalDateISO = null;
-    try {
-        const dateParts = originalDate.split(' ');
-        const day = dateParts[0];
-        const monthStr = dateParts[1];
-        const year = dateParts[2];
-        
-        const months = {
-            'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
-            'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
-            'Sep': '09', 'Sept': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
-        };
-        
-        const month = months[monthStr];
-        if (month && day && year) {
-            originalDateISO = `${year}-${month}-${day.padStart(2, '0')}T12:00:00Z`;
-            console.log('Parsed ISO date:', originalDateISO);
-        }
-    } catch (err) {
-        console.warn('Could not parse original date, will use current time:', err);
-    }
-    
-    // Get NEW values from input fields
-    const newValues = {
-        shares: { credit: 0, debit: 0 },
-        loans: { credit: 0, debit: 0 },
-        savings: { credit: 0, debit: 0 },
-        deposits: { credit: 0, debit: 0 }
-    };
-    
-    const inputs = row.querySelectorAll('.editable-input');
-    inputs.forEach(input => {
-        const field = input.getAttribute('data-field');
-        const value = parseFloat(input.value) || 0;
-        
-        if (field) {
-            const [module, type] = field.split('-');
-            if (newValues[module] && (type === 'credit' || type === 'debit')) {
-                newValues[module][type] = value;
-            }
-        }
-    });
-    
-    // Check if at least one transaction has data
-    let hasAnyTransaction = false;
-    for (const module in newValues) {
-        if (newValues[module].credit > 0 || newValues[module].debit > 0) {
-            hasAnyTransaction = true;
-            break;
-        }
-    }
-    
-    if (!hasAnyTransaction) {
-        alert('Please enter at least one transaction amount');
-        return;
-    }
-    
-    if (!confirm('Save changes to this transaction row?\n\nThis will update the transactions and recalculate balances.')) {
-        return;
-    }
+    // Get original transaction IDs
+    const originalTxIds = txIds.split(',').map(id => parseInt(id));
     
     try {
         showLoading();
         
-        console.log('Starting save process...');
-        console.log('Transaction IDs to delete:', txIds);
-        console.log('New values:', newValues);
-        
-        // Step 1: Delete ALL old transactions for this row
-        for (const txId of txIds) {
-            console.log(`Deleting transaction ${txId}...`);
+        // Step 1: Delete old transactions for this meeting day
+        for (const txId of originalTxIds) {
             const deleteResponse = await fetch(`${API_BASE_URL}/admin/transactions/${txId}`, {
                 method: 'DELETE',
                 headers: getAuthHeaders()
             });
             
             if (!deleteResponse.ok) {
-                const errorData = await deleteResponse.json();
-                console.error('Delete failed:', errorData);
-                throw new Error(`Failed to delete transaction ${txId}: ${errorData.detail || 'Unknown error'}`);
-            }
-            
-            const deleteResult = await deleteResponse.json();
-            console.log(`Transaction ${txId} deleted. New balance:`, deleteResult.new_balance);
-        }
-        
-        console.log('All old transactions deleted successfully');
-        
-        // Step 2: Create NEW transactions with edited values
-        const createdTransactions = [];
-        
-        for (const [module, amounts] of Object.entries(newValues)) {
-            // Create credit transaction if amount > 0
-            if (amounts.credit > 0) {
-                console.log(`Creating ${module} credit transaction: ₦${amounts.credit}`);
-                
-                const creditResponse = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({
-                        user_id: currentMemberId,
-                        module: module,
-                        tx_type: 'credit',
-                        amount: amounts.credit,
-                        description: `${module.charAt(0).toUpperCase() + module.slice(1)} credit - Updated by admin`,
-                        created_at: originalDateISO  // Preserve original transaction date
-                    })
-                });
-                
-                if (!creditResponse.ok) {
-                    const errorData = await creditResponse.json();
-                    console.error('Credit creation failed:', errorData);
-                    throw new Error(`Failed to create ${module} credit: ${errorData.detail || 'Unknown error'}`);
-                }
-                
-                const creditResult = await creditResponse.json();
-                console.log(`${module} credit created. New balance:`, creditResult.new_balance);
-                createdTransactions.push(creditResult);
-            }
-            
-            // Create debit transaction if amount > 0
-            if (amounts.debit > 0) {
-                console.log(`Creating ${module} debit transaction: ₦${amounts.debit}`);
-                
-                const debitResponse = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
-                    method: 'POST',
-                    headers: getAuthHeaders(),
-                    body: JSON.stringify({
-                        user_id: currentMemberId,
-                        module: module,
-                        tx_type: 'debit',
-                        amount: amounts.debit,
-                        description: `${module.charAt(0).toUpperCase() + module.slice(1)} debit - Updated by admin`,
-                        created_at: originalDateISO  // Preserve original transaction date
-                    })
-                });
-                
-                if (!debitResponse.ok) {
-                    const errorData = await debitResponse.json();
-                    console.error('Debit creation failed:', errorData);
-                    throw new Error(`Failed to create ${module} debit: ${errorData.detail || 'Unknown error'}`);
-                }
-                
-                const debitResult = await debitResponse.json();
-                console.log(`${module} debit created. New balance:`, debitResult.new_balance);
-                createdTransactions.push(debitResult);
+                console.warn(`Failed to delete transaction ${txId}`);
             }
         }
         
-        console.log('All new transactions created successfully:', createdTransactions);
+        // Step 2: Create new transactions with updated values
+        const transactions = [];
+        if (sharesCr > 0) transactions.push({ module: 'shares', tx_type: 'credit', amount: sharesCr });
+        if (sharesDb > 0) transactions.push({ module: 'shares', tx_type: 'debit', amount: sharesDb });
+        if (loansCr > 0) transactions.push({ module: 'loans', tx_type: 'credit', amount: loansCr });
+        if (loansDb > 0) transactions.push({ module: 'loans', tx_type: 'debit', amount: loansDb });
+        if (savingsCr > 0) transactions.push({ module: 'savings', tx_type: 'credit', amount: savingsCr });
+        if (savingsDb > 0) transactions.push({ module: 'savings', tx_type: 'debit', amount: savingsDb });
+        if (depositsCr > 0) transactions.push({ module: 'deposits', tx_type: 'credit', amount: depositsCr });
+        if (depositsDb > 0) transactions.push({ module: 'deposits', tx_type: 'debit', amount: depositsDb });
         
-        // Step 3: Reload the member detail to show updated card
-        await openMemberDetail(currentMemberId);
+        if (transactions.length === 0) {
+            alert('Please enter at least one transaction amount');
+            return;
+        }
         
-        alert('✅ Changes saved successfully!');
+        const date = row.getAttribute('data-date');
+        for (const tx of transactions) {
+            const response = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({
+                    user_id: currentMemberId,
+                    module: tx.module,
+                    tx_type: tx.tx_type,
+                    amount: tx.amount,
+                    description: `Meeting transaction - ${date} (edited)`
+                })
+            });
+            
+            if (!response.ok) throw new Error('Failed to create transaction');
+        }
+        
+        // Reload member details to show updated data
+        await viewMemberCard(currentMemberId);
+        alert('✅ Meeting day updated successfully!');
         
     } catch (error) {
-        console.error('Error saving transaction edits:', error);
-        alert(`❌ Failed to save changes:\n\n${error.message}\n\nPlease try again or contact support.`);
-        
-        // Reload to show current state
-        await openMemberDetail(currentMemberId);
+        console.error('Error updating transactions:', error);
+        alert('Failed to update transactions');
+        // Restore original HTML on error
+        const originalHtml = row.getAttribute('data-original-html');
+        if (originalHtml) {
+            row.innerHTML = originalHtml;
+            row.classList.remove('editing');
+            row.style.background = '';
+        }
     } finally {
         hideLoading();
     }
 }
 
+function cancelMeetingDayEdit(txIds) {
+    const row = document.getElementById(`tx-row-${txIds}`);
+    if (!row) return;
+    
+    if (confirm('Cancel editing? All changes will be lost.')) {
+        const originalHtml = row.getAttribute('data-original-html');
+        if (originalHtml) {
+            row.innerHTML = originalHtml;
+            row.classList.remove('editing');
+            row.style.background = '';
+            row.removeAttribute('data-original-html');
+        }
+    }
+}
+
 // ── Initialize ────────────────────────────────────────────────────────────────
 
-if (checkAuth()) {
-    loadAllMembers();
+async function initPage() {
+    if (!checkAuth()) return;
+    
+    await loadAllMembers();
+}
+
+// Start when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+} else {
+    initPage();
 }

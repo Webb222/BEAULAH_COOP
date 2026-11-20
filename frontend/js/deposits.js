@@ -2,9 +2,9 @@
 // Configuration
 // ============================
 const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname.includes('onrender.com')
+    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
+        ? 'https://web-production-e6c917c1.up.railway.app/api'
+        : window.location.hostname.includes('railway.app')
         ? `https://${window.location.hostname}/api`
         : window.location.origin + '/api';
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';
@@ -337,6 +337,166 @@ window.handleCancelWithdrawal = async function(requestId) {
     }
 };
 
+// ── Handle Withdrawal Request ─────────────────────────────────────────────────
+function handleWithdrawalSubmit(event) {
+    event.preventDefault();
+
+    const amount = parseFloat(document.getElementById('withdrawAmount').value);
+    const bank_name = document.getElementById('withdrawBankName').value.trim();
+    const account_number = document.getElementById('withdrawAccountNumber').value.trim();
+    const account_name = document.getElementById('withdrawAccountName').value.trim();
+    const phone_number = document.getElementById('withdrawPhoneNumber').value.trim();
+    const reason = document.getElementById('withdrawReason').value.trim() || 'Withdrawal request';
+
+    // Validation
+    if (!amount || amount <= 0) {
+        alert('Please enter a valid amount');
+        return;
+    }
+
+    if (!bank_name || !account_number || !account_name || !phone_number) {
+        alert('Please fill in all required fields');
+        return;
+    }
+
+    if (account_number.length !== 10 || !/^\d+$/.test(account_number)) {
+        alert('Account number must be exactly 10 digits');
+        return;
+    }
+
+    if (phone_number.length !== 11 || !/^\d+$/.test(phone_number)) {
+        alert('Phone number must be exactly 11 digits');
+        return;
+    }
+
+    showLoading();
+
+    // Submit withdrawal request
+    fetch(`${API_BASE_URL}/withdrawals/request`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${getAuthToken()}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            module: MODULE,
+            amount: amount,
+            bank_name: bank_name,
+            account_number: account_number,
+            account_name: account_name,
+            phone_number: phone_number,
+            reason: reason
+        })
+    })
+    .then(async response => {
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.detail || 'Failed to submit withdrawal request');
+        }
+        
+        return data;
+    })
+    .then(async () => {
+        hideLoading();
+        closeModal('withdrawModal');
+        document.getElementById('withdrawForm').reset();
+        alert('Withdrawal request submitted successfully! It will be reviewed by an admin.');
+        
+        // Reload data
+        const balance = await fetchBalance();
+        const transactions = await fetchTransactions();
+        await loadWithdrawalRequests();
+        
+        if (balance) updateBalance(balance);
+        if (transactions) updateTransactionTable(transactions);
+    })
+    .catch(error => {
+        hideLoading();
+        console.error('Error submitting withdrawal request:', error);
+        alert('Error: ' + error.message);
+    });
+}
+
+// ── Load Withdrawal Requests ──────────────────────────────────────────────────
+async function loadWithdrawalRequests() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/withdrawals?module=${MODULE}`, {
+            headers: {
+                'Authorization': `Bearer ${getAuthToken()}`
+            }
+        });
+
+        if (!response.ok) return;
+
+        const requests = await response.json();
+        renderWithdrawalRequests(requests);
+    } catch (error) {
+        console.error('Error loading withdrawal requests:', error);
+    }
+}
+
+function renderWithdrawalRequests(requests) {
+    const section = document.getElementById('withdrawalRequestsSection');
+    const container = document.getElementById('withdrawalRequestsContainer');
+    const countBadge = document.getElementById('withdrawalRequestCount');
+
+    // ✅ ONLY SHOW PENDING REQUESTS (approved/rejected are sent as notifications)
+    const pendingRequests = requests ? requests.filter(req => req.status === 'pending') : [];
+
+    if (!pendingRequests || pendingRequests.length === 0) {
+        section.style.display = 'none';
+        return;
+    }
+
+    section.style.display = 'block';
+    countBadge.textContent = `${pendingRequests.length} pending request${pendingRequests.length !== 1 ? 's' : ''}`;
+
+    const html = pendingRequests.map(req => {
+        const statusColors = {
+            'pending': { bg: 'rgba(245, 158, 11, 0.1)', text: '#d97706', border: '#f59e0b' }
+        };
+        const colors = statusColors['pending'];
+
+        return `
+            <div style="
+                background: ${colors.bg};
+                border-left: 4px solid ${colors.border};
+                border-radius: var(--radius-lg);
+                padding: var(--space-4);
+                margin-bottom: var(--space-3);
+            ">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-2);">
+                    <div>
+                        <span style="
+                            display: inline-block;
+                            padding: 0.25rem 0.75rem;
+                            background: white;
+                            color: ${colors.text};
+                            border-radius: var(--radius-full);
+                            font-size: 0.75rem;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            border: 1px solid ${colors.border};
+                        ">${req.status}</span>
+                    </div>
+                    <div style="font-size: 1.25rem; font-weight: 700; color: ${colors.text};">
+                        ${formatCurrency(req.amount)}
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2); font-size: 0.875rem; color: var(--text-secondary);">
+                    <div><strong>Bank:</strong> ${req.bank_name}</div>
+                    <div><strong>Account:</strong> ${req.account_number}</div>
+                    <div><strong>Requested:</strong> ${formatDate(req.requested_at)}</div>
+                </div>
+                ${req.reason ? `<div style="margin-top: var(--space-2); font-size: 0.875rem; color: var(--text-secondary);"><strong>Reason:</strong> ${req.reason}</div>` : ''}
+            </div>
+        `;
+    }).join('');
+
+    container.innerHTML = html;
+}
+
 // ============================
 // Paystack Integration
 // ============================
@@ -537,41 +697,45 @@ async function init() {
     const creditBtn = document.getElementById('creditBtn');
     const withdrawBtn = document.getElementById('withdrawBtn');
     const creditForm = document.getElementById('creditForm');
-    const withdrawalForm = document.getElementById('withdrawalForm');
-    const debitForm = document.getElementById('debitForm');
+    const withdrawForm = document.getElementById('withdrawForm');
     const creditDescSelect = document.getElementById('creditDescriptionSelect');
-    const debitDescriptionSelect = document.getElementById('debitDescriptionSelect');
     const logoutBtn = document.getElementById('logoutBtn');
 
-    if (creditBtn) creditBtn.addEventListener('click', () => openModal('creditModal'));
-    if (withdrawBtn) withdrawBtn.addEventListener('click', () => openModal('withdrawalModal'));
-    if (creditForm) creditForm.addEventListener('submit', handleCreditSubmit);
-    if (withdrawalForm) withdrawalForm.addEventListener('submit', handleDebitSubmit);
-    if (debitForm) debitForm.addEventListener('submit', handleDebitSubmit);
+    if (creditBtn) creditBtn.addEventListener('click', () => {
+        // Update available balance in modal
+        const balanceElement = document.getElementById('currentBalance');
+        const availableBalance = document.getElementById('availableBalance');
+        if (balanceElement && availableBalance) {
+            availableBalance.textContent = balanceElement.textContent;
+        }
+        openModal('creditModal');
+    });
     
-    // Handle dropdown changes to show/hide custom input
+    if (withdrawBtn) withdrawBtn.addEventListener('click', () => {
+        // Update available balance in modal
+        const balanceElement = document.getElementById('currentBalance');
+        const availableBalance = document.getElementById('availableBalance');
+        if (balanceElement && availableBalance) {
+            availableBalance.textContent = balanceElement.textContent;
+        }
+        openModal('withdrawModal');
+    });
+    
+    if (creditForm) creditForm.addEventListener('submit', handleCreditSubmit);
+    if (withdrawForm) withdrawForm.addEventListener('submit', handleWithdrawalSubmit);
+    
+    // Handle dropdown changes to show/hide custom input (if element exists)
     if (creditDescSelect) {
         creditDescSelect.addEventListener('change', function() {
             const customGroup = document.getElementById('customDescriptionGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-                document.getElementById('creditDescription').required = true;
-            } else {
-                customGroup.style.display = 'none';
-                document.getElementById('creditDescription').required = false;
-            }
-        });
-    }
-    
-    if (debitDescriptionSelect) {
-        debitDescriptionSelect.addEventListener('change', function() {
-            const customGroup = document.getElementById('customDebitDescriptionGroup');
-            if (this.value === 'custom') {
-                customGroup.style.display = 'block';
-                document.getElementById('withdrawalReason').required = true;
-            } else {
-                customGroup.style.display = 'none';
-                document.getElementById('withdrawalReason').required = false;
+            if (customGroup) {
+                if (this.value === 'custom') {
+                    customGroup.style.display = 'block';
+                    document.getElementById('creditDescription').required = true;
+                } else {
+                    customGroup.style.display = 'none';
+                    document.getElementById('creditDescription').required = false;
+                }
             }
         });
     }
@@ -593,43 +757,10 @@ async function init() {
     try {
         const balance = await fetchBalance();
         const transactions = await fetchTransactions();
+        await loadWithdrawalRequests();
         
         if (balance) updateBalance(balance);
         if (transactions) updateTransactionTable(transactions);
-        
-        // Fetch withdrawal requests separately - don't block if it fails
-        try {
-            console.log('🔍 Fetching withdrawal requests for deposits...');
-            const requests = await fetchWithdrawalRequests();
-            console.log('✅ Withdrawal requests received:', requests);
-            if (requests) {
-                console.log('📊 Number of requests:', Array.isArray(requests) ? requests.length : 'not an array');
-                // Log each request with its status
-                if (Array.isArray(requests)) {
-                    requests.forEach((req, index) => {
-                        console.log(`   Request ${index + 1}:`, {
-                            id: req.id,
-                            status: req.status,
-                            amount: req.amount,
-                            module: req.module
-                        });
-                    });
-                }
-                const pending = requests.filter ? requests.filter(r => r.status === 'pending') : [];
-                console.log('📋 Pending requests:', pending.length);
-                if (pending.length > 0) {
-                    console.log('✅ Found pending requests, updating display...');
-                } else {
-                    console.log('⚠️ No pending requests found. All requests have been processed.');
-                }
-                updatePendingWithdrawals(requests);
-            }
-        } catch (reqError) {
-            console.error('❌ Could not load withdrawal requests:', reqError);
-            // Hide the pending withdrawals section if the feature is not available
-            const section = document.getElementById('pendingWithdrawalsSection');
-            if (section) section.style.display = 'none';
-        }
     } catch (error) {
         console.error('Error loading data:', error);
         alert('Failed to load data. Please refresh the page.');

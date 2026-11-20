@@ -1,199 +1,767 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Profile - Coop Union</title>
-    <link rel="stylesheet" href="/css/module.css?v=20260925160000">
-    <link rel="stylesheet" href="/css/theme.css?v=20260925160000">
+    <title>Profile - Beulah Cooperative Society</title>
+    <link rel="stylesheet" href="/css/modern-design.css?v=20261118140000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👤</text></svg>">
     <style>
-        /* Mobile responsive adjustments for top bar */
+        /* Profile-specific styles */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+            color: white;
+            padding: var(--space-5);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--space-5);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .profile-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+        }
+
+        .profile-avatar-section {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: var(--shadow-xl);
+            flex-shrink: 0;
+        }
+
+        .profile-info h1 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 var(--space-2);
+            line-height: 1.2;
+        }
+
+        .profile-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .profile-badge {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: 0.8125rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-badge-primary {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--primary-600);
+            font-weight: 600;
+        }
+
+        /* Info cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--space-4);
+            max-width: 1200px;
+            margin: 0 auto var(--space-5);
+        }
+
+        .info-card {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-4);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-medium);
+        }
+
+        .info-card-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .info-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .icon-primary {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+        }
+
+        .icon-warning {
+            background: linear-gradient(135deg, var(--warning-500) 0%, var(--warning-600) 100%);
+        }
+
+        .info-card-title h3 {
+            font-family: var(--font-display);
+            font-size: 0.9375rem;
+            font-weight: 700;
+            margin: 0 0 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .info-card-title p {
+            font-size: 0.8125rem;
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: var(--space-4);
+        }
+
+        .form-group:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+            font-size: 0.8125rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.625rem var(--space-3);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            font-family: var(--font-sans);
+            transition: all var(--transition-base);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-input:disabled {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+        }
+
+        .form-error {
+            display: none;
+            background: var(--error-100);
+            color: var(--error-700);
+            padding: 0.625rem var(--space-3);
+            border-radius: var(--radius-lg);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            margin-bottom: var(--space-3);
+            border: 1px solid var(--error-200);
+        }
+
+        .form-error.show {
+            display: block;
+        }
+
+        .form-success {
+            display: none;
+            background: var(--success-100);
+            color: var(--success-700);
+            padding: 0.625rem var(--space-3);
+            border-radius: var(--radius-lg);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            margin-bottom: var(--space-3);
+            border: 1px solid var(--success-200);
+        }
+
+        .form-success.show {
+            display: block;
+        }
+
+        /* Submit button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--warning-500) 0%, var(--warning-600) 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem var(--space-4);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--space-3);
+            max-width: 1200px;
+            margin: 0 auto var(--space-5);
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-xl);
+            padding: var(--space-3);
+            text-align: center;
+            border: 1px solid var(--border-medium);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-icon {
+            font-size: 1.25rem;
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.6875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Mobile responsive - Ultra Compact Design */
+        /* Tablet and below */
         @media (max-width: 768px) {
+            /* Top Bar */
             .top-bar {
-                padding: 0.75rem 1rem !important;
-                gap: 0.5rem !important;
+                padding: var(--space-2) var(--space-3);
+                gap: var(--space-2);
             }
-            .back-button {
-                padding: 0.375rem 0.75rem !important;
-                gap: 0.25rem !important;
+            
+            .top-bar-left {
+                gap: var(--space-2);
             }
-            .back-button span:last-child {
-                display: none;
+            
+            .top-bar-right {
+                gap: 10px;
             }
-            .page-title-section h1 {
-                font-size: 1rem !important;
-            }
-            .page-title-section p {
+            
+            /* Back button - smaller */
+            .btn-secondary {
+                padding: var(--space-2) var(--space-3) !important;
                 font-size: 0.75rem !important;
             }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            /* Page title */
+            .page-title-section h1 {
+                font-size: 1rem;
+            }
+            
+            .page-title-section p {
+                display: none !important;
+            }
+            
+            /* Date display - hide */
             .date-display {
                 display: none !important;
             }
-            .btn-logout {
-                padding: 0.375rem 0.75rem !important;
-                font-size: 0.8125rem !important;
+            
+            /* Icon buttons */
+            .btn-icon,
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.875rem;
+                flex-shrink: 0;
+            }
+            
+            .btn-icon {
+                position: relative;
+                text-decoration: none;
+            }
+            
+            /* Notification badge */
+            .notification-badge {
+                width: 14px !important;
+                height: 14px !important;
+                font-size: 0.5rem !important;
+            }
+
+            /* Profile specific */
+            .profile-header {
+                padding: var(--space-3);
+                margin-bottom: var(--space-3);
+            }
+
+            .profile-avatar-section {
+                gap: var(--space-3);
+            }
+
+            .profile-avatar {
+                width: 56px;
+                height: 56px;
+                font-size: 1.25rem;
+            }
+
+            .profile-info h1 {
+                font-size: 1.125rem;
+            }
+
+            .profile-badges {
+                gap: var(--space-2);
+            }
+
+            .profile-badge {
+                font-size: 0.75rem;
+                padding: 0.25rem 0.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-3);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: var(--space-2);
+            }
+
+            .info-card {
+                padding: var(--space-3);
+            }
+
+            .info-card-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+
+            .stat-card {
+                padding: var(--space-3);
+            }
+
+            .stat-icon {
+                font-size: 1.25rem;
+                margin-bottom: var(--space-1);
+            }
+
+            .stat-value {
+                font-size: 0.9375rem;
+            }
+
+            .stat-label {
+                font-size: 0.6875rem;
             }
         }
+
+        /* Small phones */
         @media (max-width: 480px) {
             .top-bar {
-                padding: 0.625rem 0.875rem !important;
+                padding: 6px 8px;
+                gap: 4px;
             }
-            .back-button {
-                padding: 0.25rem 0.5rem !important;
+            
+            .top-bar-left {
+                gap: 6px;
             }
+            
+            .top-bar-right {
+                gap: 8px;
+            }
+            
+            /* Back button - icon only */
+            .btn-secondary {
+                padding: 0 !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                justify-content: center !important;
+            }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            .btn-secondary span:first-child {
+                font-size: 1rem !important;
+            }
+            
             .page-title-section h1 {
-                font-size: 0.9375rem !important;
+                font-size: 0.875rem;
             }
-            .page-title-section p {
-                font-size: 0.6875rem !important;
+            
+            .btn-icon,
+            .theme-toggle {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
             }
-            .btn-logout {
-                padding: 0.375rem 0.625rem !important;
-                font-size: 0.75rem !important;
+
+            /* Profile specific */
+            .profile-header {
+                padding: var(--space-2);
+            }
+
+            .profile-avatar {
+                width: 48px;
+                height: 48px;
+                font-size: 1.125rem;
+            }
+
+            .profile-info h1 {
+                font-size: 1rem;
+            }
+
+            .profile-badge {
+                font-size: 0.6875rem;
+                padding: 0.1875rem 0.375rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-2);
+            }
+
+            .stat-card {
+                padding: var(--space-2);
+            }
+
+            .info-card {
+                padding: var(--space-2);
+            }
+
+            .info-card-title h3 {
+                font-size: 0.875rem;
+            }
+
+            .info-card-title p {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Extra small phones (iPhone SE, etc) */
+        @media (max-width: 375px) {
+            .top-bar {
+                padding: 4px 6px;
+                gap: 3px;
+            }
+            
+            .top-bar-left {
+                gap: 4px;
+            }
+            
+            .top-bar-right {
+                gap: 6px;
+            }
+            
+            .btn-secondary {
+                width: 28px !important;
+                height: 28px !important;
+                min-width: 28px !important;
+            }
+            
+            .page-title-section h1 {
+                font-size: 0.75rem;
+            }
+            
+            .btn-icon,
+            .theme-toggle {
+                width: 28px;
+                height: 28px;
+            }
+
+            /* Profile specific */
+            .profile-avatar {
+                width: 44px;
+                height: 44px;
+                font-size: 1rem;
+            }
+
+            .profile-info h1 {
+                font-size: 0.9375rem;
+            }
+
+            .profile-badge {
+                font-size: 0.625rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="app-container">
-        
-        
-
-        <!-- Main Content Wrapper -->
+        <!-- Main Content Wrapper (No Sidebar) -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='var(--bg-secondary)'">
-                    <span style="font-size: 1.25rem;">←</span>
-                    <span>Back</span>
-                </a>
-                <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Profile</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Manage your account settings</p>
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <a href="/dashboard" class="btn-secondary" style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                        text-decoration: none;
+                        padding: var(--space-2) var(--space-4);
+                        font-size: 0.875rem;
+                    ">
+                        <span style="font-size: 1.125rem;">←</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <div class="page-title-section">
+                        <h1>Profile</h1>
+                        <p>Manage your account information</p>
+                    </div>
                 </div>
-                <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" style="background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+                <div class="top-bar-right">
+                    <a href="/pages/notifications.html" class="btn-icon" title="Notifications" style="position: relative;">
+                        <span>🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="
+                            position: absolute; 
+                            top: -4px; 
+                            right: -4px; 
+                            background: var(--error-500); 
+                            color: white; 
+                            border-radius: var(--radius-full); 
+                            width: 18px; 
+                            height: 18px; 
+                            display: none; 
+                            align-items: center; 
+                            justify-content: center; 
+                            font-size: 0.625rem; 
+                            font-weight: 700;
+                            border: 2px solid var(--bg-elevated);
+                        ">0</span>
+                    </a>
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
                         <span id="themeIcon">🌙</span>
                     </button>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <span class="date-display" id="currentDate">Loading...</span>
                 </div>
             </header>
 
             <!-- Main Content -->
-            <main class="main-content">
-                <!-- Profile Header Card -->
-                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
-                    <!-- Background Pattern -->
-                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
-                    <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.1); border-radius: 50%; opacity: 0.5;"></div>
-                    
-                    <div style="display: flex; align-items: center; gap: 2rem; position: relative; z-index: 1;">
-                        <div style="width: 60px; height: 60px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: #667eea; font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);" id="profileAvatar">
+            <main class="main-content" style="max-width: 1200px; margin: 0 auto;">
+                
+                <!-- Profile Header -->
+                <div class="profile-header">
+                    <div class="profile-avatar-section">
+                        <div class="profile-avatar" id="profileAvatar">
                             U
                         </div>
-                        <div style="flex: 1; color: white;">
-                            <h1 style="margin: 0 0 0.5rem 0; font-size: 1.25rem; font-weight: 700;" id="profileFullName">Loading...</h1>
-                            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
-                                <div style="background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 0.375rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
-                                    <span style="font-size: 0.875rem;">📧</span>
-                                    <span id="profileEmail" style="font-size: 0.875rem;">email@example.com</span>
+                        <div class="profile-info">
+                            <h1 id="profileFullName">Loading...</h1>
+                            <div class="profile-badges">
+                                <div class="profile-badge">
+                                    <span>📧</span>
+                                    <span id="profileEmail">email@example.com</span>
                                 </div>
-                                <div style="background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); padding: 0.375rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
-                                    <span style="font-size: 0.875rem;">🆔</span>
-                                    <span id="profileMemberId" style="font-size: 0.875rem;">---</span>
+                                <div class="profile-badge">
+                                    <span>🆔</span>
+                                    <span id="profileMemberId">---</span>
                                 </div>
-                                <div style="background: rgba(255, 255, 255, 0.9); padding: 0.375rem 0.75rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
-                                    <span style="font-size: 0.875rem;">🏛️</span>
-                                    <span id="profileSocietyHeader" style="font-size: 0.875rem; color: #667eea; font-weight: 600;">---</span>
+                                <div class="profile-badge profile-badge-primary">
+                                    <span>🏛️</span>
+                                    <span id="profileSocietyHeader">---</span>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Content Cards Grid -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto;">
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-value">Member Since</div>
+                        <div class="stat-label" id="memberSince">2024</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value">Active</div>
+                        <div class="stat-label">Account Status</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔒</div>
+                        <div class="stat-value">Secure</div>
+                        <div class="stat-label">Last Login: Today</div>
+                    </div>
+                </div>
+
+                <!-- Info Cards Grid -->
+                <div class="info-grid">
                     
                     <!-- Personal Information Card -->
-                    <div style="background: var(--bg-primary); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color);">
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon icon-primary">
                                 👤
                             </div>
-                            <div>
-                                <h3 style="margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--text-primary);">Personal Information</h3>
-                                <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Your account details</p>
+                            <div class="info-card-title">
+                                <h3>Personal Information</h3>
+                                <p>Your account details</p>
                             </div>
                         </div>
                         
                         <div>
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Full Name</label>
-                                <input type="text" id="fullName" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.875rem;">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" id="fullName" class="form-input" disabled>
                             </div>
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Email Address</label>
-                                <input type="email" id="email" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.875rem;">
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" id="email" class="form-input" disabled>
                             </div>
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Member ID</label>
-                                <input type="text" id="memberIdDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.875rem;">
+                            <div class="form-group">
+                                <label class="form-label">Member ID</label>
+                                <input type="text" id="memberIdDisplay" class="form-input" disabled>
+                                <p class="form-hint">Permanent identifier</p>
                             </div>
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Society/Group</label>
-                                <input type="text" id="societyDisplay" disabled style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); cursor: not-allowed; color: var(--text-secondary); font-size: 0.875rem;">
+                            <div class="form-group">
+                                <label class="form-label">Society/Group</label>
+                                <input type="text" id="societyDisplay" class="form-input" disabled>
+                                <p class="form-hint">Your cooperative society</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Security Card -->
-                    <div style="background: var(--bg-primary); border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid var(--border-color);">
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon icon-warning">
                                 🔐
                             </div>
-                            <div>
-                                <h3 style="margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--text-primary);">Security</h3>
-                                <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);">Change your password</p>
+                            <div class="info-card-title">
+                                <h3>Security Settings</h3>
+                                <p>Update your password</p>
                             </div>
                         </div>
                         
                         <form id="changePasswordForm">
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="currentPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Current Password</label>
-                                <input type="password" id="currentPassword" required placeholder="Enter current password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.875rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
+                            <div class="form-error" id="passwordError"></div>
+                            <div class="form-success" id="passwordSuccess">Password changed successfully!</div>
+                            
+                            <div class="form-group">
+                                <label for="currentPassword" class="form-label">Current Password</label>
+                                <input 
+                                    type="password" 
+                                    id="currentPassword" 
+                                    class="form-input" 
+                                    placeholder="Enter current password"
+                                    required
+                                >
                             </div>
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="newPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">New Password</label>
-                                <input type="password" id="newPassword" required placeholder="Enter new password" minlength="6" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.875rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
-                                <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0.5rem 0 0 0;">Minimum 6 characters</p>
+                            
+                            <div class="form-group">
+                                <label for="newPassword" class="form-label">New Password</label>
+                                <input 
+                                    type="password" 
+                                    id="newPassword" 
+                                    class="form-input" 
+                                    placeholder="Enter new password"
+                                    minlength="6"
+                                    required
+                                >
+                                <p class="form-hint">Minimum 6 characters</p>
                             </div>
-                            <div class="form-group" style="margin-bottom: 1.5rem;">
-                                <label for="confirmPassword" style="display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.875rem;">Confirm New Password</label>
-                                <input type="password" id="confirmPassword" required placeholder="Confirm new password" style="width: 100%; padding: 0.875rem 1rem; border: 2px solid var(--border-color); border-radius: 10px; font-size: 0.875rem; transition: all 0.3s; background: var(--bg-secondary); color: var(--text-primary);">
+                            
+                            <div class="form-group">
+                                <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                <input 
+                                    type="password" 
+                                    id="confirmPassword" 
+                                    class="form-input" 
+                                    placeholder="Confirm new password"
+                                    required
+                                >
                             </div>
-                            <div class="form-error" id="passwordError" style="display: none; color: #ef4444; font-size: 0.875rem; padding: 0.75rem 1rem; background: #fee2e2; border-radius: 8px; margin-bottom: 1rem; font-weight: 500;"></div>
-                            <button type="submit" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; padding: 1rem; border-radius: 10px; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);">
-                                🔑 Change Password
+                            
+                            <button type="submit" class="btn-submit">
+                                <span>🔑</span>
+                                <span>Change Password</span>
                             </button>
                         </form>
                     </div>
                 </div>
 
-                <!-- Additional Info Card -->
-                <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 16px; padding: 2rem; margin-top: 2rem; max-width: 1200px; margin-left: auto; margin-right: auto; color: white; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
-                        <span style="font-size: 1.5rem;">💡</span>
-                        <h3 style="margin: 0; font-size: 0.875rem; font-weight: 700;">Quick Tips</h3>
-                    </div>
-                    <ul style="margin: 0; padding-left: 1.5rem; line-height: 1.8;">
-                        <li>Keep your password secure and don't share it with anyone</li>
-                        <li>Use a strong password with letters, numbers, and symbols</li>
-                        <li>Update your email if you change it to stay connected</li>
-                        <li>Your Member ID and Society are permanent and cannot be changed</li>
-                    </ul>
-                </div>
             </main>
         </div>
     </div>
@@ -203,8 +771,47 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/theme.js?v=20260925150000"></script>
-    <script src="/js/profile.js?v=20260924153647"></script>
-    <script src="/js/pull-to-refresh.js?v=20260924153647"></script>
+    <!-- Theme Toggle Script -->
+    <script>
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.textContent = theme === 'light' ? '🌙' : '☀️';
+            }
+        }
+
+        // Date Display
+        function updateDate() {
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                const now = new Date();
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                dateElement.textContent = now.toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+        });
+
+        initTheme();
+    </script>
+
+    <script src="/js/profile.js?v=20261118140000"></script>
 </body>
 </html>

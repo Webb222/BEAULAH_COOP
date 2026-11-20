@@ -1,47 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Coop Union</title>
-    <link rel="stylesheet" href="/css/auth.css?v=20260924153647">
+    <title>Login - Beulah Cooperative Society</title>
+    <link rel="stylesheet" href="/css/auth.css?v=20261118150000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏦</text></svg>">
 </head>
 <body>
     <div class="auth-container">
         <div class="auth-card">
+            <!-- Logo/Brand -->
+            <div class="auth-logo">
+                <div class="logo-icon">🏦</div>
+            </div>
+
             <div class="auth-header">
-                <h1><span class="beulah">Coop</span><span class="coopsoc"> Union</span></h1>
-                <p>Welcome back! Please login to your account.</p>
+                <h1>Welcome Back</h1>
+                <p>Login to access your cooperative account</p>
             </div>
 
             <form id="loginForm" class="auth-form">
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                    <div class="input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input type="email" id="email" name="email" required placeholder="demo@demo.com">
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    </div>
                 </div>
 
                 <div class="form-error" id="formError"></div>
 
                 <button type="submit" class="btn-submit" id="loginBtn">
-                    <span id="btnText">Login</span>
+                    <span id="btnText">Login to Account</span>
                     <span id="btnSpinner" class="btn-spinner" style="display: none;">
                         <span class="spinner-small"></span>
                     </span>
                 </button>
             </form>
 
+            <div class="auth-divider">
+                <span>or</span>
+            </div>
+
             <div class="auth-footer">
-                <p>Don't have an account? <a href="/pages/register.html">Register here</a></p>
-                <p class="demo-info">Demo: email: <strong>demo@demo.com</strong> | password: <strong>demo</strong></p>
+                <p>Don't have an account? <a href="/pages/register.html">Create Account</a></p>
+            </div>
+
+            <div class="demo-info">
+                <div class="demo-header">
+                    <span class="demo-icon">💡</span>
+                    <span class="demo-title">Demo Account</span>
+                </div>
+                <div class="demo-credentials">
+                    <div class="demo-item">
+                        <span class="demo-label">Email:</span>
+                        <span class="demo-value">demo@demo.com</span>
+                    </div>
+                    <div class="demo-item">
+                        <span class="demo-label">Password:</span>
+                        <span class="demo-value">demo</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="/js/auth.js?v=20260924153647"></script>
+    <script src="/js/auth.js?v=20261118150000"></script>
 </body>
 </html>

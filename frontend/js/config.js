@@ -1,13 +1,12 @@
 // API Configuration
-// Change this to your ngrok URL when using ngrok
-// API Configuration
+// Detects Android (Capacitor) vs Web environment
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://127.0.0.1:8000/api'
-        : window.location.hostname.includes('onrender.com')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
+    (window.location.hostname === 'localhost' && window.location.protocol === 'https:')
+        ? 'https://web-production-e6c917c1.up.railway.app/api'  // Android app (Capacitor)
+        : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://127.0.0.1:8000/api'  // Web localhost dev
+        : window.location.hostname.includes('railway.app')
+        ? `https://${window.location.hostname}/api`  // Railway production
+        : window.location.origin + '/api';  // Fallback
 
 const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';

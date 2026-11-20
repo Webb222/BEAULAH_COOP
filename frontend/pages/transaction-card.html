@@ -1,98 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transaction Card - Coop Union</title>
-    <link rel="stylesheet" href="/css/dashboard.css?v=20260924153647">
-    <link rel="stylesheet" href="/css/theme.css?v=20260925150000">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Transaction Card - Beulah Cooperative Society</title>
+    <link rel="stylesheet" href="/css/modern-design.css?v=20261118140000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪪</text></svg>">
     <style>
-        /* Mobile responsive adjustments for top bar */
-        @media (max-width: 768px) {
-            .top-bar {
-                padding: 0.75rem 1rem !important;
-                gap: 0.5rem !important;
-            }
-            .back-button {
-                padding: 0.375rem 0.75rem !important;
-                gap: 0.25rem !important;
-            }
-            .back-button span:last-child {
-                display: none;
-            }
-            .page-title-section h1 {
-                font-size: 1rem !important;
-            }
-            .page-title-section p {
-                font-size: 0.75rem !important;
-            }
-            .date-display {
-                display: none !important;
-            }
-            .btn-logout {
-                padding: 0.375rem 0.75rem !important;
-                font-size: 0.8125rem !important;
-            }
-        }
-        @media (max-width: 480px) {
-            .top-bar {
-                padding: 0.625rem 0.875rem !important;
-            }
-            .back-button {
-                padding: 0.25rem 0.5rem !important;
-            }
-            .page-title-section h1 {
-                font-size: 0.9375rem !important;
-            }
-            .page-title-section p {
-                font-size: 0.6875rem !important;
-            }
-            .btn-logout {
-                padding: 0.375rem 0.625rem !important;
-                font-size: 0.75rem !important;
-            }
-        }
-
-        /* Override main content padding on mobile */
-        @media (max-width: 768px) {
-            .main-content {
-                padding: 0.75rem;
-            }
-            
-            .content-card {
-                padding: 0.75rem;
-            }
-        }
-
+        /* Module-specific header styling */
         .card-header {
-            background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
             color: white;
-            padding: 1.5rem;
-            margin: -0.75rem -0.75rem 1rem -0.75rem;
-            border-radius: 12px 12px 0 0;
+            padding: var(--space-6);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--space-6);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -5%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
         }
 
         .card-header h1 {
-            font-size: 1.25rem;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 0.25rem;
-            line-height: 1.3;
+            margin: 0 0 var(--space-2);
+            position: relative;
+            z-index: 1;
         }
 
         .card-header p {
-            font-size: 0.875rem;
+            font-size: 0.9375rem;
             opacity: 0.9;
             margin: 0;
+            position: relative;
+            z-index: 1;
         }
 
+        /* Transaction table container */
         .transaction-table-container {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            border-radius: 12px;
-            border: 2px solid var(--border-color);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            margin-bottom: 1rem;
-            background: var(--bg-primary);
+            border-radius: var(--radius-2xl);
+            border: 1px solid var(--border-medium);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-5);
+            background: var(--bg-elevated);
         }
 
         .transaction-table {
@@ -100,106 +63,198 @@
             border-collapse: collapse;
             font-size: 0.8125rem;
             min-width: 900px;
-            background: var(--bg-primary);
+            background: var(--bg-elevated);
         }
 
         .transaction-table thead th {
-            padding: 0.75rem 0.5rem;
+            padding: var(--space-3) var(--space-2);
             text-align: center;
             font-weight: 600;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-medium);
             position: sticky;
             top: 0;
             z-index: 10;
             white-space: nowrap;
-            background: var(--bg-primary);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
         }
 
         .transaction-table tbody td {
-            padding: 0.75rem 0.5rem;
+            padding: var(--space-3) var(--space-2);
             text-align: center;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-light);
             white-space: nowrap;
             color: var(--text-primary);
         }
 
         .transaction-table tbody tr:hover {
-            background: var(--bg-tertiary);
+            background: var(--bg-secondary);
         }
 
-        /* Module colors */
+        /* Module header colors */
         .module-header {
-            color: white !important;  /* Always white text on colored backgrounds */
+            color: white !important;
             font-weight: 700;
-            font-size: 0.875rem;
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
-        .shares-header { background: var(--blue-primary) !important; }
-        .loans-header { background: #f59e0b !important; }
-        .savings-header { background: #10b981 !important; }
-        .deposits-header { background: #8b5cf6 !important; }
+        .shares-header { 
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%) !important;
+        }
+        .loans-header { 
+            background: linear-gradient(135deg, var(--warning-500) 0%, var(--warning-600) 100%) !important;
+        }
+        .savings-header { 
+            background: linear-gradient(135deg, var(--success-500) 0%, var(--success-600) 100%) !important;
+        }
+        .deposits-header { 
+            background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%) !important;
+        }
 
+        /* Column styling */
         .credit-col { 
             background: rgba(16, 185, 129, 0.08);
-            color: #059669;
+            color: var(--success-700);
             font-weight: 600;
         }
 
         .debit-col { 
             background: rgba(239, 68, 68, 0.08);
-            color: #dc2626;
+            color: var(--error-700);
             font-weight: 600;
         }
 
         .balance-col { 
             background: rgba(59, 130, 246, 0.08);
-            color: #2563eb;
+            color: var(--primary-700);
             font-weight: 700;
         }
 
+        /* Info box */
         .info-box {
-            background: var(--bg-tertiary);
-            border-left: 4px solid var(--blue-primary);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary-500);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            margin-top: var(--space-5);
         }
 
         .info-box p {
             margin: 0;
             color: var(--text-primary);
             font-size: 0.875rem;
-            line-height: 1.5;
+            line-height: 1.6;
         }
 
+        /* Empty state */
         .empty-state {
             text-align: center;
-            padding: 3rem 1rem;
+            padding: var(--space-12);
             color: var(--text-secondary);
         }
 
         .empty-state-icon {
             font-size: 3rem;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.5;
         }
 
-        /* Scroll hint for mobile */
+        /* Load more section */
+        #loadMoreContainer {
+            text-align: center;
+            margin-top: var(--space-5);
+        }
+
+        #loadMoreContainer .btn-primary {
+            padding: var(--space-3) var(--space-6);
+        }
+
+        #loadMoreContainer p {
+            margin-top: var(--space-3);
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Scroll hint */
         .scroll-hint {
             display: none;
             text-align: center;
             color: var(--text-secondary);
             font-size: 0.8125rem;
-            margin-top: 0.5rem;
-            padding: 0.5rem;
+            margin-top: var(--space-3);
+            padding: var(--space-3);
             background: var(--bg-secondary);
-            border-radius: 6px;
+            border-radius: var(--radius-lg);
         }
 
-        /* Mobile optimizations */
+        /* Mobile optimizations - Ultra Compact Design */
+        /* Tablet and below */
         @media (max-width: 768px) {
+            /* Top Bar */
+            .top-bar {
+                padding: var(--space-2) var(--space-3);
+                gap: var(--space-2);
+            }
+            
+            .top-bar-left {
+                gap: var(--space-2);
+            }
+            
+            .top-bar-right {
+                gap: 10px;
+            }
+            
+            /* Back button - smaller */
+            .btn-secondary {
+                padding: var(--space-2) var(--space-3) !important;
+                font-size: 0.75rem !important;
+            }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            /* Page title */
+            .page-title-section h1 {
+                font-size: 1rem;
+            }
+            
+            .page-title-section p {
+                display: none !important;
+            }
+            
+            /* Date display - hide */
+            .date-display {
+                display: none !important;
+            }
+            
+            /* Icon buttons */
+            .btn-icon,
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.875rem;
+                flex-shrink: 0;
+            }
+            
+            .btn-icon {
+                position: relative;
+                text-decoration: none;
+            }
+            
+            /* Notification badge */
+            .notification-badge {
+                width: 14px !important;
+                height: 14px !important;
+                font-size: 0.5rem !important;
+            }
+
+            /* Card header - Compact */
             .card-header {
-                padding: 1rem 0.75rem;
-                margin: -0.75rem -0.75rem 0.75rem -0.75rem;
+                padding: var(--space-3);
+                margin-bottom: var(--space-3);
             }
 
             .card-header h1 {
@@ -210,28 +265,34 @@
                 font-size: 0.75rem;
             }
 
+            .card-header::before {
+                width: 120px;
+                height: 120px;
+            }
+
+            /* Transaction table */
             .transaction-table {
                 font-size: 0.6875rem;
                 min-width: 800px;
             }
 
             .transaction-table thead th {
-                padding: 0.5rem 0.25rem;
+                padding: var(--space-2) var(--space-1);
                 font-size: 0.6875rem;
             }
 
             .transaction-table tbody td {
-                padding: 0.5rem 0.25rem;
+                padding: var(--space-2) var(--space-1);
                 font-size: 0.6875rem;
             }
 
             .module-header {
-                font-size: 0.75rem;
+                font-size: 0.6875rem;
             }
 
             .info-box {
-                padding: 0.75rem;
-                margin-top: 0.75rem;
+                padding: var(--space-3);
+                margin-top: var(--space-3);
             }
 
             .info-box p {
@@ -240,41 +301,75 @@
 
             .scroll-hint {
                 display: block;
+                font-size: 0.75rem;
+                padding: var(--space-2);
             }
 
             .empty-state {
-                padding: 2rem 1rem;
+                padding: var(--space-8);
             }
 
             .empty-state-icon {
                 font-size: 2.5rem;
             }
 
-            /* Make top bar more compact */
-            .top-bar {
-                padding: 0.75rem 1rem;
-            }
-
-            .page-title-section h1 {
-                font-size: 1rem;
-            }
-
-            .page-title-section p {
-                font-size: 0.75rem;
-            }
-
-            .date-display {
-                display: none;
-            }
-
-            .btn-logout {
-                padding: 0.5rem 0.75rem;
+            #loadMoreContainer .btn-primary {
+                padding: var(--space-2) var(--space-4);
                 font-size: 0.8125rem;
+            }
+
+            #loadMoreContainer p {
+                font-size: 0.75rem;
             }
         }
 
-        /* Extra small screens */
+        /* Small phones */
         @media (max-width: 480px) {
+            .top-bar {
+                padding: 6px 8px;
+                gap: 4px;
+            }
+            
+            .top-bar-left {
+                gap: 6px;
+            }
+            
+            .top-bar-right {
+                gap: 8px;
+            }
+            
+            /* Back button - icon only */
+            .btn-secondary {
+                padding: 0 !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                justify-content: center !important;
+            }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            .btn-secondary span:first-child {
+                font-size: 1rem !important;
+            }
+            
+            .page-title-section h1 {
+                font-size: 0.875rem;
+            }
+            
+            .btn-icon,
+            .theme-toggle {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+
+            .card-header {
+                padding: var(--space-2);
+            }
+
             .card-header h1 {
                 font-size: 0.9375rem;
             }
@@ -290,78 +385,175 @@
 
             .transaction-table thead th,
             .transaction-table tbody td {
-                padding: 0.375rem 0.1875rem;
+                padding: var(--space-2) 0.25rem;
+                font-size: 0.625rem;
+            }
+
+            .module-header {
                 font-size: 0.625rem;
             }
 
             .info-box {
-                padding: 0.625rem;
+                padding: var(--space-2);
             }
 
             .info-box p {
                 font-size: 0.6875rem;
             }
+
+            .scroll-hint {
+                font-size: 0.6875rem;
+                padding: var(--space-2);
+            }
+
+            .empty-state {
+                padding: var(--space-6);
+            }
+
+            .empty-state p {
+                font-size: 0.8125rem;
+            }
+
+            #loadMoreContainer .btn-primary {
+                padding: var(--space-2) var(--space-3);
+                font-size: 0.75rem;
+            }
+
+            #loadMoreContainer p {
+                font-size: 0.6875rem;
+            }
         }
 
-        /* Landscape mode on mobile */
-        @media (max-width: 768px) and (orientation: landscape) {
-            .card-header {
-                padding: 0.75rem;
+        
+        /* Extra small phones (iPhone SE, etc) */
+        @media (max-width: 375px) {
+            .top-bar {
+                padding: 4px 6px;
+                gap: 3px;
+            }
+            
+            .top-bar-left {
+                gap: 4px;
+            }
+            
+            .top-bar-right {
+                gap: 6px;
+            }
+            
+            .btn-secondary {
+                width: 28px !important;
+                height: 28px !important;
+                min-width: 28px !important;
+            }
+            
+            .page-title-section h1 {
+                font-size: 0.75rem;
+            }
+            
+            .btn-icon,
+            .theme-toggle {
+                width: 28px;
+                height: 28px;
             }
 
             .card-header h1 {
-                font-size: 0.9375rem;
+                font-size: 0.875rem;
             }
 
             .card-header p {
-                font-size: 0.75rem;
+                font-size: 0.625rem;
+            }
+
+            .transaction-table {
+                font-size: 0.5625rem;
+            }
+
+            .transaction-table thead th,
+            .transaction-table tbody td {
+                padding: 0.25rem;
+                font-size: 0.5625rem;
+            }
+
+            .info-box p {
+                font-size: 0.625rem;
+            }
+
+            #loadMoreContainer .btn-primary {
+                padding: var(--space-2);
+                font-size: 0.6875rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="app-container">
-        
-        
-
-        <!-- Main Content Wrapper -->
+        <!-- Main Content Wrapper (No Sidebar) -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-secondary); border-radius: 8px; text-decoration: none; color: var(--text-primary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='var(--bg-secondary)'">
-                    <span style="font-size: 1.25rem;">←</span>
-                    <span>Back</span>
-                </a>
-                <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Membership Card</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Complete transaction history</p>
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <a href="/dashboard" class="btn-secondary" style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                        text-decoration: none;
+                        padding: var(--space-2) var(--space-4);
+                        font-size: 0.875rem;
+                    ">
+                        <span style="font-size: 1.125rem;">←</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <div class="page-title-section">
+                        <h1>Transaction Card</h1>
+                        <p>Complete financial history across all modules</p>
+                    </div>
                 </div>
-                <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" style="background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
-                        <span id="themeIcon">☀️</span>
+                <div class="top-bar-right">
+                    <a href="/pages/notifications.html" class="btn-icon" title="Notifications" style="position: relative;">
+                        <span>🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="
+                            position: absolute; 
+                            top: -4px; 
+                            right: -4px; 
+                            background: var(--error-500); 
+                            color: white; 
+                            border-radius: var(--radius-full); 
+                            width: 18px; 
+                            height: 18px; 
+                            display: none; 
+                            align-items: center; 
+                            justify-content: center; 
+                            font-size: 0.625rem; 
+                            font-weight: 700;
+                            border: 2px solid var(--bg-elevated);
+                        ">0</span>
+                    </a>
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+                        <span id="themeIcon">🌙</span>
                     </button>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <span class="date-display" id="currentDate">Loading...</span>
                 </div>
             </header>
 
             <!-- Main Content -->
-            <main class="main-content">
-                <!-- Card Container -->
-                <div class="content-card">
-                    <div class="card-header">
-                        <h1 id="cardMemberName">Your Transaction Card</h1>
-                        <p id="cardMemberId">Member ID: MEM-000</p>
-                    </div>
+            <main class="main-content" style="max-width: 1400px; margin: 0 auto;">
+                
+                <!-- Card Header -->
+                <div class="card-header">
+                    <h1 id="cardMemberName">🪪 Your Transaction Card</h1>
+                    <p id="cardMemberId">Member ID: MEM-000</p>
+                </div>
 
+                <!-- Content Card -->
+                <div class="content-card">
                     <!-- Transaction Table -->
                     <div class="transaction-table-container">
                         <table class="transaction-table">
                             <thead>
                                 <tr>
-                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700;">No</th>
-                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700;">Date</th>
-                                    <th colspan="3" class="module-header shares-header">Chair Money</th>
+                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700; min-width: 60px;">No</th>
+                                    <th rowspan="2" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 700; min-width: 100px;">Date</th>
+                                    <th colspan="3" class="module-header shares-header">Shares</th>
                                     <th colspan="3" class="module-header loans-header">Loans</th>
                                     <th colspan="3" class="module-header savings-header">Savings</th>
                                     <th colspan="3" class="module-header deposits-header">Deposits</th>
@@ -389,21 +581,11 @@
                                 <tr>
                                     <td colspan="14" class="empty-state">
                                         <div class="empty-state-icon">📊</div>
-                                        <p>Loading your transactions...</p>
+                                        <p style="margin: 0; font-size: 0.9375rem;">Loading your transactions...</p>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-
-                    <!-- Load More Button -->
-                    <div id="loadMoreContainer" style="text-align: center; margin-top: 1.5rem; display: none;">
-                        <button id="loadMoreBtn" class="btn-primary" style="padding: 0.75rem 2rem; font-size: 1rem;">
-                            📊 Load More Transactions
-                        </button>
-                        <p style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">
-                            Showing <span id="rowsShown">0</span> of <span id="totalRows">0</span> rows
-                        </p>
                     </div>
 
                     <!-- Scroll hint for mobile -->
@@ -411,14 +593,26 @@
                         👈 Swipe left or right to see all columns 👉
                     </div>
 
+                    <!-- Load More Button -->
+                    <div id="loadMoreContainer" style="display: none;">
+                        <button id="loadMoreBtn" class="btn-primary">
+                            📊 Load More Transactions
+                        </button>
+                        <p>
+                            Showing <span id="rowsShown">0</span> of <span id="totalRows">0</span> rows
+                        </p>
+                    </div>
+
                     <!-- Info Box -->
                     <div class="info-box">
                         <p>
                             <strong>📊 About Your Transaction Card:</strong> 
-                            This shows all your financial activities across Shares, Loans, Savings, and Deposits.
+                            This comprehensive view shows all your financial activities across Shares, Loans, Savings, and Deposits. 
+                            The balance column for Shares shows your cumulative total, while other modules show net activity per date.
                         </p>
                     </div>
                 </div>
+
             </main>
         </div>
     </div>
@@ -428,9 +622,47 @@
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/theme.js?v=20260925150000"></script>
-    <script src="/js/config.js?v=20260924153647"></script>
+    <!-- Theme Toggle Script -->
     <script>
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.textContent = theme === 'light' ? '🌙' : '☀️';
+            }
+        }
+
+        initTheme();
+    </script>
+
+    <script src="/js/config.js?v=20261118140000"></script>
+    <script>
+        console.log('🪪 Transaction card page loaded');
+        console.log('🔗 API_BASE_URL:', typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : 'UNDEFINED!');
+        
+        // Date Display
+        function updateDate() {
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                const now = new Date();
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                dateElement.textContent = now.toLocaleDateString('en-US', options);
+            }
+        }
+
         // Authentication check
         function checkAuth() {
             const token = localStorage.getItem('access_token');
@@ -677,14 +909,7 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             // Set current date
-            const dateDisplay = document.getElementById('currentDate');
-            if (dateDisplay) {
-                const now = new Date();
-                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-                dateDisplay.textContent = now.toLocaleDateString('en-US', options);
-            }
-
-            // Mobile menu toggle removed (no sidebar)
+            updateDate();
 
             // Logout
             const logoutBtn = document.getElementById('logoutBtn');

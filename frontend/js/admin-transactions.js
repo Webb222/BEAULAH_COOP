@@ -1,15 +1,13 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// ADMIN TRANSACTIONS PAGE - View All System Transactions
+// ADMIN TRANSACTIONS PAGE - All Transactions Management
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname.includes('onrender.com')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
-let allTransactionsData = [];
-let filteredTransactionsData = [];
+// API_BASE_URL is loaded from config.js
+
+let allTransactions = [];
+let filteredTransactions = [];
+let currentPage = 1;
+const TRANSACTIONS_PER_PAGE = 50;
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
@@ -34,11 +32,13 @@ function getAuthHeaders() {
 // ── Loading State ─────────────────────────────────────────────────────────────
 
 function showLoading() {
-    document.getElementById('loadingOverlay').classList.add('active');
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.classList.add('active');
 }
 
 function hideLoading() {
-    document.getElementById('loadingOverlay').classList.remove('active');
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) overlay.classList.remove('active');
 }
 
 // ── Helper Functions ──────────────────────────────────────────────────────────
@@ -47,15 +47,29 @@ function formatCurrency(amount) {
     return new Intl.NumberFormat('en-NG', {
         style: 'currency',
         currency: 'NGN',
-        minimumFractionDigits: 2
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
     }).format(amount || 0);
 }
 
-// ── Load All Transactions ─────────────────────────────────────────────────────
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    return date.toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
 
-async function loadAllTransactions() {
+// ── Load Transactions ─────────────────────────────────────────────────────────
+
+async function loadTransactions() {
     try {
         showLoading();
+        
+        // Load more transactions (increase limit)
         const response = await fetch(`${API_BASE_URL}/admin/transactions/all?limit=500`, {
             headers: getAuthHeaders()
         });
@@ -70,28 +84,106 @@ async function loadAllTransactions() {
             throw new Error('Failed to load transactions');
         }
         
-        allTransactionsData = await response.json();
-        filteredTransactionsData = [...allTransactionsData];
+        allTransactions = await response.json();
+        filteredTransactions = [...allTransactions];
+        currentPage = 1;
         
-        updateStatsSummary(allTransactionsData);
-        renderAllTransactions(allTransactionsData);
+        renderTransactions();
         
     } catch (error) {
-        console.error('Error loading all transactions:', error);
-        alert('Failed to load transactions');
+        console.error('Error loading transactions:', error);
+        const tbody = document.getElementById('transactionsBody');
+        if (tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                        <div style="font-size: 4rem; margin-bottom: var(--space-4); opacity: 0.5;">❌</div>
+                        <p>Failed to load transactions</p>
+                        <button onclick="loadTransactions()" style="margin-top: 1rem;" class="btn-view">Retry</button>
+                    </td>
+                </tr>
+            `;
+        }
     } finally {
         hideLoading();
     }
 }
 
-// ── Update Stats Summary ──────────────────────────────────────────────────────
+// ── Render Transactions ───────────────────────────────────────────────────────
 
-function updateStatsSummary(transactions) {
-    const totalCount = transactions.length;
+function renderTransactions() {
+    const tbody = document.getElementById('transactionsBody');
+    
+    if (!tbody) return;
+    
+    // Calculate totals from filtered transactions
+    updateTotals();
+    
+    if (filteredTransactions.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align: center; padding: var(--space-8); color: var(--text-secondary);">
+                    <div style="font-size: 4rem; margin-bottom: var(--space-4); opacity: 0.5;">📋</div>
+                    <p>No transactions found</p>
+                </td>
+            </tr>
+        `;
+        updatePaginationInfo(0, 0, 0);
+        return;
+    }
+    
+    // Calculate pagination
+    const totalPages = Math.ceil(filteredTransactions.length / TRANSACTIONS_PER_PAGE);
+    const startIdx = (currentPage - 1) * TRANSACTIONS_PER_PAGE;
+    const endIdx = Math.min(startIdx + TRANSACTIONS_PER_PAGE, filteredTransactions.length);
+    const pageTransactions = filteredTransactions.slice(startIdx, endIdx);
+    
+    tbody.innerHTML = pageTransactions.map(tx => {
+        const typeClass = tx.tx_type === 'credit' ? 'tx-credit' : 'tx-debit';
+        const typeIcon = tx.tx_type === 'credit' ? '↗' : '↘';
+        
+        return `
+            <tr>
+                <td class="tx-date">${formatDate(tx.created_at)}</td>
+                <td>
+                    <div class="member-info">${tx.user.full_name}</div>
+                    <div class="member-id">${tx.user.member_id}</div>
+                </td>
+                <td>
+                    <span class="module-badge ${tx.module}">${tx.module}</span>
+                </td>
+                <td>
+                    <span class="${typeClass}" style="display: flex; align-items: center; gap: 0.25rem;">
+                        <span>${typeIcon}</span>
+                        <span style="text-transform: capitalize;">${tx.tx_type}</span>
+                    </span>
+                </td>
+                <td>
+                    <span class="tx-amount ${typeClass}">${formatCurrency(tx.amount)}</span>
+                </td>
+                <td>
+                    <span class="tx-amount">${formatCurrency(tx.balance_after)}</span>
+                </td>
+                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${tx.description}">
+                    ${tx.description}
+                </td>
+            </tr>
+        `;
+    }).join('');
+    
+    updatePaginationInfo(startIdx + 1, endIdx, filteredTransactions.length);
+    updatePaginationControls(currentPage, totalPages);
+}
+
+// ── Update Totals ─────────────────────────────────────────────────────────────
+
+function updateTotals() {
+    const totalCount = filteredTransactions.length;
+    
     let totalCredits = 0;
     let totalDebits = 0;
     
-    transactions.forEach(tx => {
+    filteredTransactions.forEach(tx => {
         if (tx.tx_type === 'credit') {
             totalCredits += tx.amount;
         } else {
@@ -99,131 +191,103 @@ function updateStatsSummary(transactions) {
         }
     });
     
-    document.getElementById('totalTxCount').textContent = totalCount.toLocaleString();
-    document.getElementById('totalCredits').textContent = formatCurrency(totalCredits);
-    document.getElementById('totalDebits').textContent = formatCurrency(totalDebits);
+    // Update UI
+    const countEl = document.getElementById('totalTxCount');
+    const creditsEl = document.getElementById('totalCredits');
+    const debitsEl = document.getElementById('totalDebits');
+    
+    if (countEl) countEl.textContent = totalCount.toLocaleString();
+    if (creditsEl) creditsEl.textContent = formatCurrency(totalCredits);
+    if (debitsEl) debitsEl.textContent = formatCurrency(totalDebits);
 }
 
-// ── Render Transactions ───────────────────────────────────────────────────────
+// ── Update Pagination Info ────────────────────────────────────────────────────
 
-function renderAllTransactions(transactions) {
-    const tbody = document.getElementById('allTransactionsBody');
-    
-    if (transactions.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 2rem;">No transactions found</td></tr>';
-        return;
+function updatePaginationInfo(start, end, total) {
+    const info = document.getElementById('paginationInfo');
+    if (info) {
+        info.textContent = `Showing ${start} - ${end} of ${total} transactions`;
     }
-    
-    tbody.innerHTML = transactions.map(tx => {
-        const date = new Date(tx.created_at).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-        
-        const typeClass = tx.tx_type === 'credit' ? 'credit' : 'debit';
-        
-        return `
-            <tr>
-                <td style="white-space: nowrap;">${date}</td>
-                <td>${tx.user.full_name}</td>
-                <td><strong>${tx.user.member_id}</strong></td>
-                <td><span class="society-badge">${tx.user.society || 'Unassigned'}</span></td>
-                <td><span class="module-badge ${tx.module}">${tx.module.toUpperCase()}</span></td>
-                <td><span class="type-badge ${typeClass}">${tx.tx_type.toUpperCase()}</span></td>
-                <td><strong>${formatCurrency(tx.amount)}</strong></td>
-                <td>${formatCurrency(tx.balance_after)}</td>
-                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${tx.description}">${tx.description}</td>
-            </tr>
-        `;
-    }).join('');
 }
 
-// ── Search Transactions ───────────────────────────────────────────────────────
-
-document.getElementById('transactionSearch').addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase();
+function updatePaginationControls(current, total) {
+    const btnPrevious = document.getElementById('btnPrevious');
+    const btnNext = document.getElementById('btnNext');
+    const btnCurrent = document.getElementById('btnCurrent');
     
-    let filtered = filteredTransactionsData;
-    
-    if (query) {
-        filtered = filtered.filter(tx => 
-            tx.user.full_name.toLowerCase().includes(query) ||
-            tx.user.member_id.toLowerCase().includes(query) ||
-            (tx.user.society && tx.user.society.toLowerCase().includes(query)) ||
-            tx.module.toLowerCase().includes(query) ||
-            tx.tx_type.toLowerCase().includes(query) ||
-            tx.description.toLowerCase().includes(query)
-        );
+    if (btnPrevious) {
+        btnPrevious.disabled = current === 1;
     }
     
-    updateStatsSummary(filtered);
-    renderAllTransactions(filtered);
-});
+    if (btnNext) {
+        btnNext.disabled = current === total || total === 0;
+    }
+    
+    if (btnCurrent) {
+        btnCurrent.textContent = `${current} of ${total || 1}`;
+    }
+}
 
-// ── Apply Filters ─────────────────────────────────────────────────────────────
+// ── Pagination Controls ───────────────────────────────────────────────────────
+
+function nextPage() {
+    const totalPages = Math.ceil(filteredTransactions.length / TRANSACTIONS_PER_PAGE);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderTransactions();
+    }
+}
+
+function previousPage() {
+    if (currentPage > 1) {
+        currentPage--;
+        renderTransactions();
+    }
+}
+
+// ── Filter Transactions ───────────────────────────────────────────────────────
 
 function applyFilters() {
+    const searchQuery = document.getElementById('searchInput').value.toLowerCase();
     const moduleFilter = document.getElementById('moduleFilter').value;
     const typeFilter = document.getElementById('typeFilter').value;
-    const dateFilter = document.getElementById('dateFilter').value;
     
-    let filtered = [...allTransactionsData];
-    
-    // Module filter
-    if (moduleFilter) {
-        filtered = filtered.filter(tx => tx.module === moduleFilter);
-    }
-    
-    // Type filter
-    if (typeFilter) {
-        filtered = filtered.filter(tx => tx.tx_type === typeFilter);
-    }
-    
-    // Date filter
-    if (dateFilter) {
-        filtered = filtered.filter(tx => {
-            const txDate = new Date(tx.created_at).toISOString().split('T')[0];
-            return txDate === dateFilter;
-        });
-    }
-    
-    filteredTransactionsData = filtered;
-    
-    // Also apply search if there's text in the search box
-    const searchQuery = document.getElementById('transactionSearch').value.toLowerCase();
-    if (searchQuery) {
-        filtered = filtered.filter(tx => 
+    filteredTransactions = allTransactions.filter(tx => {
+        // Search filter
+        const matchesSearch = !searchQuery || 
             tx.user.full_name.toLowerCase().includes(searchQuery) ||
             tx.user.member_id.toLowerCase().includes(searchQuery) ||
-            (tx.user.society && tx.user.society.toLowerCase().includes(searchQuery)) ||
-            tx.module.toLowerCase().includes(searchQuery) ||
-            tx.tx_type.toLowerCase().includes(searchQuery) ||
-            tx.description.toLowerCase().includes(searchQuery)
-        );
-    }
+            tx.description.toLowerCase().includes(searchQuery);
+        
+        // Module filter
+        const matchesModule = !moduleFilter || tx.module === moduleFilter;
+        
+        // Type filter
+        const matchesType = !typeFilter || tx.tx_type === typeFilter;
+        
+        return matchesSearch && matchesModule && matchesType;
+    });
     
-    updateStatsSummary(filtered);
-    renderAllTransactions(filtered);
+    currentPage = 1; // Reset to first page when filtering
+    renderTransactions();
 }
 
-// ── Clear Filters ─────────────────────────────────────────────────────────────
-
-function clearFilters() {
-    document.getElementById('moduleFilter').value = '';
-    document.getElementById('typeFilter').value = '';
-    document.getElementById('dateFilter').value = '';
-    document.getElementById('transactionSearch').value = '';
-    
-    filteredTransactionsData = [...allTransactionsData];
-    updateStatsSummary(allTransactionsData);
-    renderAllTransactions(allTransactionsData);
-}
+// Setup filter event listeners
+document.getElementById('searchInput')?.addEventListener('input', applyFilters);
+document.getElementById('moduleFilter')?.addEventListener('change', applyFilters);
+document.getElementById('typeFilter')?.addEventListener('change', applyFilters);
 
 // ── Initialize ────────────────────────────────────────────────────────────────
 
-if (checkAuth()) {
-    loadAllTransactions();
+async function initPage() {
+    if (!checkAuth()) return;
+    
+    await loadTransactions();
+}
+
+// Start when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+} else {
+    initPage();
 }

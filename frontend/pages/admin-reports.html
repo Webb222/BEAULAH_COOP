@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Reports & Export - Beulah Cooperative Society Admin</title>
+    <link rel="stylesheet" href="/css/modern-design.css?v=20261118160000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📥</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: #f8f9fc;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        [data-theme="dark"] body {
+            background: #0f1117;
+        }
+
+        /* Sidebar - Dark, Minimalist */
+        .admin-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 280px;
+            background: #1a1d29;
+            padding: var(--space-6) 0;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] .admin-sidebar {
+            background: #13151c;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-header {
+            padding: 0 var(--space-6) var(--space-6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: var(--space-4);
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h1 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin: 0;
+            color: white;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar-nav {
+            padding: var(--space-4) var(--space-4);
+        }
+
+        .nav-section {
+            margin-bottom: var(--space-6);
+        }
+
+        .nav-section-title {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0 var(--space-3);
+            margin-bottom: var(--space-2);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-4);
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-1);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.12);
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: #6366f1;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        }
+
+        .nav-icon {
+            font-size: 1.25rem;
+        }
+
+        .admin-main {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+
+        .admin-topbar {
+            background: white;
+            padding: var(--space-6);
+            border-bottom: 1px solid var(--border-default);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        [data-theme="dark"] .admin-topbar {
+            background: #1a1d29;
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .topbar-left h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 var(--space-1) 0;
+            color: var(--text-primary);
+        }
+
+        .topbar-left p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .topbar-right {
+            display: flex;
+            gap: var(--space-3);
+            align-items: center;
+        }
+
+        .btn-topbar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-lg);
+            border: none;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .btn-topbar:hover {
+            background: var(--bg-secondary);
+        }
+
+        .admin-content {
+            padding: var(--space-8);
+        }
+
+        .export-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+        }
+
+        [data-theme="dark"] .export-card {
+            background: #1a1d29;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 var(--space-2) 0;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            margin: 0 0 var(--space-6) 0;
+            font-size: 0.875rem;
+        }
+
+        .info-list {
+            margin: var(--space-6) 0;
+            padding-left: var(--space-6);
+            line-height: 1.8;
+        }
+
+        .info-list li {
+            margin-bottom: var(--space-2);
+            color: var(--text-secondary);
+        }
+
+        .info-list strong {
+            color: var(--text-primary);
+        }
+
+        .info-box {
+            background: var(--primary-50);
+            border-left: 4px solid var(--primary-500);
+            padding: var(--space-4);
+            margin: var(--space-6) 0;
+            border-radius: var(--radius-lg);
+        }
+
+        [data-theme="dark"] .info-box {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .info-box p {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: var(--space-4) var(--space-8);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: var(--space-6);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-export:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .stat-mini {
+            background: var(--bg-tertiary);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-2);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .status-message {
+            margin-top: var(--space-4);
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            display: none;
+        }
+
+        .status-message.success {
+            background: var(--success-50);
+            color: var(--success-700);
+            border-left: 4px solid var(--success-500);
+        }
+
+        .status-message.error {
+            background: var(--error-50);
+            color: var(--error-700);
+            border-left: 4px solid var(--error-500);
+        }
+
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .admin-sidebar.active {
+                transform: translateX(0);
+            }
+
+            .admin-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dark Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <a href="/pages/admin.html" class="admin-logo">
+                <div class="logo-icon">🏦</div>
+                <div class="logo-text">
+                    <h1>Beulah Coop</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="/pages/admin.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/pages/admin-members.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span>Members</span>
+                </a>
+                <a href="/pages/admin-transactions.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>Transactions</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="/pages/admin-requests.html" class="nav-item">
+                    <span class="nav-icon">⚠️</span>
+                    <span>Requests</span>
+                </a>
+                <a href="/pages/admin-bulk-import.html" class="nav-item">
+                    <span class="nav-icon">📤</span>
+                    <span>Bulk Import</span>
+                </a>
+                <a href="/pages/admin-shares-deduction.html" class="nav-item">
+                    <span class="nav-icon">🪑</span>
+                    <span>Shares Deduction</span>
+                </a>
+                <a href="/pages/admin-reports.html" class="nav-item active">
+                    <span class="nav-icon">📥</span>
+                    <span>Reports & Export</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+        <!-- Top Bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <h2>Reports & Export</h2>
+                <p>Download complete ledger for offline analysis and auditing</p>
+            </div>
+            <div class="topbar-right">
+                <button class="btn-topbar" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="btn-topbar" onclick="handleLogout()">
+                    <span>🚪</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="admin-content">
+            
+            <!-- Export Section -->
+            <div class="export-card">
+                <h3 class="card-title">📥 Export Ledger to Excel</h3>
+                <p class="card-subtitle">Download complete transaction ledger with multiple sheets for offline analysis</p>
+                
+                <div class="info-list">
+                    <h4 style="margin: 0 0 var(--space-3) 0; color: var(--text-primary);">What's included in the export:</h4>
+                    <ul style="margin: 0; padding-left: var(--space-6);">
+                        <li><strong>All Transactions</strong> - Complete audit trail of every transaction</li>
+                        <li><strong>Member Balances</strong> - Current balances for all members</li>
+                        <li><strong>Deposits Ledger</strong> - All deposit transactions</li>
+                        <li><strong>Savings Ledger</strong> - All savings transactions</li>
+                        <li><strong>Shares Ledger</strong> - All shares transactions</li>
+                        <li><strong>Loans Ledger</strong> - All loan transactions</li>
+                        <li><strong>Transaction Summary</strong> - Aggregated totals by member and module</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <p>
+                        💡 <strong>Tip:</strong> Use Excel filters, search, and pivot tables to analyze the data. 
+                        You can search for specific members, date ranges, or transaction amounts without any technical knowledge.
+                    </p>
+                </div>
+                
+                <button class="btn-export" id="exportBtn" onclick="exportLedger()">
+                    <span id="exportBtnText">📥 Download Full Ledger (Excel)</span>
+                </button>
+                
+                <div id="exportStatus" class="status-message"></div>
+            </div>
+
+            <!-- Quick Stats Section -->
+            <div class="export-card">
+                <h3 class="card-title">📈 Quick Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Transactions</div>
+                        <div class="stat-value" id="totalTransactions">-</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Members</div>
+                        <div class="stat-value" id="totalMembers">-</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Deposits</div>
+                        <div class="stat-value" id="totalDeposits">-</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Savings</div>
+                        <div class="stat-value" id="totalSavings">-</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Shares</div>
+                        <div class="stat-value" id="totalShares">-</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-label">Total Loans</div>
+                        <div class="stat-value" id="totalLoans">-</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/theme.js"></script>
+    <script>
+        // Check if config loaded
+        if (typeof API_BASE_URL === 'undefined') {
+            console.error('config.js not loaded! Falling back to default');
+            window.API_BASE_URL = 'http://127.0.0.1:8000/api';
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeIcon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // Initialize theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        // Logout
+        function handleLogout() {
+            localStorage.clear();
+            window.location.href = '/pages/admin-login.html';
+        }
+
+        // Load quick stats
+        async function loadQuickStats() {
+            // Check for admin token - admin login uses 'access_token' not 'token'
+            const token = localStorage.getItem('access_token');
+            const isAdmin = localStorage.getItem('is_admin');
+            
+            if (!token || isAdmin !== 'true') {
+                console.warn('No admin token found. Please login as admin first.');
+                alert('Please login as admin to access reports.');
+                window.location.href = '/pages/admin-login.html';
+                return;
+            }
+
+            try {
+                // Fix API URL - config.js already includes /api
+                const baseURL = API_BASE_URL.replace('/api', '');
+                
+                const response = await fetch(`${baseURL}/api/admin/stats`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        console.error('Authentication failed');
+                        window.location.href = '/pages/admin-login.html';
+                        return;
+                    }
+                    throw new Error(`Stats request failed: ${response.status}`);
+                }
+
+                const stats = await response.json();
+                
+                // Update stats that work
+                document.getElementById('totalDeposits').textContent = `₦${stats.total_deposits?.toLocaleString() || '0'}`;
+                document.getElementById('totalSavings').textContent = `₦${stats.total_savings?.toLocaleString() || '0'}`;
+                document.getElementById('totalShares').textContent = `₦${stats.total_shares?.toLocaleString() || '0'}`;
+                document.getElementById('totalLoans').textContent = `₦${stats.total_loans?.toLocaleString() || '0'}`;
+                
+                // Get member count
+                try {
+                    const membersRes = await fetch(`${baseURL}/api/admin/users`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (membersRes.ok) {
+                        const members = await membersRes.json();
+                        document.getElementById('totalMembers').textContent = members.length || '0';
+                    } else {
+                        console.error('Failed to load members count:', membersRes.status);
+                        document.getElementById('totalMembers').textContent = '0';
+                    }
+                } catch (err) {
+                    console.error('Error loading members:', err);
+                    document.getElementById('totalMembers').textContent = '0';
+                }
+                
+                // Get transaction count - use larger limit to get better estimate
+                try {
+                    const txnRes = await fetch(`${baseURL}/api/admin/transactions/all?limit=100&offset=0`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (txnRes.ok) {
+                        const txnData = await txnRes.json();
+                        // If we get 100 results, there are likely more
+                        const count = txnData.length;
+                        document.getElementById('totalTransactions').textContent = count >= 100 ? '100+' : count.toString();
+                    } else {
+                        console.error('Failed to load transactions count:', txnRes.status);
+                        document.getElementById('totalTransactions').textContent = '0';
+                    }
+                } catch (err) {
+                    console.error('Error loading transactions:', err);
+                    document.getElementById('totalTransactions').textContent = '0';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                // Don't redirect on stats error, just log it
+            }
+        }
+
+        // Export ledger to Excel
+        async function exportLedger() {
+            // Check for admin token - admin login uses 'access_token' not 'token'
+            const token = localStorage.getItem('access_token');
+            const isAdmin = localStorage.getItem('is_admin');
+            
+            if (!token || isAdmin !== 'true') {
+                alert('Please login as admin first');
+                window.location.href = '/pages/admin-login.html';
+                return;
+            }
+
+            const btn = document.getElementById('exportBtn');
+            const btnText = document.getElementById('exportBtnText');
+            const statusDiv = document.getElementById('exportStatus');
+            
+            // Disable button and show loading
+            btn.disabled = true;
+            btnText.textContent = '⏳ Generating Excel file...';
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'status-message';
+            statusDiv.innerHTML = '<p style="margin: 0;">⏳ Processing... This may take a few moments for large datasets.</p>';
+
+            try {
+                // Fix API URL - config.js already includes /api
+                const baseURL = API_BASE_URL.replace('/api', '');
+                
+                const response = await fetch(`${baseURL}/api/admin/export/ledger`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        throw new Error('Authentication failed. Please login again.');
+                    }
+                    throw new Error(`Export failed: ${response.statusText}`);
+                }
+
+                // Get filename from Content-Disposition header
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'Coop_Ledger_Export.xlsx';
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename=(.+)/);
+                    if (match) {
+                        filename = match[1].replace(/['"]/g, '');
+                    }
+                }
+
+                // Download the file
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                // Show success message
+                statusDiv.className = 'status-message success';
+                statusDiv.innerHTML = '<p style="margin: 0;">✅ Ledger downloaded successfully! Check your Downloads folder.</p>';
+                
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btnText.textContent = '📥 Download Full Ledger (Excel)';
+                    setTimeout(() => {
+                        statusDiv.style.display = 'none';
+                    }, 3000);
+                }, 2000);
+
+            } catch (error) {
+                console.error('Export error:', error);
+                statusDiv.className = 'status-message error';
+                statusDiv.innerHTML = `<p style="margin: 0;">❌ Export failed: ${error.message}</p>`;
+                
+                // Reset button
+                btn.disabled = false;
+                btnText.textContent = '📥 Download Full Ledger (Excel)';
+            }
+        }
+
+        // Initialize page
+        loadQuickStats();
+    </script>
+</body>
+</html>

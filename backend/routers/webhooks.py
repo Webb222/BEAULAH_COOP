@@ -6,8 +6,10 @@ import hashlib
 import hmac
 import os
 from datetime import datetime, timezone
+from decimal import Decimal
 from fastapi import APIRouter, Request, HTTPException, Depends
 from sqlalchemy.orm import Session
+from sqlalchemy import select
 from dotenv import load_dotenv
 
 from database import get_db
@@ -100,7 +102,7 @@ async def handle_payment_success(data: dict, db: Session):
     """
     reference = data.get("reference", "")
     amount_kobo = data.get("amount", 0)
-    amount_naira = amount_kobo / 100  # Convert kobo to naira
+    amount_naira = Decimal(str(amount_kobo)) / Decimal('100')  # Convert kobo to naira with Decimal precision
     customer_email = data.get("customer", {}).get("email", "")
     status = data.get("status")
     
@@ -141,46 +143,53 @@ async def handle_payment_success(data: dict, db: Session):
         print(f"✅ Transaction already processed: {reference}")
         return
     
-    # Get or create account
-    account = db.query(models.Account).filter(
-        models.Account.user_id == user.id,
-        models.Account.module == module
-    ).first()
-    
-    if not account:
-        account = models.Account(
-            user_id=user.id,
-            module=module,
-            balance=0.0
-        )
-        db.add(account)
-        db.flush()
-    
-    # Process based on module
-    if module == models.ModuleType.loans:
-        # Loan repayment - find active loan and reduce balance
-        await handle_loan_repayment(user, amount_naira, reference, account, db)
-    else:
-        # Regular deposit (deposits, savings, shares)
-        account.balance = round(account.balance + amount_naira, 2)
+    try:
+        # Get account with row-level locking
+        account = db.execute(
+            select(models.Account)
+            .where(models.Account.user_id == user.id)
+            .where(models.Account.module == module)
+            .with_for_update()  # Lock row to prevent race conditions
+        ).scalar_one_or_none()
         
-        # Create transaction record
-        transaction = models.Transaction(
-            user_id=user.id,
-            module=module,
-            tx_type=models.TxType.credit,
-            amount=amount_naira,
-            description=f"Online payment (Ref: {reference})",
-            balance_after=account.balance,
-            created_at=datetime.now(timezone.utc)
-        )
-        db.add(transaction)
-    
-    db.commit()
-    print(f"✅ Payment credited: {user.full_name} - ₦{amount_naira:,.2f} to {module.value}")
+        if not account:
+            account = models.Account(
+                user_id=user.id,
+                module=module,
+                balance=Decimal('0.00')
+            )
+            db.add(account)
+            db.flush()
+        
+        # Process based on module
+        if module == models.ModuleType.loans:
+            # Loan repayment - find active loan and reduce balance
+            await handle_loan_repayment(user, amount_naira, reference, account, db)
+        else:
+            # Regular deposit (deposits, savings, shares)
+            account.balance = account.balance + amount_naira
+            
+            # Create transaction record
+            transaction = models.Transaction(
+                user_id=user.id,
+                module=module,
+                tx_type=models.TxType.credit,
+                amount=amount_naira,
+                description=f"Online payment (Ref: {reference})",
+                balance_after=account.balance,
+                created_at=datetime.now(timezone.utc)
+            )
+            db.add(transaction)
+        
+        db.commit()  # Atomically commits both balance update and ledger entry
+        print(f"✅ Payment credited: {user.full_name} - ₦{amount_naira:,.2f} to {module.value}")
+    except Exception as e:
+        db.rollback()  # Rollback on any failure
+        print(f"❌ Payment processing failed: {str(e)}")
+        raise
 
 
-async def handle_loan_repayment(user: models.User, amount: float, reference: str, account: models.Account, db: Session):
+async def handle_loan_repayment(user: models.User, amount: Decimal, reference: str, account: models.Account, db: Session):
     """Handle loan repayment specifically"""
     # Find active loans for this user
     loans = db.query(models.Loan).filter(
@@ -206,16 +215,16 @@ async def handle_loan_repayment(user: models.User, amount: float, reference: str
     db.add(loan_payment)
     
     # Update loan balance
-    loan.amount_repaid = round(loan.amount_repaid + amount, 2)
+    loan.amount_repaid = loan.amount_repaid + amount
     
     # Check if loan is fully paid
-    if round(loan.total_repayable - loan.amount_repaid, 2) <= 0:
+    if loan.total_repayable - loan.amount_repaid <= Decimal('0.00'):
         loan.status = models.LoanStatus.completed
         print(f"🎉 Loan {loan.id} fully repaid!")
     
     # Update account balance (loans account shows total outstanding)
     if account:
-        account.balance = max(0.0, round(account.balance - amount, 2))
+        account.balance = max(Decimal('0.00'), account.balance - amount)
     
     # Create transaction record
     transaction = models.Transaction(
@@ -224,7 +233,7 @@ async def handle_loan_repayment(user: models.User, amount: float, reference: str
         tx_type=models.TxType.debit,
         amount=amount,
         description=f"Loan repayment (Ref: {reference})",
-        balance_after=account.balance if account else 0.0,
+        balance_after=account.balance if account else Decimal('0.00'),
         created_at=datetime.now(timezone.utc)
     )
     db.add(transaction)

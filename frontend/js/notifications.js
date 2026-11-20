@@ -3,13 +3,13 @@
 
 // API Configuration
 const API_BASE_URL =
-    window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
+    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
+        ? 'https://web-production-e6c917c1.up.railway.app/api'  // Android app
         : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://127.0.0.1:8000/api'
-        : window.location.hostname.includes('onrender.com')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
+        ? 'http://127.0.0.1:8000/api'  // Web development
+        : window.location.hostname.includes('railway.app')
+        ? `https://${window.location.hostname}/api`  // Railway production
+        : window.location.origin + '/api';  // Other
 
 let currentFilter = 'all';
 let notifications = [];
@@ -36,14 +36,6 @@ function setupEventListeners() {
     // Mark all read button
     const markAllReadBtn = document.getElementById('markAllReadBtn');
     markAllReadBtn?.addEventListener('click', markAllNotificationsRead);
-    
-    // Logout button
-    document.getElementById('logoutBtn')?.addEventListener('click', () => {
-        if (confirm('Are you sure you want to logout?')) {
-            localStorage.removeItem('token');
-            window.location.href = '/pages/login.html';
-        }
-    });
 }
 
 function setActiveFilter(filter) {
@@ -68,6 +60,7 @@ function filterNotifications(notifications) {
         case 'loan_reminder':
         case 'meeting':
         case 'approval':
+        case 'rejection':
         case 'general':
             return notifications.filter(n => n.type === currentFilter);
         case 'all':
@@ -118,18 +111,37 @@ function renderNotifications(filteredNotifications) {
     const emptyState = document.getElementById('emptyState');
     
     if (filteredNotifications.length === 0) {
-        container.innerHTML = '';
-        container.appendChild(emptyState);
+        // Show empty state
+        if (emptyState) {
+            emptyState.style.display = 'block';
+        }
+        // Remove all notification items
+        const items = container.querySelectorAll('.notification-item');
+        items.forEach(item => item.remove());
         return;
     }
     
-    emptyState.style.display = 'none';
+    // Hide empty state if it exists
+    if (emptyState) {
+        emptyState.style.display = 'none';
+    }
     
-    const notificationsHTML = filteredNotifications.map(notification => 
-        createNotificationHTML(notification)
+    const notificationsHTML = filteredNotifications.map((notification, index) => 
+        createNotificationHTML(notification, index)
     ).join('');
     
-    container.innerHTML = notificationsHTML;
+    // Create a temporary container to hold notifications
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = notificationsHTML;
+    
+    // Clear container but keep empty state
+    const items = container.querySelectorAll('.notification-item');
+    items.forEach(item => item.remove());
+    
+    // Append new notifications
+    while (tempDiv.firstChild) {
+        container.appendChild(tempDiv.firstChild);
+    }
     
     // Add event listeners to notification items
     document.querySelectorAll('.notification-item').forEach(item => {
@@ -162,10 +174,11 @@ function renderNotifications(filteredNotifications) {
     });
 }
 
-function createNotificationHTML(notification) {
+function createNotificationHTML(notification, index) {
     const isUnread = !notification.is_read;
     const timeAgo = getTimeAgo(notification.created_at);
     const icon = getNotificationIcon(notification.type);
+    const notificationNumber = index + 1;
     
     return `
         <div class="notification-item ${isUnread ? 'unread' : 'read'}" 
@@ -175,7 +188,17 @@ function createNotificationHTML(notification) {
                     ${icon}
                 </div>
                 <div class="notification-content">
-                    <h4 class="notification-title">${escapeHtml(notification.title)}</h4>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                        <span style="
+                            font-size: 0.6875rem;
+                            font-weight: 700;
+                            color: var(--text-tertiary);
+                            background: var(--bg-tertiary);
+                            padding: 0.125rem 0.5rem;
+                            border-radius: var(--radius-sm);
+                        ">#${notificationNumber}</span>
+                        <h4 class="notification-title" style="margin: 0;">${escapeHtml(notification.title)}</h4>
+                    </div>
                     <p class="notification-message">${escapeHtml(notification.message)}</p>
                     <div class="notification-meta">
                         <span class="notification-time">${timeAgo}</span>
@@ -206,6 +229,7 @@ function getNotificationIcon(type) {
         'loan_reminder': '💰',
         'meeting': '📅',
         'approval': '✅',
+        'rejection': '❌',
         'general': '📢',
         'system': '⚙️'
     };
@@ -213,16 +237,38 @@ function getNotificationIcon(type) {
 }
 
 function getTimeAgo(dateString) {
+    // Parse the date string - backend sends UTC timestamps
     const date = new Date(dateString);
     const now = new Date();
+    
+    // Calculate difference in seconds
     const diffInSeconds = Math.floor((now - date) / 1000);
     
-    if (diffInSeconds < 60) return 'Just now';
-    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)}m ago`;
-    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`;
-    if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`;
+    // Handle negative differences (future dates due to timezone issues)
+    if (diffInSeconds < 0) {
+        return 'Just now';
+    }
     
-    return date.toLocaleDateString();
+    if (diffInSeconds < 60) return 'Just now';
+    if (diffInSeconds < 3600) {
+        const minutes = Math.floor(diffInSeconds / 60);
+        return `${minutes}m ago`;
+    }
+    if (diffInSeconds < 86400) {
+        const hours = Math.floor(diffInSeconds / 3600);
+        return `${hours}h ago`;
+    }
+    if (diffInSeconds < 604800) {
+        const days = Math.floor(diffInSeconds / 86400);
+        return `${days}d ago`;
+    }
+    
+    // For older notifications, show the actual date
+    return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+    });
 }
 
 async function markNotificationRead(notificationId) {

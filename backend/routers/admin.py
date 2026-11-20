@@ -1,7 +1,8 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, select
+from decimal import Decimal
 
 from database import get_db
 import models
@@ -105,7 +106,7 @@ def approve_withdrawal_request(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user),
 ):
-    """Approve a withdrawal request and process the debit (admin only)"""
+    """Approve a withdrawal request, process the debit, and delete the request (admin only)"""
     # TODO: Add admin role check
     
     withdrawal = db.query(models.WithdrawalRequest).filter(
@@ -118,56 +119,70 @@ def approve_withdrawal_request(
     if withdrawal.status != models.WithdrawalStatus.pending:
         raise HTTPException(status_code=400, detail="Withdrawal request is not pending")
     
-    # Update withdrawal status
-    withdrawal.status = models.WithdrawalStatus.approved
-    from datetime import datetime, timezone
-    withdrawal.processed_at = datetime.now(timezone.utc)
-    
-    # Debit the account
-    account = db.query(models.Account).filter(
-        models.Account.user_id == withdrawal.user_id,
-        models.Account.module == withdrawal.module
-    ).first()
-    
-    if not account:
-        raise HTTPException(status_code=404, detail="Account not found")
-    
-    if account.balance < withdrawal.amount:
-        raise HTTPException(status_code=400, detail="Insufficient balance")
-    
-    account.balance = round(account.balance - withdrawal.amount, 2)
-    
-    # Create transaction record
-    tx = models.Transaction(
-        user_id=withdrawal.user_id,
-        module=withdrawal.module,
-        tx_type=models.TxType.debit,
-        amount=withdrawal.amount,
-        description=f"Withdrawal: {withdrawal.reason}",
-        balance_after=account.balance
-    )
-    db.add(tx)
-    
-    # Create notification for user
-    notification = NotificationCreate(
-        user_id=withdrawal.user_id,
-        title="💰 Withdrawal Approved",
-        message=f"Your {withdrawal.module.value} withdrawal request of ₦{withdrawal.amount:,.2f} has been approved and the funds have been wired to your account.",
-        type="approval",
-        priority="high",
-        data={
-            "withdrawal_id": withdrawal.id,
-            "module": withdrawal.module.value,
-            "amount": float(withdrawal.amount),
-            "bank_name": withdrawal.bank_name,
-            "account_number": withdrawal.account_number[-4:]  # Last 4 digits only
-        }
-    )
-    
-    create_notification(db, notification)
-    
-    db.commit()
-    return {"message": "Withdrawal approved and processed"}
+    try:
+        # Store details before deletion
+        user_id = withdrawal.user_id
+        module = withdrawal.module
+        amount = Decimal(str(withdrawal.amount))  # Convert to Decimal for precision
+        bank_name = withdrawal.bank_name
+        account_number = withdrawal.account_number
+        reason = withdrawal.reason
+        
+        # Get account with row-level locking
+        account = db.execute(
+            select(models.Account)
+            .where(models.Account.user_id == user_id)
+            .where(models.Account.module == module)
+            .with_for_update()  # Lock row to prevent race conditions
+        ).scalar_one_or_none()
+        
+        if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+        
+        if account.balance < amount:
+            raise HTTPException(status_code=400, detail="Insufficient balance")
+        
+        account.balance = account.balance - amount
+        
+        # Create transaction record
+        tx = models.Transaction(
+            user_id=user_id,
+            module=module,
+            tx_type=models.TxType.debit,
+            amount=amount,
+            description=f"Withdrawal: {reason}",
+            balance_after=account.balance
+        )
+        db.add(tx)
+        
+        # Create notification for user
+        notification = NotificationCreate(
+            user_id=user_id,
+            title="💰 Withdrawal Approved",
+            message=f"Your {module.value} withdrawal request of ₦{amount:,.2f} has been approved and the funds have been wired to your account.",
+            type="approval",
+            priority="high",
+            data={
+                "withdrawal_id": withdrawal_id,
+                "module": module.value,
+                "amount": float(amount),
+                "bank_name": bank_name,
+                "account_number": account_number[-4:]  # Last 4 digits only
+            }
+        )
+        
+        create_notification(db, notification)
+        
+        # Delete the withdrawal request after processing
+        db.delete(withdrawal)
+        
+        db.commit()  # Atomically commits balance update, ledger entry, and notification
+        return {"message": "Withdrawal approved and processed"}
+    except HTTPException:
+        raise  # Re-raise validation errors
+    except Exception as e:
+        db.rollback()  # Rollback all changes on failure
+        raise HTTPException(status_code=500, detail=f"Withdrawal processing failed: {str(e)}")
 
 
 # ── Reject withdrawal request ─────────────────────────────────────────────────
@@ -175,10 +190,11 @@ def approve_withdrawal_request(
 @router.post("/withdrawals/{withdrawal_id}/reject")
 def reject_withdrawal_request(
     withdrawal_id: int,
+    reason: str = "Your withdrawal request has been reviewed and cannot be processed at this time.",
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user),
 ):
-    """Reject a withdrawal request (admin only)"""
+    """Reject a withdrawal request, send notification, and delete the request (admin only)"""
     # TODO: Add admin role check
     
     withdrawal = db.query(models.WithdrawalRequest).filter(
@@ -191,26 +207,30 @@ def reject_withdrawal_request(
     if withdrawal.status != models.WithdrawalStatus.pending:
         raise HTTPException(status_code=400, detail="Withdrawal request is not pending")
     
-    withdrawal.status = models.WithdrawalStatus.rejected
-    from datetime import datetime, timezone
-    withdrawal.processed_at = datetime.now(timezone.utc)
+    # Store details before deletion
+    user_id = withdrawal.user_id
+    module = withdrawal.module
+    amount = withdrawal.amount
     
     # Create notification for user
     notification = NotificationCreate(
-        user_id=withdrawal.user_id,
-        title="❌ Withdrawal Request Rejected",
-        message=f"Your {withdrawal.module.value} withdrawal request of ₦{withdrawal.amount:,.2f} has been reviewed and rejected. Please contact support for more information.",
+        user_id=user_id,
+        title="❌ Withdrawal Request Declined",
+        message=f"Your {module.value} withdrawal request of ₦{amount:,.2f} has been reviewed and declined. {reason}",
         type="rejection", 
         priority="normal",
         data={
-            "withdrawal_id": withdrawal.id,
-            "module": withdrawal.module.value,
-            "amount": float(withdrawal.amount),
-            "rejected_at": withdrawal.processed_at.isoformat()
+            "withdrawal_id": withdrawal_id,
+            "module": module.value,
+            "amount": float(amount),
+            "reason": reason
         }
     )
     
     create_notification(db, notification)
+    
+    # Delete the withdrawal request after creating notification
+    db.delete(withdrawal)
     
     db.commit()
     return {"message": "Withdrawal request rejected"}
@@ -376,52 +396,63 @@ def admin_manual_transaction(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid module or transaction type")
     
-    # Get account
-    account = db.query(models.Account).filter(
-        models.Account.user_id == req.user_id,
-        models.Account.module == module_enum
-    ).first()
-    
-    if not account:
-        raise HTTPException(status_code=404, detail="Account not found")
-    
-    # Check for sufficient balance if debit
-    if tx_type_enum == models.TxType.debit:
-        if account.balance < req.amount:
-            raise HTTPException(status_code=400, detail="Insufficient balance")
-        account.balance = round(account.balance - req.amount, 2)
-    else:  # credit
-        account.balance = round(account.balance + req.amount, 2)
-    
-    # Create transaction record
-    tx = models.Transaction(
-        user_id=req.user_id,
-        module=module_enum,
-        tx_type=tx_type_enum,
-        amount=req.amount,
-        description=req.description or f"Manual {req.tx_type} by admin",
-        balance_after=account.balance
-    )
-    
-    # If created_at is provided (during edit), use it to preserve original date
-    if req.created_at:
-        try:
-            from datetime import datetime, timezone
-            # Parse ISO format date string
-            tx.created_at = datetime.fromisoformat(req.created_at.replace('Z', '+00:00'))
-        except (ValueError, AttributeError):
-            # If parsing fails, use current time
-            pass
-    
-    db.add(tx)
-    db.commit()
-    db.refresh(tx)
-    
-    return {
-        "message": f"Transaction recorded successfully",
-        "new_balance": account.balance,
-        "transaction_id": tx.id
-    }
+    try:
+        # Get account with row-level locking
+        account = db.execute(
+            select(models.Account)
+            .where(models.Account.user_id == req.user_id)
+            .where(models.Account.module == module_enum)
+            .with_for_update()  # Lock row to prevent race conditions
+        ).scalar_one_or_none()
+        
+        if not account:
+            raise HTTPException(status_code=404, detail="Account not found")
+        
+        # Convert to Decimal for precision
+        amount = Decimal(str(req.amount))
+        
+        # Check for sufficient balance if debit
+        if tx_type_enum == models.TxType.debit:
+            if account.balance < amount:
+                raise HTTPException(status_code=400, detail="Insufficient balance")
+            account.balance = account.balance - amount
+        else:  # credit
+            account.balance = account.balance + amount
+        
+        # Create transaction record
+        tx = models.Transaction(
+            user_id=req.user_id,
+            module=module_enum,
+            tx_type=tx_type_enum,
+            amount=amount,
+            description=req.description or f"Manual {req.tx_type} by admin",
+            balance_after=account.balance
+        )
+        
+        # If created_at is provided (during edit), use it to preserve original date
+        if req.created_at:
+            try:
+                from datetime import datetime, timezone
+                # Parse ISO format date string
+                tx.created_at = datetime.fromisoformat(req.created_at.replace('Z', '+00:00'))
+            except (ValueError, AttributeError):
+                # If parsing fails, use current time
+                pass
+        
+        db.add(tx)
+        db.commit()  # Atomically commits balance update and ledger entry
+        db.refresh(tx)
+        
+        return {
+            "message": f"Transaction recorded successfully",
+            "new_balance": float(account.balance),
+            "transaction_id": tx.id
+        }
+    except HTTPException:
+        raise  # Re-raise validation errors
+    except Exception as e:
+        db.rollback()  # Rollback all changes on failure
+        raise HTTPException(status_code=500, detail=f"Transaction failed: {str(e)}")
 
 
 # ── Get all pending requests (loans + withdrawals) ────────────────────────────
@@ -548,6 +579,9 @@ def bulk_shares_deduction(
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
     
+    # Convert amount to Decimal for precision
+    amount = Decimal(str(req.amount))
+    
     # Get target members (all if user_ids is empty, otherwise specific members)
     if req.user_ids:
         members = db.query(models.User).filter(
@@ -565,90 +599,99 @@ def bulk_shares_deduction(
     failed = []
     skipped = []
     
-    for member in members:
-        # Check if shares were already deducted for this member on this meeting date
-        # Look for any DEBIT transaction in shares module on this date with matching description
-        start_of_day = datetime.combine(meeting_date, datetime.min.time()).replace(tzinfo=timezone.utc)
-        end_of_day = datetime.combine(meeting_date, datetime.max.time()).replace(tzinfo=timezone.utc)
-        
-        existing_deduction = db.query(models.Transaction).filter(
-            models.Transaction.user_id == member.id,
-            models.Transaction.module == models.ModuleType.shares,
-            models.Transaction.tx_type == models.TxType.debit,
-            models.Transaction.created_at >= start_of_day,
-            models.Transaction.created_at <= end_of_day,
-            models.Transaction.description.like(f"%{req.description}%")
-        ).first()
-        
-        if existing_deduction:
-            # Shares already deducted for this meeting - skip them
-            skipped.append({
+    try:
+        for member in members:
+            # Check if shares were already deducted for this member on this meeting date
+            # Look for any DEBIT transaction in shares module on this date with matching description
+            start_of_day = datetime.combine(meeting_date, datetime.min.time()).replace(tzinfo=timezone.utc)
+            end_of_day = datetime.combine(meeting_date, datetime.max.time()).replace(tzinfo=timezone.utc)
+            
+            existing_deduction = db.query(models.Transaction).filter(
+                models.Transaction.user_id == member.id,
+                models.Transaction.module == models.ModuleType.shares,
+                models.Transaction.tx_type == models.TxType.debit,
+                models.Transaction.created_at >= start_of_day,
+                models.Transaction.created_at <= end_of_day,
+                models.Transaction.description.like(f"%{req.description}%")
+            ).first()
+            
+            if existing_deduction:
+                # Shares already deducted for this meeting - skip them
+                skipped.append({
+                    "member_id": member.member_id,
+                    "name": member.full_name,
+                    "reason": f"Already deducted ₦{existing_deduction.amount} on this date"
+                })
+                continue
+            
+            # Get shares account with row-level locking
+            account = db.execute(
+                select(models.Account)
+                .where(models.Account.user_id == member.id)
+                .where(models.Account.module == models.ModuleType.shares)
+                .with_for_update()
+            ).scalar_one_or_none()
+            
+            if not account:
+                failed.append({
+                    "member_id": member.member_id,
+                    "name": member.full_name,
+                    "reason": "Shares account not found"
+                })
+                continue
+            
+            # Check if sufficient balance
+            if account.balance < amount:
+                failed.append({
+                    "member_id": member.member_id,
+                    "name": member.full_name,
+                    "reason": f"Insufficient balance (₦{account.balance})"
+                })
+                continue
+            
+            # Store old balance for reporting
+            old_balance = account.balance
+            
+            # Deduct from shares
+            account.balance = account.balance - amount
+            
+            # Create debit transaction
+            tx = models.Transaction(
+                user_id=member.id,
+                module=models.ModuleType.shares,
+                tx_type=models.TxType.debit,
+                amount=amount,
+                description=f"{req.description} - {meeting_date.strftime('%d %b %Y')} (Deducted by admin {current_user.email})",
+                balance_after=account.balance,
+                created_at=datetime.now(timezone.utc)
+            )
+            db.add(tx)
+            
+            successful.append({
                 "member_id": member.member_id,
                 "name": member.full_name,
-                "reason": f"Already deducted ₦{existing_deduction.amount} on this date"
+                "old_balance": float(old_balance),
+                "new_balance": float(account.balance)
             })
-            continue
         
-        # Get shares account
-        account = db.query(models.Account).filter(
-            models.Account.user_id == member.id,
-            models.Account.module == models.ModuleType.shares
-        ).first()
+        db.commit()  # Atomic commit - all or nothing
         
-        if not account:
-            failed.append({
-                "member_id": member.member_id,
-                "name": member.full_name,
-                "reason": "Shares account not found"
-            })
-            continue
-        
-        # Check if sufficient balance
-        if account.balance < req.amount:
-            failed.append({
-                "member_id": member.member_id,
-                "name": member.full_name,
-                "reason": f"Insufficient balance (₦{account.balance})"
-            })
-            continue
-        
-        # Deduct from shares
-        account.balance = round(account.balance - req.amount, 2)
-        
-        # Create debit transaction
-        tx = models.Transaction(
-            user_id=member.id,
-            module=models.ModuleType.shares,
-            tx_type=models.TxType.debit,
-            amount=req.amount,
-            description=f"{req.description} - {meeting_date.strftime('%d %b %Y')} (Deducted by admin {current_user.email})",
-            balance_after=account.balance,
-            created_at=datetime.now(timezone.utc)
-        )
-        db.add(tx)
-        
-        successful.append({
-            "member_id": member.member_id,
-            "name": member.full_name,
-            "old_balance": account.balance + req.amount,
-            "new_balance": account.balance
-        })
-    
-    db.commit()
-    
-    return {
-        "message": f"Shares deduction completed",
-        "meeting_date": req.meeting_date,
-        "total_members": len(members),
-        "successful": len(successful),
-        "failed": len(failed),
-        "skipped": len(skipped),
-        "amount_per_member": req.amount,
-        "total_deducted": req.amount * len(successful),
-        "successful_members": successful,
-        "failed_members": failed,
-        "skipped_members": skipped
-    }
+        return {
+            "message": f"Shares deduction completed",
+            "meeting_date": req.meeting_date,
+            "total_members": len(members),
+            "successful": len(successful),
+            "failed": len(failed),
+            "skipped": len(skipped),
+            "amount_per_member": float(amount),
+            "total_deducted": float(amount * len(successful)),
+            "successful_members": successful,
+            "failed_members": failed,
+            "skipped_members": skipped
+        }
+    except Exception as e:
+        db.rollback()  # Rollback on any error
+        raise HTTPException(status_code=500, detail=f"Shares deduction failed: {str(e)}")
 
 
 # ── Update an existing transaction ────────────────────────────────────────────
@@ -1140,3 +1183,338 @@ def delete_transaction(
         "deleted_type": transaction.tx_type.value,
         "new_balance": account.balance
     }
+
+
+# ── Export Ledger to Excel ────────────────────────────────────────────────────
+
+@router.get("/export/ledger")
+def export_ledger_to_excel(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """
+    Export complete ledger to Excel with multiple sheets:
+    - All Transactions (complete audit trail)
+    - Member Balances (current balances)
+    - Transaction Summary (by member and module)
+    - Deposits Ledger, Savings Ledger, Shares Ledger, Loans Ledger
+    """
+    from fastapi.responses import StreamingResponse
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.utils import get_column_letter
+    from io import BytesIO
+    from datetime import datetime, timezone
+    
+    try:
+        # Create workbook
+        wb = Workbook()
+        wb.remove(wb.active)  # Remove default sheet
+        
+        # Define styles
+        header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF", size=11)
+        border = Border(
+            left=Side(style='thin'),
+            right=Side(style='thin'),
+            top=Side(style='thin'),
+            bottom=Side(style='thin')
+        )
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 1: All Transactions (Complete Audit Trail)
+        # ─────────────────────────────────────────────────────────────────────
+        ws_all = wb.create_sheet("All Transactions")
+        ws_all.append([
+            "Transaction ID", "Date & Time", "Member ID", "Member Name", 
+            "Module", "Type", "Amount (₦)", "Balance After (₦)", "Description"
+        ])
+        
+        # Style header
+        for cell in ws_all[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = border
+        
+        # Get all transactions with user info
+        transactions = db.query(models.Transaction).join(
+            models.User
+        ).order_by(models.Transaction.created_at.desc()).all()
+        
+        for txn in transactions:
+            ws_all.append([
+                txn.id,
+                txn.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                txn.user.member_id,
+                txn.user.full_name,
+                txn.module.value.upper(),
+                txn.tx_type.value.upper(),
+                float(txn.amount),
+                float(txn.balance_after),
+                txn.description
+            ])
+        
+        # Auto-size columns
+        for col_num in range(1, 10):
+            column_letter = get_column_letter(col_num)
+            max_length = 0
+            for cell in ws_all[column_letter]:
+                if cell.value:
+                    max_length = max(max_length, len(str(cell.value)))
+            ws_all.column_dimensions[column_letter].width = min(max_length + 2, 50)
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 2: Member Balances (Current Snapshot)
+        # ─────────────────────────────────────────────────────────────────────
+        ws_balances = wb.create_sheet("Member Balances")
+        ws_balances.append([
+            "Member ID", "Full Name", "Society", "Deposits (₦)", 
+            "Savings (₦)", "Shares (₦)", "Loans (₦)", "Total Assets (₦)"
+        ])
+        
+        for cell in ws_balances[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = border
+        
+        # Get all members with balances
+        from sqlalchemy.orm import joinedload
+        members = db.query(models.User).filter(
+            models.User.is_admin == False
+        ).options(joinedload(models.User.accounts)).all()
+        
+        for member in members:
+            balances = {acc.module.value: float(acc.balance) for acc in member.accounts}
+            deposits = balances.get('deposits', 0.0)
+            savings = balances.get('savings', 0.0)
+            shares = balances.get('shares', 0.0)
+            loans = balances.get('loans', 0.0)
+            total = deposits + savings + shares + loans
+            
+            ws_balances.append([
+                member.member_id,
+                member.full_name,
+                member.society or "Unassigned",
+                deposits,
+                savings,
+                shares,
+                loans,
+                total
+            ])
+        
+        # Auto-size columns
+        for col_num in range(1, 9):
+            column_letter = get_column_letter(col_num)
+            ws_balances.column_dimensions[column_letter].width = 18
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 3: Deposits Ledger
+        # ─────────────────────────────────────────────────────────────────────
+        ws_deposits = wb.create_sheet("Deposits Ledger")
+        ws_deposits.append([
+            "Date", "Member ID", "Member Name", "Type", 
+            "Amount (₦)", "Balance After (₦)", "Description"
+        ])
+        
+        for cell in ws_deposits[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        deposits_txns = db.query(models.Transaction).join(
+            models.User
+        ).filter(
+            models.Transaction.module == models.ModuleType.deposits
+        ).order_by(models.Transaction.created_at.desc()).all()
+        
+        for txn in deposits_txns:
+            ws_deposits.append([
+                txn.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                txn.user.member_id,
+                txn.user.full_name,
+                txn.tx_type.value.upper(),
+                float(txn.amount),
+                float(txn.balance_after),
+                txn.description
+            ])
+        
+        for col_num in range(1, 8):
+            ws_deposits.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 4: Savings Ledger
+        # ─────────────────────────────────────────────────────────────────────
+        ws_savings = wb.create_sheet("Savings Ledger")
+        ws_savings.append([
+            "Date", "Member ID", "Member Name", "Type", 
+            "Amount (₦)", "Balance After (₦)", "Description"
+        ])
+        
+        for cell in ws_savings[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        savings_txns = db.query(models.Transaction).join(
+            models.User
+        ).filter(
+            models.Transaction.module == models.ModuleType.savings
+        ).order_by(models.Transaction.created_at.desc()).all()
+        
+        for txn in savings_txns:
+            ws_savings.append([
+                txn.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                txn.user.member_id,
+                txn.user.full_name,
+                txn.tx_type.value.upper(),
+                float(txn.amount),
+                float(txn.balance_after),
+                txn.description
+            ])
+        
+        for col_num in range(1, 8):
+            ws_savings.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 5: Shares Ledger
+        # ─────────────────────────────────────────────────────────────────────
+        ws_shares = wb.create_sheet("Shares Ledger")
+        ws_shares.append([
+            "Date", "Member ID", "Member Name", "Type", 
+            "Amount (₦)", "Balance After (₦)", "Description"
+        ])
+        
+        for cell in ws_shares[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        shares_txns = db.query(models.Transaction).join(
+            models.User
+        ).filter(
+            models.Transaction.module == models.ModuleType.shares
+        ).order_by(models.Transaction.created_at.desc()).all()
+        
+        for txn in shares_txns:
+            ws_shares.append([
+                txn.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                txn.user.member_id,
+                txn.user.full_name,
+                txn.tx_type.value.upper(),
+                float(txn.amount),
+                float(txn.balance_after),
+                txn.description
+            ])
+        
+        for col_num in range(1, 8):
+            ws_shares.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 6: Loans Ledger
+        # ─────────────────────────────────────────────────────────────────────
+        ws_loans = wb.create_sheet("Loans Ledger")
+        ws_loans.append([
+            "Date", "Member ID", "Member Name", "Type", 
+            "Amount (₦)", "Balance After (₦)", "Description"
+        ])
+        
+        for cell in ws_loans[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        loans_txns = db.query(models.Transaction).join(
+            models.User
+        ).filter(
+            models.Transaction.module == models.ModuleType.loans
+        ).order_by(models.Transaction.created_at.desc()).all()
+        
+        for txn in loans_txns:
+            ws_loans.append([
+                txn.created_at.strftime("%Y-%m-%d %H:%M:%S"),
+                txn.user.member_id,
+                txn.user.full_name,
+                txn.tx_type.value.upper(),
+                float(txn.amount),
+                float(txn.balance_after),
+                txn.description
+            ])
+        
+        for col_num in range(1, 8):
+            ws_loans.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # ─────────────────────────────────────────────────────────────────────
+        # Sheet 7: Transaction Summary (Aggregated by Member)
+        # ─────────────────────────────────────────────────────────────────────
+        ws_summary = wb.create_sheet("Transaction Summary")
+        ws_summary.append([
+            "Member ID", "Member Name", "Module", "Total Credits (₦)", 
+            "Total Debits (₦)", "Net Amount (₦)", "Transaction Count"
+        ])
+        
+        for cell in ws_summary[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        
+        # Get aggregated data
+        from sqlalchemy import case
+        summary_query = db.query(
+            models.User.member_id,
+            models.User.full_name,
+            models.Transaction.module,
+            func.sum(
+                case((models.Transaction.tx_type == models.TxType.credit, models.Transaction.amount), else_=0)
+            ).label('total_credits'),
+            func.sum(
+                case((models.Transaction.tx_type == models.TxType.debit, models.Transaction.amount), else_=0)
+            ).label('total_debits'),
+            func.count(models.Transaction.id).label('tx_count')
+        ).join(
+            models.Transaction
+        ).group_by(
+            models.User.member_id,
+            models.User.full_name,
+            models.Transaction.module
+        ).order_by(
+            models.User.member_id,
+            models.Transaction.module
+        ).all()
+        
+        for row in summary_query:
+            total_credits = float(row.total_credits or 0)
+            total_debits = float(row.total_debits or 0)
+            net = total_credits - total_debits
+            
+            ws_summary.append([
+                row.member_id,
+                row.full_name,
+                row.module.value.upper(),
+                total_credits,
+                total_debits,
+                net,
+                row.tx_count
+            ])
+        
+        for col_num in range(1, 8):
+            ws_summary.column_dimensions[get_column_letter(col_num)].width = 20
+        
+        # Save to BytesIO
+        excel_file = BytesIO()
+        wb.save(excel_file)
+        excel_file.seek(0)
+        
+        # Generate filename with timestamp
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        filename = f"Coop_Ledger_Export_{timestamp}.xlsx"
+        
+        return StreamingResponse(
+            excel_file,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Export failed: {str(e)}")

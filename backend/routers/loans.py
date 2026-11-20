@@ -171,11 +171,16 @@ def approve_loan(
     """
     Admin endpoint to approve loan and set interest rate.
     This calculates monthly payment, total repayable, and updates account balance.
-    TODO: Add admin role check here
+    Creates notification for user and changes loan status from pending to active.
     """
+    from routers.notifications import create_notification, NotificationCreate
+    
     loan = db.query(models.Loan).filter(models.Loan.id == loan_id).first()
     if not loan:
         raise HTTPException(status_code=404, detail="Loan not found.")
+    
+    if loan.status != models.LoanStatus.pending:
+        raise HTTPException(status_code=400, detail="Only pending loans can be approved.")
     
     # Calculate loan details based on admin-set interest rate
     total_interest    = round(loan.principal * (interest_rate / 100) * loan.tenure_months, 2)
@@ -215,6 +220,27 @@ def approve_loan(
         balance_after = acc.balance,
     )
     db.add(tx)
+    
+    # Create notification for user
+    notification = NotificationCreate(
+        user_id=loan.user_id,
+        title="🎉 Loan Application Approved!",
+        message=f"Great news! Your loan application for ₦{loan.principal:,.2f} has been approved. The funds will be disbursed to your bank account ({loan.bank_name} - {loan.account_number[-4:]}). Monthly repayment: ₦{monthly_repayment:,.2f} for {loan.tenure_months} months.",
+        type="approval",
+        priority="high",
+        data={
+            "loan_id": loan.id,
+            "principal": float(loan.principal),
+            "interest_rate": float(interest_rate),
+            "tenure_months": loan.tenure_months,
+            "monthly_repayment": float(monthly_repayment),
+            "total_repayable": float(total_repayable),
+            "bank_name": loan.bank_name,
+            "account_number": loan.account_number[-4:]  # Last 4 digits only
+        }
+    )
+    create_notification(db, notification)
+    
     db.commit()
     db.refresh(loan)
     return _to_loan_out(loan)
@@ -225,13 +251,16 @@ def approve_loan(
 @router.put("/{loan_id}/reject", status_code=status.HTTP_200_OK)
 def reject_loan(
     loan_id: int,
+    reason: str = "Your loan application has been reviewed and cannot be approved at this time.",
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
 ):
     """
     Admin endpoint to reject a pending loan application.
-    This deletes the loan application from the database.
+    Creates a rejection notification for the user and deletes the loan application.
     """
+    from routers.notifications import create_notification, NotificationCreate
+    
     loan = db.query(models.Loan).filter(models.Loan.id == loan_id).first()
     if not loan:
         raise HTTPException(status_code=404, detail="Loan not found.")
@@ -241,6 +270,27 @@ def reject_loan(
             status_code=400, 
             detail="Only pending loan applications can be rejected."
         )
+    
+    # Store loan details before deletion for notification
+    user_id = loan.user_id
+    principal = loan.principal
+    purpose = loan.purpose
+    
+    # Create notification for user BEFORE deleting
+    notification = NotificationCreate(
+        user_id=user_id,
+        title="❌ Loan Application Declined",
+        message=f"Your loan application for ₦{principal:,.2f} has been reviewed and declined. {reason} Please contact your cooperative society for more information.",
+        type="rejection",
+        priority="normal",
+        data={
+            "loan_id": loan.id,
+            "principal": float(principal),
+            "purpose": purpose,
+            "reason": reason
+        }
+    )
+    create_notification(db, notification)
     
     # Delete the loan application
     db.delete(loan)

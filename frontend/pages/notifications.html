@@ -1,88 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Notifications - Coop Union</title>
-    <link rel="stylesheet" href="/css/theme.css?v=20260925160000">
-    <link rel="stylesheet" href="/css/module.css?v=20260925160000">
+    <title>Notifications - Beulah Cooperative Society</title>
+    <link rel="stylesheet" href="/css/modern-design.css?v=20261118140000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔔</text></svg>">
     <style>
-        /* Mobile responsive adjustments for top bar */
-        @media (max-width: 768px) {
-            .top-bar {
-                padding: 0.75rem 1rem !important;
-                gap: 0.5rem !important;
-            }
-            .back-button {
-                padding: 0.375rem 0.75rem !important;
-                gap: 0.25rem !important;
-            }
-            .back-button span:last-child {
-                display: none;
-            }
-            .page-title-section h1 {
-                font-size: 1rem !important;
-            }
-            .page-title-section p {
-                font-size: 0.75rem !important;
-            }
-            .date-display {
-                display: none !important;
-            }
-            .btn-logout {
-                padding: 0.375rem 0.75rem !important;
-                font-size: 0.8125rem !important;
-            }
-        }
-        @media (max-width: 480px) {
-            .top-bar {
-                padding: 0.625rem 0.875rem !important;
-            }
-            .back-button {
-                padding: 0.25rem 0.5rem !important;
-            }
-            .page-title-section h1 {
-                font-size: 0.9375rem !important;
-            }
-            .page-title-section p {
-                font-size: 0.6875rem !important;
-            }
-            .btn-logout {
-                padding: 0.375rem 0.625rem !important;
-                font-size: 0.75rem !important;
-            }
-        }
-
         /* Notification specific styles */
         .notification-item {
-            padding: 1rem;
-            margin-bottom: 0.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
+            padding: var(--space-3);
+            margin-bottom: var(--space-2);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-medium);
             transition: all 0.2s ease;
             cursor: pointer;
+            background: var(--bg-elevated);
         }
 
         .notification-item:hover {
-            background: var(--bg-tertiary);
+            background: var(--bg-secondary);
             transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
         }
 
         .notification-item.unread {
-            background: var(--blue-50);
-            border-left: 4px solid var(--blue-primary);
+            background: rgba(79, 70, 229, 0.05);
+            border-left: 4px solid var(--primary-500);
         }
 
         .notification-item.read {
-            background: var(--bg-secondary);
-            opacity: 0.8;
+            opacity: 0.7;
         }
 
         .notification-header {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.5rem;
+            gap: var(--space-3);
+            margin-bottom: var(--space-2);
         }
 
         .notification-icon {
@@ -93,6 +48,7 @@
             align-items: center;
             justify-content: center;
             font-size: 1.25rem;
+            flex-shrink: 0;
         }
 
         .notification-icon.loan_reminder {
@@ -107,33 +63,38 @@
             background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
         }
 
+        .notification-icon.rejection {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
         .notification-icon.general {
             background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
         }
 
         .notification-content {
             flex: 1;
+            min-width: 0;
         }
 
         .notification-title {
             font-weight: 600;
             color: var(--text-primary);
-            margin: 0 0 0.25rem 0;
+            margin: 0 0 var(--space-1);
             font-size: 0.875rem;
         }
 
         .notification-message {
             color: var(--text-secondary);
             font-size: 0.8125rem;
-            line-height: 1.4;
-            margin: 0;
+            line-height: 1.5;
+            margin: 0 0 var(--space-2);
         }
 
         .notification-meta {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            margin-top: 0.5rem;
+            gap: var(--space-3);
+            flex-wrap: wrap;
         }
 
         .notification-time {
@@ -143,18 +104,18 @@
 
         .notification-priority {
             padding: 0.125rem 0.5rem;
-            border-radius: 6px;
+            border-radius: var(--radius-md);
             font-size: 0.6875rem;
             font-weight: 500;
         }
 
         .priority-high {
-            background: #fee2e2;
+            background: rgba(239, 68, 68, 0.1);
             color: #dc2626;
         }
 
         .priority-urgent {
-            background: #fecaca;
+            background: rgba(220, 38, 38, 0.15);
             color: #b91c1c;
         }
 
@@ -165,48 +126,55 @@
 
         .empty-state {
             text-align: center;
-            padding: 3rem 1rem;
+            padding: var(--space-12);
             color: var(--text-secondary);
         }
 
         .empty-state-icon {
             font-size: 3rem;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
+            opacity: 0.5;
         }
 
         .filter-tabs {
             display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-            padding: 0 1rem;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
+            flex-wrap: wrap;
+            padding: 0;
         }
 
         .filter-tab {
             padding: 0.5rem 1rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-medium);
             background: var(--bg-secondary);
             color: var(--text-secondary);
             cursor: pointer;
             font-size: 0.8125rem;
             transition: all 0.2s;
+            font-weight: 500;
         }
 
         .filter-tab.active {
-            background: var(--blue-primary);
+            background: var(--primary-500);
             color: white;
-            border-color: var(--blue-primary);
+            border-color: var(--primary-500);
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: var(--bg-tertiary);
         }
 
         .notification-actions {
             display: flex;
-            gap: 0.5rem;
-            margin-top: 1rem;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
         }
 
         .btn-small {
             padding: 0.375rem 0.75rem;
-            border-radius: 6px;
+            border-radius: var(--radius-md);
             font-size: 0.75rem;
             font-weight: 500;
             border: none;
@@ -224,12 +192,265 @@
         }
 
         .btn-delete {
-            background: #fee2e2;
+            background: rgba(239, 68, 68, 0.1);
             color: #dc2626;
         }
 
         .btn-delete:hover {
-            background: #fecaca;
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Mobile responsive - Ultra Compact Design */
+        /* Tablet and below */
+        @media (max-width: 768px) {
+            /* Top Bar */
+            .top-bar {
+                padding: var(--space-2) var(--space-3);
+                gap: var(--space-2);
+            }
+            
+            .top-bar-left {
+                gap: var(--space-2);
+            }
+            
+            .top-bar-right {
+                gap: 10px;
+            }
+            
+            /* Back button - smaller */
+            .btn-secondary {
+                padding: var(--space-2) var(--space-3) !important;
+                font-size: 0.75rem !important;
+            }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            /* Page title */
+            .page-title-section h1 {
+                font-size: 1rem;
+            }
+            
+            .page-title-section p {
+                display: none !important;
+            }
+            
+            /* Date display - hide */
+            .date-display {
+                display: none !important;
+            }
+            
+            /* Icon buttons */
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+                font-size: 0.875rem;
+                flex-shrink: 0;
+            }
+
+            .filter-tabs {
+                overflow-x: auto;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+                padding-bottom: var(--space-2);
+            }
+
+            .filter-tabs::-webkit-scrollbar {
+                display: none;
+            }
+
+            .filter-tab {
+                font-size: 0.75rem;
+                padding: 0.375rem 0.75rem;
+                white-space: nowrap;
+            }
+
+            .notification-item {
+                padding: var(--space-2);
+            }
+
+            .notification-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 1rem;
+            }
+
+            .notification-title {
+                font-size: 0.8125rem;
+            }
+
+            .notification-message {
+                font-size: 0.75rem;
+            }
+
+            .btn-small {
+                padding: 0.25rem 0.625rem;
+                font-size: 0.6875rem;
+            }
+
+            .empty-state {
+                padding: var(--space-8);
+            }
+
+            .empty-state-icon {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Small phones */
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 6px 8px;
+                gap: 4px;
+            }
+            
+            .top-bar-left {
+                gap: 6px;
+            }
+            
+            .top-bar-right {
+                gap: 8px;
+            }
+            
+            /* Back button - icon only */
+            .btn-secondary {
+                padding: 0 !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                justify-content: center !important;
+            }
+            
+            .btn-secondary span:last-child {
+                display: none;
+            }
+            
+            .btn-secondary span:first-child {
+                font-size: 1rem !important;
+            }
+            
+            .page-title-section h1 {
+                font-size: 0.875rem;
+            }
+            
+            .theme-toggle {
+                width: 30px;
+                height: 30px;
+                font-size: 0.75rem;
+            }
+
+            .notification-item {
+                padding: var(--space-2);
+                margin-bottom: var(--space-2);
+            }
+
+            .notification-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 0.9375rem;
+            }
+
+            .notification-header {
+                gap: var(--space-2);
+            }
+
+            .notification-title {
+                font-size: 0.75rem;
+            }
+
+            .notification-message {
+                font-size: 0.6875rem;
+            }
+
+            .notification-time {
+                font-size: 0.6875rem;
+            }
+
+            .notification-priority {
+                font-size: 0.625rem;
+                padding: 0.125rem 0.375rem;
+            }
+
+            .btn-small {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.625rem;
+            }
+
+            .empty-state {
+                padding: var(--space-6);
+            }
+
+            .empty-state-icon {
+                font-size: 2rem;
+            }
+
+            .empty-state h3 {
+                font-size: 0.875rem;
+            }
+
+            .empty-state p {
+                font-size: 0.75rem;
+            }
+
+            .filter-tab {
+                font-size: 0.6875rem;
+                padding: 0.3125rem 0.625rem;
+            }
+        }
+
+        /* Extra small phones (iPhone SE, etc) */
+        @media (max-width: 375px) {
+            .top-bar {
+                padding: 4px 6px;
+                gap: 3px;
+            }
+            
+            .top-bar-left {
+                gap: 4px;
+            }
+            
+            .top-bar-right {
+                gap: 6px;
+            }
+            
+            .btn-secondary {
+                width: 28px !important;
+                height: 28px !important;
+                min-width: 28px !important;
+            }
+            
+            .page-title-section h1 {
+                font-size: 0.75rem;
+            }
+            
+            .theme-toggle {
+                width: 28px;
+                height: 28px;
+            }
+
+            .notification-item {
+                padding: var(--space-2);
+            }
+
+            .notification-icon {
+                width: 24px;
+                height: 24px;
+                font-size: 0.875rem;
+            }
+
+            .notification-title {
+                font-size: 0.6875rem;
+            }
+
+            .notification-message {
+                font-size: 0.625rem;
+            }
+
+            .filter-tab {
+                font-size: 0.625rem;
+                padding: 0.25rem 0.5rem;
+            }
         }
     </style>
 </head>
@@ -238,36 +459,45 @@
         <!-- Main Content Wrapper -->
         <div class="main-wrapper" style="margin-left: 0; width: 100%;">
             <!-- Top Bar -->
-            <header class="top-bar" style="display: flex; align-items: center; padding: 1rem 2rem; gap: 1rem;">
-                <a href="/dashboard" class="back-button" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-tertiary); border-radius: 8px; text-decoration: none; color: var(--text-secondary); font-weight: 500; transition: all 0.2s; white-space: nowrap; flex-shrink: 0;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                    <span style="font-size: 1.25rem;">←</span>
-                    <span>Back</span>
-                </a>
-                <div class="page-title-section" style="flex: 1; min-width: 0;">
-                    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--text-primary);">Notifications</h1>
-                    <p style="font-size: 0.875rem; margin: 0; color: var(--text-secondary);">Stay updated with important alerts</p>
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <a href="/dashboard" class="btn-secondary" style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: var(--space-2);
+                        text-decoration: none;
+                        padding: var(--space-2) var(--space-4);
+                        font-size: 0.875rem;
+                    ">
+                        <span style="font-size: 1.125rem;">←</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <div class="page-title-section">
+                        <h1>Notifications</h1>
+                        <p>Stay updated with important alerts</p>
+                    </div>
                 </div>
-                <div class="top-bar-right" style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+                <div class="top-bar-right">
                     <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
                         <span id="themeIcon">🌙</span>
                     </button>
-                    <span class="date-display" id="currentDate" style="font-size: 0.875rem; color: var(--text-secondary); white-space: nowrap;">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn" style="padding: 0.5rem 1rem; background: var(--gray-800); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;">Logout</button>
+                    <span class="date-display" id="currentDate">Loading...</span>
                 </div>
             </header>
 
             <!-- Main Content -->
-            <main class="main-content">
+            <main class="main-content" style="max-width: 1200px; margin: 0 auto; padding: var(--space-4);">
                 <!-- Action Bar -->
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <div class="filter-tabs">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); gap: var(--space-2);">
+                    <div class="filter-tabs" style="flex: 1; min-width: 0;">
                         <div class="filter-tab active" data-filter="all">All</div>
                         <div class="filter-tab" data-filter="unread">Unread</div>
                         <div class="filter-tab" data-filter="loan_reminder">Loans</div>
                         <div class="filter-tab" data-filter="meeting">Meetings</div>
                         <div class="filter-tab" data-filter="approval">Approvals</div>
+                        <div class="filter-tab" data-filter="rejection">Rejections</div>
                     </div>
-                    <button id="markAllReadBtn" class="btn-small btn-mark-read">Mark All Read</button>
+                    <button id="markAllReadBtn" class="btn-small btn-mark-read" style="flex-shrink: 0;">Mark All Read</button>
                 </div>
 
                 <!-- Notifications Container -->

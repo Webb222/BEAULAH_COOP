@@ -92,26 +92,41 @@ async function loadPendingRequests() {
 // ── Render Pending Requests ───────────────────────────────────────────────────
 
 function renderPendingRequests(data) {
+    console.log('Rendering pending requests:', data);
+    
     // Store data for detail views
     currentRequests = data;
     
     const container = document.getElementById('requestsContainer');
     
+    if (!container) {
+        console.error('requestsContainer element not found!');
+        return;
+    }
+    
     const totalLoans = data.loans?.length || 0;
     const totalWithdrawals = data.withdrawals?.length || 0;
     const totalRequests = totalLoans + totalWithdrawals;
     
+    console.log(`Stats: ${totalRequests} total (${totalLoans} loans, ${totalWithdrawals} withdrawals)`);
+    
     // Update stats
-    document.getElementById('totalPending').textContent = totalRequests;
-    document.getElementById('totalLoans').textContent = totalLoans;
-    document.getElementById('totalWithdrawals').textContent = totalWithdrawals;
+    const totalPendingEl = document.getElementById('totalPending');
+    const totalLoansEl = document.getElementById('totalLoans');
+    const totalWithdrawalsEl = document.getElementById('totalWithdrawals');
+    
+    if (totalPendingEl) totalPendingEl.textContent = totalRequests;
+    if (totalLoansEl) totalLoansEl.textContent = totalLoans;
+    if (totalWithdrawalsEl) totalWithdrawalsEl.textContent = totalWithdrawals;
+    
+    console.log('Stats updated successfully');
     
     if (totalRequests === 0) {
         container.innerHTML = `
             <div class="empty-state">
-                <div class="empty-state-icon">✅</div>
-                <h3>No pending requests</h3>
-                <p style="color: var(--gray-600); margin-top: 0.5rem;">All requests have been processed</p>
+                <div class="empty-icon">✅</div>
+                <h3 class="empty-title">No pending requests</h3>
+                <p class="empty-description">All requests have been processed</p>
             </div>
         `;
         return;
@@ -121,7 +136,7 @@ function renderPendingRequests(data) {
     
     // Render loan applications
     if (data.loans && data.loans.length > 0) {
-        html += '<h2 style="margin-bottom: 1rem; color: var(--gray-700);">💳 Loan Applications</h2>';
+        html += '<h2 class="section-title">💳 Loan Applications</h2>';
         
         data.loans.forEach(loan => {
             // Parse date properly - use created_at or disbursed_at
@@ -147,62 +162,47 @@ function renderPendingRequests(data) {
             const society = loan.user.society || 'N/A';
             
             html += `
-                <div class="request-card" style="cursor: pointer;" onclick="viewLoanDetails(${loan.id})">
+                <div class="request-card" onclick="viewLoanDetails(${loan.id})">
                     <div class="request-header">
-                        <div>
-                            <span class="request-type-badge badge-loan">LOAN APPLICATION</span>
-                            <h3>${loan.user.full_name} (${loan.user.member_id})</h3>
-                            <p style="color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-                                🏛️ ${society} • Applied on: ${requestDate}
-                            </p>
+                        <div style="flex: 1;">
+                            <span class="request-badge badge-loan">LOAN APPLICATION</span>
+                            <h3 class="request-title">${loan.user.full_name} (${loan.user.member_id})</h3>
+                            <p class="request-meta">🏛️ ${society} • Applied on: ${requestDate}</p>
                         </div>
                         <div class="request-actions" onclick="event.stopPropagation()">
-                            <button class="btn-approve" onclick="approveLoan(${loan.id})">✓ Approve</button>
-                            <button class="btn-reject" onclick="rejectLoan(${loan.id})">✗ Reject</button>
+                            <button class="btn btn-approve" onclick="approveLoan(${loan.id})">✓ Approve</button>
+                            <button class="btn btn-reject" onclick="rejectLoan(${loan.id})">✗ Reject</button>
                         </div>
                     </div>
                     <div class="request-details">
-                        <div>
-                            <strong>Loan Amount</strong>
-                            <div style="font-size: 1.25rem; font-weight: 700; color: var(--blue-primary);">
-                                ${formatCurrency(loan.principal)}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Loan Amount</span>
+                            <span class="detail-value large amount-loan">${formatCurrency(loan.principal)}</span>
                         </div>
-                        <div>
-                            <strong>Tenure</strong>
-                            <div style="font-size: 1.125rem; font-weight: 600;">
-                                ${loan.tenure_months} months
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Tenure</span>
+                            <span class="detail-value">${loan.tenure_months} months</span>
                         </div>
-                        <div>
-                            <strong>Purpose</strong>
-                            <div style="font-size: 0.9375rem;">
-                                ${loan.purpose || 'Not specified'}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Purpose</span>
+                            <span class="detail-value">${loan.purpose || 'Not specified'}</span>
                         </div>
-                        <div>
-                            <strong>Guarantor</strong>
-                            <div style="font-size: 0.9375rem;">
-                                ${loan.guarantor_name || 'Not provided'}<br>
-                                <span style="color: var(--gray-600);">${loan.guarantor_phone || ''}</span>
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Guarantor</span>
+                            <span class="detail-value">${loan.guarantor_name || 'Not provided'}</span>
                         </div>
-                        <div>
-                            <strong>Applicant Phone</strong>
-                            <div style="font-size: 0.9375rem;">
-                                ${loan.phone_number || 'Not provided'}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Applicant Phone</span>
+                            <span class="detail-value">${loan.phone_number || 'Not provided'}</span>
                         </div>
-                        <div>
-                            <strong>Member's Shares Balance</strong>
-                            <div style="font-size: 1.125rem; font-weight: 600; color: #8b5cf6;">
-                                ${formatCurrency(loan.user.balances?.shares || 0)}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Shares Balance</span>
+                            <span class="detail-value">${formatCurrency(loan.user.balances?.shares || 0)}</span>
                         </div>
                     </div>
-                    <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--gray-500); font-style: italic;">
+                    <div class="request-hint">
                         💡 Click card for full details
-                    </p>
+                    </div>
                 </div>
             `;
         });
@@ -210,7 +210,7 @@ function renderPendingRequests(data) {
     
     // Render withdrawal requests
     if (data.withdrawals && data.withdrawals.length > 0) {
-        html += '<h2 style="margin: 2rem 0 1rem 0; color: var(--gray-700);">💸 Withdrawal Requests</h2>';
+        html += '<h2 class="section-title">💸 Withdrawal Requests</h2>';
         
         data.withdrawals.forEach(withdrawal => {
             // Parse date properly
@@ -242,53 +242,39 @@ function renderPendingRequests(data) {
             }[withdrawal.module] || '#6b7280';
             
             html += `
-                <div class="request-card" style="cursor: pointer;" onclick="viewWithdrawalDetails(${withdrawal.id})">
+                <div class="request-card" onclick="viewWithdrawalDetails(${withdrawal.id})">
                     <div class="request-header">
-                        <div>
-                            <span class="request-type-badge badge-withdrawal" style="background: rgba(239, 68, 68, 0.2); color: ${moduleColor};">
-                                ${withdrawal.module.toUpperCase()} WITHDRAWAL
-                            </span>
-                            <h3>${withdrawal.user.full_name} (${withdrawal.user.member_id})</h3>
-                            <p style="color: var(--gray-500); font-size: 0.875rem; margin: 0.25rem 0 0 0;">
-                                🏛️ ${society} • Requested on: ${requestDate}
-                            </p>
+                        <div style="flex: 1;">
+                            <span class="request-badge badge-withdrawal">${withdrawal.module.toUpperCase()} WITHDRAWAL</span>
+                            <h3 class="request-title">${withdrawal.user.full_name} (${withdrawal.user.member_id})</h3>
+                            <p class="request-meta">🏛️ ${society} • Requested on: ${requestDate}</p>
                         </div>
                         <div class="request-actions" onclick="event.stopPropagation()">
-                            <button class="btn-approve" onclick="approveWithdrawal(${withdrawal.id})">✓ Approve</button>
-                            <button class="btn-reject" onclick="rejectWithdrawal(${withdrawal.id})">✗ Reject</button>
+                            <button class="btn btn-approve" onclick="approveWithdrawal(${withdrawal.id})">✓ Approve</button>
+                            <button class="btn btn-reject" onclick="rejectWithdrawal(${withdrawal.id})">✗ Reject</button>
                         </div>
                     </div>
                     <div class="request-details">
-                        <div>
-                            <strong>Withdrawal Amount</strong>
-                            <div style="font-size: 1.25rem; font-weight: 700; color: #ef4444;">
-                                ${formatCurrency(withdrawal.amount)}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Withdrawal Amount</span>
+                            <span class="detail-value large amount-withdrawal">${formatCurrency(withdrawal.amount)}</span>
                         </div>
-                        <div>
-                            <strong>Bank Details</strong>
-                            <div style="font-size: 0.9375rem;">
-                                ${withdrawal.bank_name}<br>
-                                ${withdrawal.account_number}<br>
-                                <span style="color: var(--gray-600);">${withdrawal.account_name}</span>
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Bank Details</span>
+                            <span class="detail-value">${withdrawal.bank_name}<br>${withdrawal.account_number}<br><span style="color: var(--text-secondary);">${withdrawal.account_name}</span></span>
                         </div>
-                        <div>
-                            <strong>Reason</strong>
-                            <div style="font-size: 0.9375rem;">
-                                ${withdrawal.reason || 'Not specified'}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Reason</span>
+                            <span class="detail-value">${withdrawal.reason || 'Not specified'}</span>
                         </div>
-                        <div>
-                            <strong>Available Balance</strong>
-                            <div style="font-size: 1.125rem; font-weight: 600; color: ${moduleColor};">
-                                ${formatCurrency(withdrawal.user.balances?.[withdrawal.module] || 0)}
-                            </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Available Balance</span>
+                            <span class="detail-value" style="color: ${moduleColor}; font-weight: 600;">${formatCurrency(withdrawal.user.balances?.[withdrawal.module] || 0)}</span>
                         </div>
                     </div>
-                    <p style="margin-top: 0.75rem; font-size: 0.875rem; color: var(--gray-500); font-style: italic;">
+                    <div class="request-hint">
                         💡 Click card for full details
-                    </p>
+                    </div>
                 </div>
             `;
         });
@@ -640,6 +626,23 @@ function showDetailModal(htmlContent) {
     modal.style.display = 'block';
 }
 
-if (checkAuth()) {
+// ── Initialize ────────────────────────────────────────────────────────────────
+
+function initPage() {
+    console.log('Admin Requests page initializing...');
+    
+    if (!checkAuth()) {
+        return;
+    }
+    
+    console.log('Loading pending requests...');
     loadPendingRequests();
 }
+
+// Wait for DOM to be ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+} else {
+    initPage();
+}
+

@@ -1,71 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Coop Union - Dashboard</title>
-    <link rel="stylesheet" href="/css/theme.css?v=20260924153647">
-    <link rel="stylesheet" href="/css/dashboard.css?v=20260924153647">
-    <style>
-        /* Force mobile brand visibility on mobile */
-        .mobile-brand {
-            display: none;
-            align-items: center;
-            gap: 0.75rem;
-            margin-left: 0.75rem;
-            color: #1f2937;
-        }
-        
-        .mobile-brand-icon {
-            width: 36px;
-            height: 36px;
-            background: #2563eb;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.25rem;
-        }
-        
-        .mobile-brand-text {
-            font-size: 1.125rem;
-            font-weight: 700;
-            line-height: 1;
-            white-space: nowrap;
-            color: #1f2937;
-        }
-        
-        @media (max-width: 768px) {
-            .mobile-brand {
-                display: flex !important;
-            }
-            .page-title-section {
-                display: none !important;
-            }
-            .top-bar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            .mobile-brand-text {
-                font-size: 1rem;
-            }
-            .mobile-brand-icon {
-                width: 32px;
-                height: 32px;
-                font-size: 1.125rem;
-            }
-        }
-        
-        @media (max-width: 400px) {
-            .mobile-brand {
-                gap: 0.5rem;
-            }
-        }
-    </style>
+    <title>Dashboard - Beulah Cooperative Society</title>
+    <link rel="stylesheet" href="/css/modern-design.css?v=20261118130000">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏦</text></svg>">
 </head>
 <body>
     <div class="app-container">
@@ -77,7 +17,7 @@
             <div class="sidebar-brand">
                 <div class="brand-icon">🏦</div>
                 <div class="brand-text">
-                    <h2>Coop Union</h2>
+                    <h2>Beulah Coop</h2>
                     <p>Member Portal</p>
                 </div>
             </div>
@@ -85,9 +25,13 @@
             <div class="sidebar-section">
                 <div class="sidebar-section-title">MENU</div>
                 <nav class="sidebar-menu">
-                    <a href="dashboard.html" class="sidebar-link active">
+                    <a href="/dashboard" class="sidebar-link active">
                         <span class="sidebar-icon">📊</span>
                         <span>Dashboard</span>
+                    </a>
+                    <a href="/pages/notifications.html" class="sidebar-link">
+                        <span class="sidebar-icon">🔔</span>
+                        <span>Notifications</span>
                     </a>
                 </nav>
             </div>
@@ -119,7 +63,7 @@
                 <nav class="sidebar-menu">
                     <a href="/pages/transaction-card.html" class="sidebar-link">
                         <span class="sidebar-icon">🪪</span>
-                        <span>Membership Card</span>
+                        <span>Transaction Card</span>
                     </a>
                     <a href="/pages/profile.html" class="sidebar-link">
                         <span class="sidebar-icon">👤</span>
@@ -130,10 +74,10 @@
 
             <div class="sidebar-footer">
                 <div class="user-profile">
-                    <div class="user-avatar">D</div>
+                    <div class="user-avatar" id="sidebarAvatar">M</div>
                     <div class="user-info">
-                        <h4 id="sidebarUserName">Demo User</h4>
-                        <p id="sidebarMemberId">ID: MEM-001</p>
+                        <h4 id="sidebarUserName">Member</h4>
+                        <p id="sidebarMemberId">MEM-000</p>
                     </div>
                 </div>
             </div>
@@ -144,251 +88,307 @@
             <!-- Top Bar -->
             <header class="top-bar">
                 <div class="top-bar-left">
-                    <button class="menu-toggle" id="menuToggle">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
                         <span></span>
                         <span></span>
                         <span></span>
                     </button>
-                    <div class="mobile-brand">
-                        <span class="mobile-brand-icon">🏦</span>
-                        <div style="display: flex; flex-direction: column;">
-                            <span class="mobile-brand-text">Coop Union</span>
-                            <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">Dashboard</span>
-                        </div>
-                    </div>
                     <div class="page-title-section">
                         <h1>Dashboard</h1>
-                        <p>Overview of your accounts</p>
+                        <p>Welcome back! Here's your overview</p>
                     </div>
                 </div>
                 <div class="top-bar-right">
-                    <a href="/pages/notifications.html" class="notification-bell" style="position: relative; padding: 0.5rem; border-radius: 8px; background: var(--bg-secondary); text-decoration: none; margin-right: 1rem; transition: all 0.2s;">
-                        <span style="font-size: 1.25rem;">🔔</span>
-                        <span class="notification-badge" id="notificationBadge" style="position: absolute; top: -2px; right: -2px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: none; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 600;">0</span>
+                    <a href="/pages/notifications.html" class="btn-icon" title="Notifications" style="position: relative;">
+                        <span>🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="
+                            position: absolute; 
+                            top: -4px; 
+                            right: -4px; 
+                            background: var(--error-500); 
+                            color: white; 
+                            border-radius: var(--radius-full); 
+                            width: 18px; 
+                            height: 18px; 
+                            display: none; 
+                            align-items: center; 
+                            justify-content: center; 
+                            font-size: 0.625rem; 
+                            font-weight: 700;
+                            border: 2px solid var(--bg-elevated);
+                        ">0</span>
                     </a>
-                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
                         <span id="themeIcon">🌙</span>
                     </button>
-                    <span class="date-display" id="currentDate">Sun, 13 Sept 2026</span>
-                    <button class="btn-logout" id="logoutBtn">Logout</button>
+                    <span class="date-display" id="currentDate">Loading...</span>
+                    <button class="btn-logout" id="logoutBtn">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </button>
                 </div>
             </header>
 
             <!-- Main Content -->
-            <main class="main-content">
-                <!-- Welcome Banner -->
-                <div class="welcome-banner">
-                    <h2>Welcome back, <span id="welcomeName">Demo</span>!</h2>
-                    <p>Here's a summary of your cooperative accounts.</p>
+            <main class="main-content fade-in">
+                
+                <!-- Welcome Section -->
+                <div class="content-card" style="
+                    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%); 
+                    color: white; 
+                    border: none; 
+                    margin-bottom: var(--space-6);
+                    box-shadow: var(--shadow-xl);
+                ">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4);">
+                        <div>
+                            <h2 style="font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; margin-bottom: var(--space-2); color: white;">
+                                Welcome back, <span id="welcomeName">Member</span>! 👋
+                            </h2>
+                            <p style="font-size: 0.875rem; opacity: 0.95; margin: 0;">
+                                Here's what's happening with your cooperative accounts today.
+                            </p>
+                        </div>
+                        <a href="/pages/transaction-card.html" style="
+                            display: inline-flex;
+                            align-items: center;
+                            gap: var(--space-2);
+                            padding: var(--space-3) var(--space-5);
+                            background: rgba(255, 255, 255, 0.25);
+                            backdrop-filter: blur(10px);
+                            border: 2px solid rgba(255, 255, 255, 0.4);
+                            border-radius: var(--radius-lg);
+                            color: white;
+                            font-weight: 600;
+                            font-size: 0.875rem;
+                            text-decoration: none;
+                            transition: all var(--transition-base);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+                        " onmouseover="this.style.background='rgba(255, 255, 255, 0.35)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.15)'" onmouseout="this.style.background='rgba(255, 255, 255, 0.25)'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.1)'">
+                            <span style="font-size: 1.125rem;">🪪</span>
+                            <span>View Transaction Card</span>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- Balance Cards -->
-                <div class="balance-cards">
+                <!-- Statistics Grid -->
+                <div class="stats-grid" style="margin-bottom: var(--space-8);">
                     <!-- Shares Card -->
-                    <div class="balance-card">
-                        <div class="card-header">
-                            <div class="card-icon">🪑</div>
-                            <div class="card-label">CHAIR MONEY</div>
+                    <div class="stat-card slide-in-right" style="animation-delay: 0ms;">
+                        <div class="stat-card-header">
+                            <div class="stat-icon blue">🪑</div>
                         </div>
-                        <div class="card-amount" id="sharesBalance">?0.00</div>
-                        <div class="card-description">Share value</div>
+                        <div class="stat-label">Shares</div>
+                        <div class="stat-value" id="sharesBalance">₦0.00</div>
+                        <div class="stat-change positive" style="opacity: 0.7;">
+                            <span>📊</span>
+                            <span>Total shares value</span>
+                        </div>
                     </div>
 
                     <!-- Loans Card -->
-                    <div class="balance-card">
-                        <div class="card-header">
-                            <div class="card-icon">💰</div>
-                            <div class="card-label">LOANS</div>
+                    <div class="stat-card slide-in-right" style="animation-delay: 100ms;">
+                        <div class="stat-card-header">
+                            <div class="stat-icon orange">💰</div>
                         </div>
-                        <div class="card-amount" id="loansBalance">?0.00</div>
-                        <div class="card-description">Outstanding balance</div>
+                        <div class="stat-label">Loans</div>
+                        <div class="stat-value" id="loansBalance">₦0.00</div>
+                        <div class="stat-change" style="opacity: 0.7;">
+                            <span>📋</span>
+                            <span>Outstanding balance</span>
+                        </div>
                     </div>
 
                     <!-- Savings Card -->
-                    <div class="balance-card">
-                        <div class="card-header">
-                            <div class="card-icon">📈</div>
-                            <div class="card-label">SAVINGS</div>
+                    <div class="stat-card slide-in-right" style="animation-delay: 200ms;">
+                        <div class="stat-card-header">
+                            <div class="stat-icon green">📈</div>
                         </div>
-                        <div class="card-amount" id="savingsBalance">?0.00</div>
-                        <div class="card-description">Available balance</div>
+                        <div class="stat-label">Savings</div>
+                        <div class="stat-value" id="savingsBalance">₦0.00</div>
+                        <div class="stat-change positive" style="opacity: 0.7;">
+                            <span>💪</span>
+                            <span>Available balance</span>
+                        </div>
                     </div>
 
                     <!-- Deposits Card -->
-                    <div class="balance-card">
-                        <div class="card-header">
-                            <div class="card-icon">💳</div>
-                            <div class="card-label">DEPOSITS</div>
+                    <div class="stat-card slide-in-right" style="animation-delay: 300ms;">
+                        <div class="stat-card-header">
+                            <div class="stat-icon purple">💳</div>
                         </div>
-                        <div class="card-amount" id="depositsBalance">?0.00</div>
-                        <div class="card-description">Available balance</div>
+                        <div class="stat-label">Deposits</div>
+                        <div class="stat-value" id="depositsBalance">₦0.00</div>
+                        <div class="stat-change positive" style="opacity: 0.7;">
+                            <span>💰</span>
+                            <span>Total deposits</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- View Membership Card Button -->
-                <div style="text-align: center; margin-top: 2rem;">
-                    <a href="/pages/transaction-card.html" class="btn-view-card" style="
-                        background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
-                        color: white;
-                        border: none;
-                        padding: 1rem 2rem;
-                        border-radius: 12px;
-                        font-weight: 600;
-                        font-size: 1rem;
-                        cursor: pointer;
-                        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-                        transition: all 0.3s;
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.5rem;
-                        text-decoration: none;
-                    ">
-                        <span>🪪</span>
-                        View Your Membership Card
-                    </a>
+                <!-- Transaction Card Promo -->
+                <div class="content-card" style="
+                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    border: none;
+                    overflow: hidden;
+                    position: relative;
+                    padding: var(--space-4);
+                ">
+                    <!-- Decorative circles -->
+                    <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255, 255, 255, 0.08); border-radius: 50%;"></div>
+                    <div style="position: absolute; bottom: -25px; left: -25px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.08); border-radius: 50%;"></div>
+                    
+                    <div style="display: flex; align-items: center; gap: var(--space-4); position: relative; z-index: 1;">
+                        <div style="
+                            width: 48px; 
+                            height: 48px; 
+                            background: rgba(255, 255, 255, 0.25);
+                            backdrop-filter: blur(10px);
+                            border-radius: 50%; 
+                            display: flex; 
+                            align-items: center; 
+                            justify-content: center; 
+                            font-size: 1.5rem;
+                            flex-shrink: 0;
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                            border: 2px solid rgba(255, 255, 255, 0.3);
+                        ">🪪</div>
+                        <div style="flex: 1; min-width: 0;">
+                            <h3 style="font-family: var(--font-display); font-weight: 700; color: white; margin-bottom: var(--space-1); font-size: 1rem; line-height: 1.3;">
+                                View Your Complete Transaction History 📊
+                            </h3>
+                            <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.4; margin: 0; font-size: 0.8125rem;">
+                                Track every naira across all your accounts in one beautiful view.
+                            </p>
+                        </div>
+                        <a href="/pages/transaction-card.html" style="
+                            display: inline-flex;
+                            align-items: center;
+                            gap: var(--space-2);
+                            padding: var(--space-3) var(--space-4);
+                            background: white;
+                            color: #667eea;
+                            border-radius: var(--radius-lg);
+                            font-weight: 700;
+                            font-size: 0.8125rem;
+                            text-decoration: none;
+                            transition: all var(--transition-base);
+                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                            white-space: nowrap;
+                            flex-shrink: 0;
+                        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0, 0, 0, 0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.15)'">
+                            <span style="font-size: 1rem;">🪪</span>
+                            <span>Open Transaction Card</span>
+                        </a>
+                    </div>
                 </div>
+                
+                <style>
+                    @keyframes float {
+                        0%, 100% {
+                            transform: translateY(0px);
+                        }
+                        50% {
+                            transform: translateY(-10px);
+                        }
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .content-card > div {
+                            flex-direction: column;
+                            text-align: center;
+                        }
+                        .content-card a {
+                            width: 100%;
+                            justify-content: center;
+                        }
+                    }
+                </style>
+
             </main>
         </div>
     </div>
-
-    <!-- Member Membership Card Modal -->
-    <div id="memberCardModal" class="modal" style="
-        display: none; 
-        position: fixed; 
-        inset: 0; 
-        background: rgba(0, 0, 0, 0.75); 
-        backdrop-filter: blur(8px); 
-        z-index: 9999; 
-        align-items: center; 
-        justify-content: center; 
-        padding: 1rem;
-        animation: fadeIn 0.3s ease;
-    ">
-        <div class="modal-content" style="
-            background: white; 
-            border-radius: 20px; 
-            width: 95%; 
-            max-width: 1400px; 
-            max-height: 90vh; 
-            overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: slideUp 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        ">
-            <div class="modal-header" style="
-                display: flex; 
-                justify-content: space-between; 
-                align-items: center; 
-                padding: 1.5rem 2rem; 
-                background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-dark) 100%);
-                color: white;
-            ">
-                <div>
-                    <h2 id="cardMemberName" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; color: white;">Your Membership Card</h2>
-                    <p id="cardMemberId" style="color: rgba(255, 255, 255, 0.9); font-size: 0.9375rem;">Member ID: MEM-000</p>
-                </div>
-                <button class="modal-close" id="closeCardBtn" style="
-                    background: rgba(255, 255, 255, 0.2); 
-                    border: none; 
-                    width: 40px; 
-                    height: 40px; 
-                    border-radius: 10px; 
-                    cursor: pointer; 
-                    color: white; 
-                    font-size: 1.5rem; 
-                    display: flex; 
-                    align-items: center; 
-                    justify-content: center; 
-                    transition: all 0.2s;
-                    font-weight: 300;
-                ">?</button>
-            </div>
-            <div class="modal-body" style="padding: 2rem; overflow-y: auto; flex: 1;">
-                <div class="transaction-grid" style="overflow-x: auto; margin-top: 0; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 2px solid var(--gray-200);">
-                    <table class="grid-table" id="memberTransactionGrid" style="width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 1200px;">
-                        <thead>
-                            <tr>
-                                <th rowspan="2" style="background: var(--gray-800); color: white; padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-600);">No</th>
-                                <th rowspan="2" style="background: var(--gray-800); color: white; padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-600);">Date</th>
-                                <th colspan="3" style="background: var(--blue-primary); color: white; font-weight: 700; padding: 0.75rem 0.5rem; text-align: center; border: 1px solid var(--gray-300);">Chair Money</th>
-                                <th colspan="3" style="background: #f59e0b; color: white; font-weight: 700; padding: 0.75rem 0.5rem; text-align: center; border: 1px solid var(--gray-300);">Loans</th>
-                                <th colspan="3" style="background: #10b981; color: white; font-weight: 700; padding: 0.75rem 0.5rem; text-align: center; border: 1px solid var(--gray-300);">Savings</th>
-                                <th colspan="3" style="background: #8b5cf6; color: white; font-weight: 700; padding: 0.75rem 0.5rem; text-align: center; border: 1px solid var(--gray-300);">Deposits</th>
-                            </tr>
-                            <tr>
-                                <!-- Shares -->
-                                <th style="background: rgba(16, 185, 129, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #059669;">Credit</th>
-                                <th style="background: rgba(239, 68, 68, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #dc2626;">Debit</th>
-                                <th style="background: rgba(59, 130, 246, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #2563eb;">Balance</th>
-                                <!-- Loans -->
-                                <th style="background: rgba(16, 185, 129, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #059669;">Credit</th>
-                                <th style="background: rgba(239, 68, 68, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #dc2626;">Debit</th>
-                                <th style="background: rgba(59, 130, 246, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #2563eb;">Balance</th>
-                                <!-- Savings -->
-                                <th style="background: rgba(16, 185, 129, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #059669;">Credit</th>
-                                <th style="background: rgba(239, 68, 68, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #dc2626;">Debit</th>
-                                <th style="background: rgba(59, 130, 246, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #2563eb;">Balance</th>
-                                <!-- Deposits -->
-                                <th style="background: rgba(16, 185, 129, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #059669;">Credit</th>
-                                <th style="background: rgba(239, 68, 68, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #dc2626;">Debit</th>
-                                <th style="background: rgba(59, 130, 246, 0.15); padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; border: 1px solid var(--gray-200); color: #2563eb;">Balance</th>
-                            </tr>
-                        </thead>
-                        <tbody id="memberCardGridBody">
-                            <tr>
-                                <td colspan="14" style="text-align: center; padding: 2rem; border: 1px solid var(--gray-200);">
-                                    <div style="display: inline-block;">
-                                        <div class="spinner" style="margin: 0 auto 1rem;"></div>
-                                        <p>Loading your transactions...</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div style="margin-top: 1.5rem; padding: 1rem; background: var(--blue-50); border-radius: 12px; border-left: 4px solid var(--blue-primary);">
-                    <p style="color: var(--gray-700); font-size: 0.875rem; margin: 0;">
-                        <strong>ℹ️ Membership Card:</strong> This is a read-only view showing your complete transaction history across all modules.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <style>
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        
-        @keyframes slideUp {
-            from { 
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to { 
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .modal-close:hover {
-            background: rgba(255, 255, 255, 0.3) !important;
-            transform: rotate(90deg);
-        }
-        
-        #memberCardModal[style*="display: flex"] {
-            display: flex !important;
-        }
-    </style>
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay">
         <div class="spinner"></div>
     </div>
 
-    <script src="/js/theme.js?v=20260924153647"></script>
-    <script src="/js/dashboard.js?v=20260924153647"></script>
-    <script src="/js/pull-to-refresh.js?v=20260924153647"></script></body>
+    <!-- Theme Toggle Script -->
+    <script>
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.textContent = theme === 'light' ? '🌙' : '☀️';
+            }
+        }
+
+        // Initialize theme on load
+        initTheme();
+    </script>
+
+    <!-- Dashboard Script -->
+    <script src="/js/dashboard.js?v=20261118130000"></script>
+    <script>
+        // Mobile Menu Toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            if (menuToggle && sidebar && overlay) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                    overlay.classList.toggle('active');
+                    document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+                });
+
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                });
+            }
+        });
+
+        // Date Display
+        function updateDate() {
+            const dateElement = document.getElementById('currentDate');
+            if (dateElement) {
+                const now = new Date();
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                dateElement.textContent = now.toLocaleDateString('en-US', options);
+            }
+        }
+
+        // Logout Handler
+        document.getElementById('logoutBtn')?.addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                window.location.href = '/pages/login.html';
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDate();
+            // Dashboard data loading is handled by dashboard.js
+        });
+    </script>
+</body>
 </html>
