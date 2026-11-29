@@ -16,7 +16,7 @@ import security
 # Create all tables
 models.Base.metadata.create_all(bind=engine)
 
-from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks, notifications
+from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks, notifications, payment_verification
 
 app = FastAPI(
     title="Coop Union API",
@@ -62,6 +62,7 @@ app.include_router(withdrawals.router)
 app.include_router(admin.router)
 app.include_router(webhooks.router)  # ✅ Paystack webhooks
 app.include_router(notifications.router)  # ✅ Notification system
+app.include_router(payment_verification.router)  # ✅ Payment verification/revalidation
 
 # ── Serve frontend static files ───────────────────────────────────────────────
 # Updated for new folder structure (frontend/ directory)
@@ -150,6 +151,7 @@ def seed_demo():
             db.add(user)
             db.commit()
             db.refresh(user)
+            # Only create accounts for members (not admins)
             for module in models.ModuleType:
                 db.add(models.Account(user_id=user.id, module=module, balance=0.0))
             db.commit()

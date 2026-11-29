@@ -684,6 +684,32 @@
                     </div>
                 </div>
 
+                <!-- Revalidate Payment Button -->
+                <div style="margin-bottom: var(--space-6); display: block !important;">
+                    <div style="max-width: 400px; margin: 0 auto;">
+                        <button id="revalidateBtn" onclick="revalidateLastPayment()" style="
+                            width: 100%;
+                            padding: var(--space-3);
+                            background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+                            border: none;
+                            border-radius: var(--radius-lg);
+                            color: #000;
+                            font-weight: 600;
+                            font-size: 0.875rem;
+                            cursor: pointer;
+                            display: flex !important;
+                            align-items: center;
+                            justify-content: center;
+                            gap: var(--space-2);
+                            transition: all 0.3s ease;
+                            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+                        " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(255, 152, 0, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(255, 152, 0, 0.3)'">
+                            <span style="font-size: 1rem;">🔄</span>
+                            <span>Revalidate Last Payment</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Pending Loan Applications Section -->
                 <div class="content-card" id="loanApplicationsSection" style="margin-bottom: var(--space-6); display: none;">
                     <div class="content-card-header">
@@ -997,7 +1023,6 @@
         initTheme();
     </script>
 
-    <script src="/js/loans.js?v=20261118140000"></script>
     <script>
         // Date Display
         function updateDate() {
@@ -1050,5 +1075,9 @@
             });
         });
     </script>
+    
+    <script src="/js/config.js?v=20261128160000"></script>
+    <script src="/js/payment-verification.js?v=20261128160000"></script>
+    <script src="/js/loans.js?v=20261118150000"></script>
 </body>
 </html>

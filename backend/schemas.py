@@ -29,7 +29,7 @@ class UserOut(BaseModel):
     id:         int
     full_name:  str
     email:      str
-    member_id:  str
+    member_id:  Optional[str] = None  # Optional - admins don't have member IDs
     society:    Optional[str] = None
     created_at: datetime
 

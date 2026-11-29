@@ -48,7 +48,7 @@ class User(Base):
     id         = Column(Integer, primary_key=True, index=True)
     full_name  = Column(String,  nullable=False)
     email      = Column(String,  unique=True, index=True, nullable=False)
-    member_id  = Column(String,  unique=True, index=True, nullable=False)
+    member_id  = Column(String,  unique=True, index=True, nullable=True)  # Nullable for admins
     hashed_pw  = Column(String,  nullable=False)
     is_admin   = Column(Boolean, default=False, nullable=False)
     society    = Column(String,  nullable=True)  # Society/Group name
