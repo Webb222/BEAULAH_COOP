@@ -1,15 +1,7 @@
 // ============================
-// Configuration
+// Configuration - Use global config from config.js
 // ============================
-const API_BASE_URL =
-    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
-        ? 'https://web-production-e6c917c1.up.railway.app/api'
-        : window.location.hostname.includes('railway.app')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
-
-const PAYSTACK_PUBLIC_KEY = 'pk_test_f37e3630454917f07f93f6210db852e26de1e484';
-
+// API_BASE_URL and PAYSTACK_PUBLIC_KEY are loaded from config.js
 const MODULE = 'loans';
 
 // ============================

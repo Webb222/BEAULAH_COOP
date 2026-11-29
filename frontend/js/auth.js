@@ -1,16 +1,9 @@
 // ============================
-// Configuration  
+// Configuration - Use global config from config.js
 // ============================
-const API_BASE_URL =
-    window.location.hostname === 'localhost' && window.location.protocol === 'https:'
-        ? 'https://web-production-e6c917c1.up.railway.app/api'  // Android app
-        : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-        ? 'http://127.0.0.1:8000/api'  // Web development
-        : window.location.hostname.includes('railway.app')
-        ? `https://${window.location.hostname}/api`  // Railway production
-        : window.location.origin + '/api';  // Other
+// API_BASE_URL is loaded from config.js (window.API_BASE_URL)
 
-console.log('🔧 API_BASE_URL:', API_BASE_URL);
+console.log('🔧 auth.js - API_BASE_URL:', window.API_BASE_URL);
 console.log('🌐 Protocol:', window.location.protocol);
 console.log('🏠 Hostname:', window.location.hostname);
 

@@ -2,12 +2,7 @@
 // ADMIN DASHBOARD - Overview with Real Data
 // ══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE_URL =
-    window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-        ? 'https://beaulah-coop.onrender.com/api'
-        : window.location.hostname.includes('onrender.com')
-        ? `https://${window.location.hostname}/api`
-        : window.location.origin + '/api';
+// API_BASE_URL is loaded from config.js (global variable)
 
 // ── Authentication ────────────────────────────────────────────────────────────
 
