@@ -299,6 +299,7 @@ class AdminManualTransactionRequest(BaseModel):
     amount: float
     description: str = ""
     created_at: Optional[str] = None  # Allow specifying transaction date when editing
+    balance_after: Optional[float] = None  # Allow manually setting balance for historical data
 
     @field_validator("amount")
     @classmethod
@@ -321,12 +322,36 @@ class AdminManualTransactionRequest(BaseModel):
         if v not in ["credit", "debit"]:
             raise ValueError("tx_type must be 'credit' or 'debit'")
         return v
+    
+    @field_validator("balance_after")
+    @classmethod
+    def balance_non_negative(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v < 0:
+            raise ValueError("Balance cannot be negative.")
+        return round(v, 2) if v is not None else None
 
 
 class MemberDetailOut(BaseModel):
     user: UserBasicOut
     balances: dict  # {module: balance}
     transactions: List[TransactionOut]  # Recent transactions across all modules
+
+
+# ── Batch Update Schema (Performance Optimization) ────────────────────────────
+
+class NewTransactionData(BaseModel):
+    """Schema for a single transaction in batch update"""
+    module: str
+    tx_type: str  # 'credit' or 'debit'
+    amount: float
+    description: Optional[str] = None
+
+class MeetingDayBatchUpdate(BaseModel):
+    """Schema for batch updating meeting day transactions (DELETE old + CREATE new in one operation)"""
+    user_id: int
+    old_transaction_ids: list[int]  # Transaction IDs to delete
+    new_transactions: list[NewTransactionData]  # New transactions to create
+    meeting_date: Optional[str] = None  # ISO format date for the meeting day
 
 
 class DashboardStatsOut(BaseModel):
@@ -367,3 +392,34 @@ class BulkSharesDeductionRequest(BaseModel):
         if v <= 0:
             raise ValueError("Amount must be greater than zero.")
         return round(v, 2)
+
+
+# ── Historical Data Batch Import ──────────────────────────────────────────────
+
+class HistoricalMonthTransaction(BaseModel):
+    """Single month's transaction data"""
+    meeting_date: str  # YYYY-MM-DD
+    module: str  # shares, loans, savings, deposits
+    credit: Optional[float] = 0
+    debit: Optional[float] = 0
+    balance: Optional[float] = None  # Manually set balance
+    
+    @field_validator("module")
+    @classmethod
+    def valid_module(cls, v: str) -> str:
+        valid = ["deposits", "savings", "loans", "shares"]
+        if v not in valid:
+            raise ValueError(f"Module must be one of: {', '.join(valid)}")
+        return v
+
+class HistoricalDataBatchRequest(BaseModel):
+    """Batch import historical data for a member"""
+    user_id: int
+    transactions: List[HistoricalMonthTransaction]  # All month/module combinations
+    
+    @field_validator("transactions")
+    @classmethod
+    def has_transactions(cls, v: List[HistoricalMonthTransaction]) -> List[HistoricalMonthTransaction]:
+        if not v or len(v) == 0:
+            raise ValueError("At least one transaction is required")
+        return v

@@ -50,6 +50,42 @@ function formatCurrency(amount) {
     }).format(amount || 0);
 }
 
+// Format numbers with commas (e.g., 1000000 -> 1,000,000)
+function formatNumberWithCommas(value) {
+    // Remove all non-digit characters
+    const numericValue = value.toString().replace(/\D/g, '');
+    
+    // Add commas
+    return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+// Extract numeric value from formatted string
+function getNumericValue(formattedValue) {
+    return formattedValue.replace(/,/g, '');
+}
+
+// Setup number formatting on an input field
+function setupNumberFormatting(input) {
+    input.addEventListener('input', function(e) {
+        const cursorPosition = this.selectionStart;
+        const oldLength = this.value.length;
+        
+        // Format the value
+        const formatted = formatNumberWithCommas(this.value);
+        this.value = formatted;
+        
+        // Adjust cursor position to account for added/removed commas
+        const newLength = formatted.length;
+        const diff = newLength - oldLength;
+        this.setSelectionRange(cursorPosition + diff, cursorPosition + diff);
+    });
+    
+    // Format on blur to ensure clean value
+    input.addEventListener('blur', function() {
+        this.value = formatNumberWithCommas(this.value);
+    });
+}
+
 // ── Load All Members and Render Societies ────────────────────────────────────
 
 async function loadAllMembers() {
@@ -230,13 +266,15 @@ function showSocieties() {
 
 let currentMemberId = null;
 let currentMemberData = null;
+let currentViewYear = new Date().getFullYear(); // Track which year we're viewing
 
 async function viewMemberCard(memberId) {
     try {
         showLoading();
         currentMemberId = memberId;
+        currentViewYear = new Date().getFullYear(); // Reset to current year when opening card
         
-        const response = await fetch(`${API_BASE_URL}/admin/members/${memberId}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/members/${memberId}?limit=500`, {
             headers: getAuthHeaders()
         });
         
@@ -254,6 +292,9 @@ async function viewMemberCard(memberId) {
         document.getElementById('modalMemberName').textContent = currentMemberData.user.full_name;
         document.getElementById('modalMemberId').textContent = `ID: ${currentMemberData.user.member_id}`;
         
+        // Update year display
+        document.getElementById('currentYearDisplay').textContent = currentViewYear;
+        
         // Render transaction card
         renderTransactionCard(currentMemberData.transactions);
         
@@ -268,6 +309,14 @@ async function viewMemberCard(memberId) {
     }
 }
 
+// ── Change Year Navigation ────────────────────────────────────────────────────
+
+function changeYear(direction) {
+    currentViewYear += direction;
+    document.getElementById('currentYearDisplay').textContent = currentViewYear;
+    renderTransactionCard(currentMemberData.transactions);
+}
+
 function renderTransactionCard(transactions) {
     const tbody = document.getElementById('transactionGridBody');
     
@@ -276,9 +325,20 @@ function renderTransactionCard(transactions) {
         return;
     }
     
+    // Filter transactions by current year
+    const yearFilteredTransactions = transactions.filter(tx => {
+        const txDate = new Date(tx.created_at);
+        return txDate.getFullYear() === currentViewYear;
+    });
+    
+    if (yearFilteredTransactions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" style="text-align: center; padding: 2rem;">No transactions for ${currentViewYear}</td></tr>`;
+        return;
+    }
+    
     // Group transactions by date
     const grouped = {};
-    transactions.forEach(tx => {
+    yearFilteredTransactions.forEach(tx => {
         const txDate = new Date(tx.created_at);
         const dateKey = txDate.toLocaleDateString('en-GB', {
             day: '2-digit',
@@ -413,17 +473,17 @@ function addNewMeetingDay() {
         <tr id="tx-row-${tempId}" data-tx-ids="${tempId}" data-date="${today}" class="editing new-row" style="background: #f0fdf4;">
             <td style="font-weight: 700; color: #10b981;">NEW</td>
             <td>${today}</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="shares-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+            <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="shares-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="shares-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="loans-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+            <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="loans-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="loans-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="savings-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+            <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="savings-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="savings-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
-            <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-            <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="0" data-field="deposits-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+            <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="deposits-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+            <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="0" data-field="deposits-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
             <td class="balance-col">-</td>
             <td>
                 <button onclick="saveNewMeetingDay('${tempId}')" title="Save" style="background: #10b981; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer; margin-right: 4px;">💾</button>
@@ -433,16 +493,21 @@ function addNewMeetingDay() {
     `;
     
     tbody.insertAdjacentHTML('afterbegin', newRow);
-    tbody.querySelector(`#tx-row-${tempId} input`).focus();
+    
+    // Apply number formatting to all inputs in the new row
+    const newRowElement = tbody.querySelector(`#tx-row-${tempId}`);
+    newRowElement.querySelectorAll('.number-input').forEach(input => setupNumberFormatting(input));
+    
+    newRowElement.querySelector('input').focus();
 }
 
 async function saveNewMeetingDay(tempId) {
     const row = document.getElementById(`tx-row-${tempId}`);
     if (!row) return;
     
-    const inputs = row.querySelectorAll('input[type="number"]');
+    const inputs = row.querySelectorAll('input.number-input');
     const [sharesCr, sharesDb, loansCr, loansDb, savingsCr, savingsDb, depositsCr, depositsDb] = 
-        Array.from(inputs).map(input => parseFloat(input.value) || 0);
+        Array.from(inputs).map(input => parseFloat(getNumericValue(input.value)) || 0);
     
     const transactions = [];
     if (sharesCr > 0) transactions.push({ module: 'shares', tx_type: 'credit', amount: sharesCr });
@@ -533,23 +598,26 @@ function editMeetingDay(txIds) {
     row.innerHTML = `
         <td style="font-weight: 700; color: #f59e0b;">EDIT</td>
         <td>${date}</td>
-        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${sharesCr}" data-field="shares-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${sharesDb}" data-field="shares-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(sharesCr)}" data-field="shares-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(sharesDb)}" data-field="shares-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
         <td class="balance-col">-</td>
-        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${loansCr}" data-field="loans-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${loansDb}" data-field="loans-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(loansCr)}" data-field="loans-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(loansDb)}" data-field="loans-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
         <td class="balance-col">-</td>
-        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${savingsCr}" data-field="savings-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${savingsDb}" data-field="savings-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(savingsCr)}" data-field="savings-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(savingsDb)}" data-field="savings-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
         <td class="balance-col">-</td>
-        <td class="credit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${depositsCr}" data-field="deposits-credit" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
-        <td class="debit-col"><input type="number" step="0.01" min="0" placeholder="0.00" value="${depositsDb}" data-field="deposits-debit" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
+        <td class="credit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(depositsCr)}" data-field="deposits-credit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #10b981; border-radius: 4px;"></td>
+        <td class="debit-col"><input type="text" inputmode="decimal" placeholder="0" value="${formatNumberWithCommas(depositsDb)}" data-field="deposits-debit" class="number-input" style="width: 100%; padding: 0.5rem; border: 1px solid #dc2626; border-radius: 4px;"></td>
         <td class="balance-col">-</td>
         <td>
             <button onclick="saveMeetingDayEdit('${txIds}')" title="Save" style="background: #10b981; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer; margin-right: 4px;">💾</button>
             <button onclick="cancelMeetingDayEdit('${txIds}')" title="Cancel" style="background: #ef4444; color: white; border: none; padding: 0.5rem; border-radius: 4px; cursor: pointer;">✖️</button>
         </td>
     `;
+    
+    // Apply number formatting to all inputs
+    row.querySelectorAll('.number-input').forEach(input => setupNumberFormatting(input));
     
     // Focus first input
     row.querySelector('input').focus();
@@ -559,9 +627,9 @@ async function saveMeetingDayEdit(txIds) {
     const row = document.getElementById(`tx-row-${txIds}`);
     if (!row) return;
     
-    const inputs = row.querySelectorAll('input[type="number"]');
+    const inputs = row.querySelectorAll('input.number-input');
     const [sharesCr, sharesDb, loansCr, loansDb, savingsCr, savingsDb, depositsCr, depositsDb] = 
-        Array.from(inputs).map(input => parseFloat(input.value) || 0);
+        Array.from(inputs).map(input => parseFloat(getNumericValue(input.value)) || 0);
     
     // Get original transaction IDs
     const originalTxIds = txIds.split(',').map(id => parseInt(id));
@@ -569,19 +637,7 @@ async function saveMeetingDayEdit(txIds) {
     try {
         showLoading();
         
-        // Step 1: Delete old transactions for this meeting day
-        for (const txId of originalTxIds) {
-            const deleteResponse = await fetch(`${API_BASE_URL}/admin/transactions/${txId}`, {
-                method: 'DELETE',
-                headers: getAuthHeaders()
-            });
-            
-            if (!deleteResponse.ok) {
-                console.warn(`Failed to delete transaction ${txId}`);
-            }
-        }
-        
-        // Step 2: Create new transactions with updated values
+        // Build new transactions array (only non-zero amounts)
         const transactions = [];
         if (sharesCr > 0) transactions.push({ module: 'shares', tx_type: 'credit', amount: sharesCr });
         if (sharesDb > 0) transactions.push({ module: 'shares', tx_type: 'debit', amount: sharesDb });
@@ -598,25 +654,50 @@ async function saveMeetingDayEdit(txIds) {
         }
         
         const date = row.getAttribute('data-date');
-        for (const tx of transactions) {
-            const response = await fetch(`${API_BASE_URL}/admin/members/transaction`, {
-                method: 'POST',
-                headers: getAuthHeaders(),
-                body: JSON.stringify({
-                    user_id: currentMemberId,
-                    module: tx.module,
-                    tx_type: tx.tx_type,
-                    amount: tx.amount,
-                    description: `Meeting transaction - ${date} (edited)`
-                })
-            });
-            
-            if (!response.ok) throw new Error('Failed to create transaction');
+        
+        // Convert date to ISO format (backend expects ISO format like "2026-11-29")
+        // date is in format "29 Nov 2026", need to convert to "2026-11-29"
+        let isoDate = null;
+        if (date) {
+            try {
+                const parsedDate = new Date(date);
+                if (!isNaN(parsedDate.getTime())) {
+                    isoDate = parsedDate.toISOString().split('T')[0]; // Get YYYY-MM-DD part
+                }
+            } catch (e) {
+                console.warn('Could not parse date:', date);
+            }
         }
+        
+        // ✅ OPTIMIZED: Use new batch update endpoint (ONE request instead of multiple DELETE + POST)
+        const response = await fetch(`${API_BASE_URL}/admin/transactions/batch-update`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                user_id: currentMemberId,
+                old_transaction_ids: originalTxIds,
+                new_transactions: transactions,
+                meeting_date: isoDate
+            })
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('Batch update error:', JSON.stringify(errorData, null, 2));
+            console.error('Request payload:', JSON.stringify({
+                user_id: currentMemberId,
+                old_transaction_ids: originalTxIds,
+                new_transactions: transactions,
+                meeting_date: date
+            }, null, 2));
+            throw new Error(JSON.stringify(errorData.detail));
+        }
+        
+        const result = await response.json();
         
         // Reload member details to show updated data
         await viewMemberCard(currentMemberId);
-        alert('✅ Meeting day updated successfully!');
+        alert(`✅ ${result.message}\n${result.deleted_count} old transactions deleted, ${result.created_count} new ones created`);
         
     } catch (error) {
         console.error('Error updating transactions:', error);
@@ -661,4 +742,181 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initPage);
 } else {
     initPage();
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ADD OLD DATA (HISTORICAL) FEATURE
+// ══════════════════════════════════════════════════════════════════════════════
+
+let selectedHistoricalYear = null;
+
+// ── Show Year Selection Modal ─────────────────────────────────────────────────
+
+function showAddOldDataModal() {
+    document.getElementById('yearSelectionModal').classList.add('active');
+    document.getElementById('historicalYear').value = new Date().getFullYear() - 1; // Default to last year
+}
+
+function closeYearSelectionModal() {
+    document.getElementById('yearSelectionModal').classList.remove('active');
+}
+
+// ── Load Historical Data Form ─────────────────────────────────────────────────
+
+function loadHistoricalDataForm() {
+    const yearInput = document.getElementById('historicalYear');
+    const year = parseInt(yearInput.value);
+    
+    if (!year || year < 2000 || year > 2099) {
+        alert('Please enter a valid year between 2000 and 2099');
+        return;
+    }
+    
+    selectedHistoricalYear = year;
+    
+    // Close year selection modal
+    closeYearSelectionModal();
+    
+    // Update title
+    document.getElementById('historicalDataTitle').textContent = `Fill Historical Data - Year ${year}`;
+    
+    // Generate 12-month form
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+    
+    const tbody = document.getElementById('historicalDataBody');
+    tbody.innerHTML = months.map((month, index) => `
+        <tr>
+            <td style="font-weight: 600; text-align: left; padding-left: 1rem; min-width: 180px;">
+                <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                    <span style="font-size: 0.875rem;">${month} ${year}</span>
+                    <input type="date" class="hist-date-input" data-month="${index}" 
+                           value="${year}-${String(index + 1).padStart(2, '0')}-01"
+                           style="width: 140px; padding: 0.375rem; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.75rem;">
+                </div>
+            </td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="shares" data-type="credit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="shares" data-type="debit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="shares" data-type="balance" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="loans" data-type="credit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="loans" data-type="debit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="loans" data-type="balance" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="savings" data-type="credit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="savings" data-type="debit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="savings" data-type="balance" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="deposits" data-type="credit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="deposits" data-type="debit" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+            <td><input type="text" inputmode="decimal" class="hist-input number-input" data-month="${index}" data-module="deposits" data-type="balance" placeholder="0" style="width: 100px; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; text-align: right;"></td>
+        </tr>
+    `).join('');
+    
+    // Apply number formatting to all historical data inputs
+    tbody.querySelectorAll('.number-input').forEach(input => setupNumberFormatting(input));
+    
+    // Show historical data modal
+    document.getElementById('historicalDataModal').classList.add('active');
+}
+
+function closeHistoricalDataModal() {
+    if (confirm('Close without saving? All entered data will be lost.')) {
+        document.getElementById('historicalDataModal').classList.remove('active');
+    }
+}
+
+// ── Save Historical Data ──────────────────────────────────────────────────────
+
+async function saveHistoricalData() {
+    try {
+        showLoading();
+        
+        // Collect all data from inputs - build batch payload
+        const inputs = document.querySelectorAll('.hist-input');
+        const batchTransactions = []; // Array of {meeting_date, module, credit, debit, balance}
+        
+        // Group by month first
+        const monthlyData = {};
+        
+        inputs.forEach(input => {
+            const month = input.dataset.month;
+            const module = input.dataset.module;
+            const type = input.dataset.type;  // credit, debit, or balance
+            const amount = parseFloat(getNumericValue(input.value)) || 0;
+            
+            // Collect all values including zeros for balance
+            if (!monthlyData[month]) monthlyData[month] = {};
+            if (!monthlyData[month][module]) monthlyData[month][module] = {};
+            monthlyData[month][module][type] = amount;
+        });
+        
+        // Convert to batch transaction format
+        for (const [monthIndex, modules] of Object.entries(monthlyData)) {
+            // Get the actual meeting date from the date input
+            const dateInput = document.querySelector(`.hist-date-input[data-month="${monthIndex}"]`);
+            const meetingDate = dateInput ? dateInput.value : null;
+            
+            if (!meetingDate) {
+                console.warn(`No date provided for month ${monthIndex}, skipping...`);
+                continue;
+            }
+            
+            // For each module, create a transaction entry
+            for (const [module, types] of Object.entries(modules)) {
+                const hasCredit = types.credit > 0;
+                const hasDebit = types.debit > 0;
+                
+                // Only add if there's actual data
+                if (hasCredit || hasDebit) {
+                    batchTransactions.push({
+                        meeting_date: meetingDate,
+                        module: module,
+                        credit: types.credit || 0,
+                        debit: types.debit || 0,
+                        balance: types.balance || null
+                    });
+                }
+            }
+        }
+        
+        if (batchTransactions.length === 0) {
+            alert('⚠️ No data to save. Please enter at least one transaction.');
+            return;
+        }
+        
+        console.log(`Saving ${batchTransactions.length} transactions in batch:`, batchTransactions);
+        
+        // ✅ OPTIMIZED: Single batch API call instead of multiple individual calls
+        const response = await fetch(`${API_BASE_URL}/admin/members/historical-data/batch`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+                user_id: currentMemberId,
+                transactions: batchTransactions
+            })
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            console.error('Batch import failed:', errorData);
+            throw new Error(errorData.detail || 'Failed to save historical data');
+        }
+        
+        const result = await response.json();
+        
+        alert(`✅ Historical data saved successfully!\n${result.transactions_created} transactions created.`);
+        
+        // Update current view year to the year we just saved
+        currentViewYear = selectedHistoricalYear;
+        document.getElementById('currentYearDisplay').textContent = currentViewYear;
+        
+        // Close modal and reload member data
+        document.getElementById('historicalDataModal').classList.remove('active');
+        await viewMemberCard(currentMemberId);
+        
+    } catch (error) {
+        console.error('Error saving historical data:', error);
+        alert('❌ Failed to save historical data: ' + error.message);
+    } finally {
+        hideLoading();
+    }
 }

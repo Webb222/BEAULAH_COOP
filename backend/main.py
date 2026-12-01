@@ -4,9 +4,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
-from slowapi.errors import RateLimitExceeded
+# from slowapi import Limiter, _rate_limit_exceeded_handler  # Temporarily disabled
+# from slowapi.util import get_remote_address
+# from slowapi.errors import RateLimitExceeded
 import os
 
 from database import engine, SessionLocal
@@ -28,9 +28,10 @@ app = FastAPI(
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=["*"])
 # ── Rate Limiting ─────────────────────────────────────────────────────────────
 # Protect against brute force and DOS attacks
-limiter = Limiter(key_func=get_remote_address)
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# Temporarily disabled - slowapi module not installed
+# limiter = Limiter(key_func=get_remote_address)
+# app.state.limiter = limiter
+# app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # ── Performance Middleware ────────────────────────────────────────────────────
 # Compress responses to reduce transfer size

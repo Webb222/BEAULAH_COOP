@@ -546,6 +546,20 @@
 
                 <!-- Content Card -->
                 <div class="content-card">
+                    <!-- Year Navigation -->
+                    <div style="display: flex; justify-content: center; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-4); background: var(--bg-secondary); border-radius: var(--radius-lg);">
+                        <button onclick="changeYear(-1)" class="btn-icon" title="Previous Year" style="background: var(--primary-500); color: white; width: 40px; height: 40px; border: none; border-radius: var(--radius-lg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            ←
+                        </button>
+                        <div style="text-align: center;">
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Viewing Transactions</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary-600);" id="currentViewYear">2026</div>
+                        </div>
+                        <button onclick="changeYear(1)" class="btn-icon" title="Next Year" style="background: var(--primary-500); color: white; width: 40px; height: 40px; border: none; border-radius: var(--radius-lg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                            →
+                        </button>
+                    </div>
+
                     <!-- Transaction Table -->
                     <div class="transaction-table-container">
                         <table class="transaction-table">
@@ -701,6 +715,15 @@
         let allGroupedData = [];
         let currentlyShown = 0;
         const ROWS_PER_PAGE = 20;
+        let currentViewYear = new Date().getFullYear(); // Track which year we're viewing
+        let allTransactions = []; // Store all transactions for filtering
+
+        // Year navigation function
+        function changeYear(direction) {
+            currentViewYear += direction;
+            document.getElementById('currentViewYear').textContent = currentViewYear;
+            renderTransactionCard(allTransactions, null); // Re-render with filtered year
+        }
 
         // Load transaction card data
         async function loadTransactionCard() {
@@ -727,7 +750,12 @@
                 // Update member info
                 document.getElementById('cardMemberName').textContent = data.user.full_name;
                 document.getElementById('cardMemberId').textContent = `Member ID: ${data.user.member_id}`;
-                // Sidebar removed, skip these updates
+                
+                // Store all transactions for year filtering
+                allTransactions = data.transactions;
+                
+                // Update year display
+                document.getElementById('currentViewYear').textContent = currentViewYear;
 
                 // Render transactions with pagination
                 renderTransactionCard(data.transactions, data.balances);
@@ -763,9 +791,28 @@
                 return;
             }
 
+            // Filter transactions by current year
+            const yearFilteredTransactions = transactions.filter(tx => {
+                const txDate = new Date(tx.created_at);
+                return txDate.getFullYear() === currentViewYear;
+            });
+
+            if (yearFilteredTransactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <p>No transactions for ${currentViewYear}</p>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('loadMoreContainer').style.display = 'none';
+                return;
+            }
+
             // Group transactions by date (EXACT SAME LOGIC AS ADMIN PAGE)
             const grouped = {};
-            transactions.forEach(tx => {
+            yearFilteredTransactions.forEach(tx => {
                 const txDate = new Date(tx.created_at);
                 const dateKey = txDate.toLocaleDateString('en-GB', {
                     day: '2-digit',

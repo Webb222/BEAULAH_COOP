@@ -411,13 +411,22 @@ def admin_manual_transaction(
         # Convert to Decimal for precision
         amount = Decimal(str(req.amount))
         
-        # Check for sufficient balance if debit
-        if tx_type_enum == models.TxType.debit:
-            if account.balance < amount:
-                raise HTTPException(status_code=400, detail="Insufficient balance")
-            account.balance = account.balance - amount
-        else:  # credit
-            account.balance = account.balance + amount
+        # If balance_after is manually provided (for historical data), use it directly
+        if req.balance_after is not None:
+            # Admin is manually setting the balance (for historical imports)
+            balance_after = Decimal(str(req.balance_after))
+            account.balance = balance_after
+        else:
+            # Normal flow: calculate balance based on transaction type
+            # Check for sufficient balance if debit
+            if tx_type_enum == models.TxType.debit:
+                if account.balance < amount:
+                    raise HTTPException(status_code=400, detail="Insufficient balance")
+                account.balance = account.balance - amount
+            else:  # credit
+                account.balance = account.balance + amount
+            
+            balance_after = account.balance
         
         # Create transaction record
         tx = models.Transaction(
@@ -426,7 +435,7 @@ def admin_manual_transaction(
             tx_type=tx_type_enum,
             amount=amount,
             description=req.description or f"Manual {req.tx_type} by admin",
-            balance_after=account.balance
+            balance_after=balance_after
         )
         
         # If created_at is provided (during edit), use it to preserve original date
@@ -453,6 +462,127 @@ def admin_manual_transaction(
     except Exception as e:
         db.rollback()  # Rollback all changes on failure
         raise HTTPException(status_code=500, detail=f"Transaction failed: {str(e)}")
+
+
+# ── Batch Import Historical Data (FAST) ───────────────────────────────────────
+
+@router.post("/members/historical-data/batch")
+def batch_import_historical_data(
+    req: schemas.HistoricalDataBatchRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),
+):
+    """
+    Fast batch import of historical data for a member.
+    Creates all transactions in a single database transaction.
+    """
+    from datetime import datetime
+    
+    # Verify user exists
+    user = db.query(models.User).filter(models.User.id == req.user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    try:
+        created_count = 0
+        
+        # Group transactions by module to process them together
+        from collections import defaultdict
+        transactions_by_module = defaultdict(list)
+        
+        for hist_tx in req.transactions:
+            # Skip if no credit or debit
+            if hist_tx.credit == 0 and hist_tx.debit == 0:
+                continue
+            transactions_by_module[hist_tx.module].append(hist_tx)
+        
+        # Process each module's transactions
+        for module_name, hist_txs in transactions_by_module.items():
+            module_enum = models.ModuleType(module_name)
+            
+            # Get account with locking
+            account = db.execute(
+                select(models.Account)
+                .where(models.Account.user_id == req.user_id)
+                .where(models.Account.module == module_enum)
+                .with_for_update()
+            ).scalar_one_or_none()
+            
+            if not account:
+                raise HTTPException(status_code=404, detail=f"Account not found for module {module_name}")
+            
+            # Sort transactions by date to process chronologically
+            hist_txs_sorted = sorted(hist_txs, key=lambda x: x.meeting_date)
+            
+            # Process each month's transactions for this module
+            for hist_tx in hist_txs_sorted:
+                # Parse meeting date
+                try:
+                    meeting_datetime = datetime.fromisoformat(hist_tx.meeting_date.replace('Z', '+00:00'))
+                except (ValueError, AttributeError):
+                    raise HTTPException(status_code=400, detail=f"Invalid date format: {hist_tx.meeting_date}")
+                
+                # Determine if we should use manual balance
+                use_manual_balance = hist_tx.balance is not None and hist_tx.balance > 0
+                
+                # Create credit transaction if exists
+                if hist_tx.credit > 0:
+                    credit_amount = Decimal(str(hist_tx.credit))
+                    
+                    if not use_manual_balance:
+                        # Calculate balance
+                        account.balance = account.balance + credit_amount
+                    
+                    tx = models.Transaction(
+                        user_id=req.user_id,
+                        module=module_enum,
+                        tx_type=models.TxType.credit,
+                        amount=credit_amount,
+                        description=f"Meeting {hist_tx.meeting_date} - Historical data",
+                        balance_after=account.balance,
+                        created_at=meeting_datetime
+                    )
+                    db.add(tx)
+                    created_count += 1
+                
+                # Create debit transaction if exists
+                if hist_tx.debit > 0:
+                    debit_amount = Decimal(str(hist_tx.debit))
+                    
+                    if not use_manual_balance:
+                        # Calculate balance
+                        account.balance = account.balance - debit_amount
+                    
+                    tx = models.Transaction(
+                        user_id=req.user_id,
+                        module=module_enum,
+                        tx_type=models.TxType.debit,
+                        amount=debit_amount,
+                        description=f"Meeting {hist_tx.meeting_date} - Historical data",
+                        balance_after=account.balance,
+                        created_at=meeting_datetime
+                    )
+                    db.add(tx)
+                    created_count += 1
+                
+                # Set manual balance AFTER both transactions are created (if provided)
+                if use_manual_balance:
+                    account.balance = Decimal(str(hist_tx.balance))
+        
+        # Commit all transactions at once
+        db.commit()
+        
+        return {
+            "message": "Historical data imported successfully",
+            "transactions_created": created_count,
+            "user_id": req.user_id
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Batch import failed: {str(e)}")
 
 
 # ── Get all pending requests (loans + withdrawals) ────────────────────────────
@@ -695,6 +825,126 @@ def bulk_shares_deduction(
 
 
 # ── Update an existing transaction ────────────────────────────────────────────
+
+
+# ── Batch Update Meeting Day (OPTIMIZED) ──────────────────────────────────────
+
+@router.put("/transactions/batch-update")
+def batch_update_meeting_day(
+    req: schemas.MeetingDayBatchUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_admin),  # ✅ Admin only
+):
+    """
+    OPTIMIZED: Update all transactions for a member's meeting day in ONE operation.
+    Deletes old transactions and creates new ones in a single database transaction.
+    Much faster than individual DELETE + POST calls.
+    """
+    try:
+        # Step 1: Get old transactions and reverse their effect on balances
+        old_transactions = db.query(models.Transaction).filter(
+            models.Transaction.id.in_(req.old_transaction_ids)
+        ).all()
+        
+        # Group old transactions by module to reverse their effects
+        old_effects = {}  # {module: amount_to_reverse}
+        for old_tx in old_transactions:
+            module = old_tx.module.value
+            if module not in old_effects:
+                old_effects[module] = Decimal('0.00')
+            
+            # Reverse the transaction effect
+            if old_tx.tx_type == models.TxType.credit:
+                old_effects[module] -= old_tx.amount  # Subtract credits
+            else:  # debit
+                old_effects[module] += old_tx.amount  # Add back debits
+        
+        # Step 2: Delete old transactions
+        db.query(models.Transaction).filter(
+            models.Transaction.id.in_(req.old_transaction_ids)
+        ).delete(synchronize_session=False)
+        
+        # Step 3: Get all affected accounts and reverse old transaction effects
+        accounts_map = {}
+        for module in ['shares', 'loans', 'savings', 'deposits']:
+            account = db.query(models.Account).filter(
+                models.Account.user_id == req.user_id,
+                models.Account.module == models.ModuleType(module)
+            ).first()
+            
+            if account:
+                # Reverse the old transaction effects first
+                if module in old_effects:
+                    account.balance += old_effects[module]
+                    account.balance = account.balance.quantize(Decimal('0.01'))
+                accounts_map[module] = account
+        
+        # Step 4: Create new transactions and apply their effects to balances
+        from datetime import datetime, timezone
+        
+        new_transactions = []
+        for tx_data in req.new_transactions:
+            module = tx_data.module
+            tx_type = tx_data.tx_type
+            amount = Decimal(str(tx_data.amount))
+            
+            # Get account
+            account = accounts_map.get(module)
+            if not account:
+                # Create account if it doesn't exist
+                account = models.Account(
+                    user_id=req.user_id,
+                    module=models.ModuleType(module),
+                    balance=Decimal('0.00')
+                )
+                db.add(account)
+                accounts_map[module] = account
+            
+            # Update balance
+            if tx_type == 'credit':
+                account.balance += amount
+            else:  # debit
+                account.balance -= amount
+            
+            account.balance = account.balance.quantize(Decimal('0.01'))
+            
+            # Create transaction
+            new_tx = models.Transaction(
+                user_id=req.user_id,
+                module=models.ModuleType(module),
+                tx_type=models.TxType(tx_type),
+                amount=amount,
+                description=tx_data.description or f"{module.title()} payment - Meeting day contribution",
+                balance_after=account.balance,
+                created_at=datetime.fromisoformat(req.meeting_date) if req.meeting_date else datetime.now(timezone.utc)
+            )
+            db.add(new_tx)
+            new_transactions.append(new_tx)
+        
+        # Commit everything at once
+        db.commit()
+        
+        # Refresh to get IDs
+        for tx in new_transactions:
+            db.refresh(tx)
+        
+        return {
+            "message": "Meeting day updated successfully",
+            "deleted_count": len(req.old_transaction_ids),
+            "created_count": len(new_transactions),
+            "new_transaction_ids": [tx.id for tx in new_transactions],
+            "updated_balances": {
+                module: float(account.balance)
+                for module, account in accounts_map.items()
+            }
+        }
+    
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Batch update failed: {str(e)}")
+
+
+# ── Update Individual Transaction ─────────────────────────────────────────────
 
 @router.put("/transactions/{transaction_id}")
 def update_transaction(
