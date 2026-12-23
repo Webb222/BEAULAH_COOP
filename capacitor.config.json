@@ -5,7 +5,7 @@
   "server": {
     "cleartext": true,
     "allowNavigation": [
-      "https://web-production-e6c917c1.up.railway.app",
+      "https://web-production-963eceac.up.railway.app",
       "https://*.railway.app"
     ],
     "androidScheme": "https"

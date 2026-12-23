@@ -4,7 +4,7 @@ const isCapacitor = window.location.protocol === 'capacitor:' ||
                     (window.location.protocol === 'https:' && window.location.hostname === 'localhost');
 
 const API_BASE_URL = isCapacitor
-    ? 'https://web-production-e6c917c1.up.railway.app/api'  // Android app (Capacitor) - use Railway
+    ? 'https://web-production-963eceac.up.railway.app/api'  // Android app (Capacitor) - use Railway
     : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:5000/api'  // Web localhost dev
     : window.location.hostname.includes('railway.app')

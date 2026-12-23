@@ -8,7 +8,7 @@
     
     <!-- Allow HTTPS to production API -->
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">web-production-e6c917c1.up.railway.app</domain>
+        <domain includeSubdomains="true">web-production-963eceac.up.railway.app</domain>
         <domain includeSubdomains="true">railway.app</domain>
     </domain-config>
     
