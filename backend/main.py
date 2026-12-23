@@ -42,12 +42,12 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 import os
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
-    "http://localhost:8000,http://127.0.0.1:8000,https://localhost"
+    "http://localhost:8000,http://127.0.0.1:8000,https://localhost,capacitor://localhost,http://localhost"
 ).split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,  # ✅ Restricted to specific domains
+    allow_origins=["*"],  # ✅ Allow all origins for mobile app compatibility
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
