@@ -19,7 +19,8 @@ load_dotenv()
 
 router = APIRouter(prefix="/api/webhooks", tags=["webhooks"])
 
-PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
+# Use webhook secret for signature verification (more secure than API secret key)
+PAYSTACK_WEBHOOK_SECRET = os.getenv("PAYSTACK_WEBHOOK_SECRET") or os.getenv("PAYSTACK_SECRET_KEY", "")
 
 
 def verify_paystack_signature(payload: bytes, signature: str) -> bool:
@@ -33,13 +34,13 @@ def verify_paystack_signature(payload: bytes, signature: str) -> bool:
     Returns:
         True if signature is valid, False otherwise
     """
-    if not PAYSTACK_SECRET_KEY:
-        print("⚠️ WARNING: PAYSTACK_SECRET_KEY not set!")
+    if not PAYSTACK_WEBHOOK_SECRET:
+        print("⚠️ WARNING: PAYSTACK_WEBHOOK_SECRET not set!")
         return False
     
     # Compute HMAC SHA512 hash
     computed_signature = hmac.new(
-        key=PAYSTACK_SECRET_KEY.encode('utf-8'),
+        key=PAYSTACK_WEBHOOK_SECRET.encode('utf-8'),
         msg=payload,
         digestmod=hashlib.sha512
     ).hexdigest()
