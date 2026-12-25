@@ -190,10 +190,11 @@ body {
 .top-bar {
     background: var(--bg-secondary);
     border-bottom: 1px solid var(--border-color);
-    padding: 1rem 2rem;
+    padding: 2.5rem 2rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    min-height: 100px;
 }
 
 .top-bar-left {
@@ -221,13 +222,14 @@ body {
 }
 
 .page-title-section h1 {
-    font-size: 1.125rem;
+    font-size: 1.75rem;
     font-weight: 700;
     color: var(--text-primary);
+    margin-bottom: 0.25rem;
 }
 
 .page-title-section p {
-    font-size: 0.75rem;
+    font-size: 1rem;
     color: var(--text-secondary);
 }
 
