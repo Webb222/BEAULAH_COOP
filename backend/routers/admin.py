@@ -9,6 +9,7 @@ import models
 import schemas
 import security
 from routers.notifications import create_notification, NotificationCreate
+from utils.email import send_withdrawal_status_email
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -177,6 +178,21 @@ def approve_withdrawal_request(
         db.delete(withdrawal)
         
         db.commit()  # Atomically commits balance update, ledger entry, and notification
+        
+        # Send email notification (non-blocking)
+        try:
+            user = db.query(models.User).filter(models.User.id == user_id).first()
+            if user:
+                send_withdrawal_status_email(
+                    member_email=user.email,
+                    member_name=user.full_name,
+                    amount=float(amount),
+                    account_type=module.value.capitalize(),
+                    status="Approved"
+                )
+        except Exception as e:
+            print(f"Failed to send withdrawal approval email: {str(e)}")
+        
         return {"message": "Withdrawal approved and processed"}
     except HTTPException:
         raise  # Re-raise validation errors
@@ -233,6 +249,22 @@ def reject_withdrawal_request(
     db.delete(withdrawal)
     
     db.commit()
+    
+    # Send email notification (non-blocking)
+    try:
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+        if user:
+            send_withdrawal_status_email(
+                member_email=user.email,
+                member_name=user.full_name,
+                amount=float(amount),
+                account_type=module.value.capitalize(),
+                status="Rejected",
+                reason=reason
+            )
+    except Exception as e:
+        print(f"Failed to send withdrawal rejection email: {str(e)}")
+    
     return {"message": "Withdrawal request rejected"}
 
 

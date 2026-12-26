@@ -7,6 +7,7 @@ from database import get_db
 import models
 import schemas
 import security
+from utils.email import send_loan_approval_email, send_loan_rejection_email
 
 router = APIRouter(prefix="/api/loans", tags=["loans"])
 
@@ -247,6 +248,21 @@ def approve_loan(
     
     db.commit()
     db.refresh(loan)
+    
+    # Send email notification (non-blocking)
+    try:
+        # Get user details
+        user = db.query(models.User).filter(models.User.id == loan.user_id).first()
+        if user:
+            send_loan_approval_email(
+                member_email=user.email,
+                member_name=user.full_name,
+                loan_amount=float(loan.principal),
+                loan_type=loan.purpose or "Personal Loan"
+            )
+    except Exception as e:
+        print(f"Failed to send loan approval email: {str(e)}")
+    
     return _to_loan_out(loan)
 
 
@@ -295,6 +311,20 @@ def reject_loan(
         }
     )
     create_notification(db, notification)
+    
+    # Send email notification before deleting (non-blocking)
+    try:
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+        if user:
+            send_loan_rejection_email(
+                member_email=user.email,
+                member_name=user.full_name,
+                loan_amount=float(principal),
+                loan_type=purpose or "Personal Loan",
+                reason=reason
+            )
+    except Exception as e:
+        print(f"Failed to send loan rejection email: {str(e)}")
     
     # Delete the loan application
     db.delete(loan)
