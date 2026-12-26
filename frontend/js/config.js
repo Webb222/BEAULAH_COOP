@@ -13,7 +13,8 @@ var API_BASE_URL = isCapacitor
     ? `https://${window.location.hostname}/api`  // Railway production
     : window.location.origin + '/api';  // Fallback
 
-var PAYSTACK_PUBLIC_KEY = 'pk_live_b9895c8a6bb330690f2bb2670a8df8718c6a6317';
+// Paystack key will be injected by backend
+var PAYSTACK_PUBLIC_KEY = window.PAYSTACK_KEY || 'pk_test_PLACEHOLDER';
 
 // Also export to window object for maximum compatibility
 window.API_BASE_URL = API_BASE_URL;
@@ -25,4 +26,5 @@ console.log('   - Is Capacitor:', isCapacitor);
 console.log('   - Protocol:', window.location.protocol);
 console.log('   - Hostname:', window.location.hostname);
 console.log('   - API_BASE_URL:', API_BASE_URL);
-console.log('   - PAYSTACK_PUBLIC_KEY:', PAYSTACK_PUBLIC_KEY);
+console.log('   - PAYSTACK_PUBLIC_KEY:', PAYSTACK_PUBLIC_KEY ? '***hidden***' : 'not set');
+
