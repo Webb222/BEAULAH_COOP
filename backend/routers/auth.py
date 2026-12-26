@@ -11,6 +11,32 @@ import security
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 limiter = Limiter(key_func=get_remote_address)
 
+# Society abbreviation mapping - complete list
+SOCIETY_PREFIXES = {
+    "God's Glory": 'GOD',
+    'Irenimofe No 2': 'IRN2',
+    'Ipinle Ibukun': 'IPI',
+    'Ipinlerere (Ado-Ekiti)': 'IPA',
+    'Ipinlerere (Ikere-Ekiti)': 'IPK',
+    'Irenimofe No 1': 'IRN1',
+    'Oluwanimotele': 'OLN',
+    'Inioluwa': 'INI',
+    'Oluwaseyi': 'OLS',
+    'Aduralere (No 1, Onala)': 'ADU1',
+    'Onaayomisi': 'ONA',
+    'Iretiayo': 'IRT',
+    'Oluwafemi': 'OLF',
+    'Oluwadurotimi': 'OLD',
+    'Oluwatimilehin (Erio-Ekiti)': 'OTE',
+    'Oluwatimilehin (Igede-Ekiti)': 'OTI',
+    'Aduralere (No 2 Ijadu)': 'ADU2',
+    'Eni Ibukunoluwa': 'ENI',
+    'Aanuoluwapo No.1 (Ilawe-Ekiti)': 'AAN1',
+    'Ireoluwa': 'IRE',
+    'Hope Of Glory': 'HOP',
+    'Aanuoluwapo No. 2 (Kajola)': 'AAN2'
+}
+
 
 def _seed_accounts(user: models.User, db: Session) -> None:
     """Create zero-balance accounts for all 4 modules on registration."""
@@ -18,6 +44,42 @@ def _seed_accounts(user: models.User, db: Session) -> None:
         acc = models.Account(user_id=user.id, module=module, balance=0.0)
         db.add(acc)
     db.commit()
+
+
+@router.get("/next-member-id")
+def get_next_member_id(society: str, db: Session = Depends(get_db)):
+    """
+    Generate the next available Member ID for a given society.
+    Returns format like: MEM-IRN-001, MEM-OKE-023, etc.
+    """
+    # Get society prefix (e.g., Irenimofe 1 → IRN)
+    society_code = SOCIETY_PREFIXES.get(society, 'GEN')
+    
+    # Format: MEM-{SOCIETY_CODE}-{NUMBER}
+    prefix_pattern = f"MEM-{society_code}-%"
+    
+    # Find the last member ID with this pattern in this society
+    last_member = db.query(models.User).filter(
+        models.User.society == society,
+        models.User.member_id.like(prefix_pattern)
+    ).order_by(models.User.member_id.desc()).first()
+    
+    if last_member:
+        # Extract the number from the last ID (e.g., MEM-IRN-005 → 5)
+        try:
+            last_number = int(last_member.member_id.split('-')[2])
+            next_number = last_number + 1
+        except (IndexError, ValueError):
+            # Fallback if format is unexpected
+            next_number = 1
+    else:
+        # First member of this society
+        next_number = 1
+    
+    # Format as MEM-PREFIX-XXX (e.g., MEM-IRN-001)
+    member_id = f"MEM-{society_code}-{next_number:03d}"
+    
+    return {"member_id": member_id, "society": society, "society_code": society_code}
 
 
 @router.post("/register", response_model=schemas.TokenOut, status_code=status.HTTP_201_CREATED)

@@ -39,15 +39,6 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="memberId">Member ID</label>
-                    <div class="input-wrapper">
-                        <span class="input-icon">🆔</span>
-                        <input type="text" id="memberId" name="memberId" required placeholder="e.g., MEM-12345">
-                    </div>
-                    <small>Enter your existing cooperative member ID</small>
-                </div>
-
-                <div class="form-group">
                     <label for="society">Society/Group</label>
                     <div class="input-wrapper">
                         <span class="input-icon">🏛️</span>
@@ -56,6 +47,15 @@
                         </select>
                     </div>
                     <small>Select the society/group you belong to</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="memberId">Member ID <span style="color: var(--success, #10b981);">(Auto-generated)</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🆔</span>
+                        <input type="text" id="memberId" name="memberId" readonly placeholder="Select society first..." style="background: #f3f4f6; cursor: not-allowed;">
+                    </div>
+                    <small id="memberIdHint" style="color: var(--text-secondary);">Your Member ID will be generated after selecting a society</small>
                 </div>
 
                 <div class="form-group">
@@ -96,10 +96,36 @@
     <script>
         const API_BASE_URL =
             window.location.hostname === 'localhost' || window.location.protocol === 'capacitor:'
-                ? 'https://beaulah-coop.onrender.com/api'
-                : window.location.hostname.includes('onrender.com')
+                ? 'https://web-production-963eceac.up.railway.app/api'
+                : window.location.hostname.includes('railway.app')
                 ? `https://${window.location.hostname}/api`
                 : window.location.origin + '/api';
+
+        // Society abbreviation mapping - complete list
+        const SOCIETY_PREFIXES = {
+            "God's Glory": 'GOD',
+            'Irenimofe No 2': 'IRN2',
+            'Ipinle Ibukun': 'IPI',
+            'Ipinlerere (Ado-Ekiti)': 'IPA',
+            'Ipinlerere (Ikere-Ekiti)': 'IPK',
+            'Irenimofe No 1': 'IRN1',
+            'Oluwanimotele': 'OLN',
+            'Inioluwa': 'INI',
+            'Oluwaseyi': 'OLS',
+            'Aduralere (No 1, Onala)': 'ADU1',
+            'Onaayomisi': 'ONA',
+            'Iretiayo': 'IRT',
+            'Oluwafemi': 'OLF',
+            'Oluwadurotimi': 'OLD',
+            'Oluwatimilehin (Erio-Ekiti)': 'OTE',
+            'Oluwatimilehin (Igede-Ekiti)': 'OTI',
+            'Aduralere (No 2 Ijadu)': 'ADU2',
+            'Eni Ibukunoluwa': 'ENI',
+            'Aanuoluwapo No.1 (Ilawe-Ekiti)': 'AAN1',
+            'Ireoluwa': 'IRE',
+            'Hope Of Glory': 'HOP',
+            'Aanuoluwapo No. 2 (Kajola)': 'AAN2'
+        };
 
         // Populate societies dropdown on page load
         document.addEventListener('DOMContentLoaded', () => {
@@ -110,7 +136,46 @@
                 option.textContent = society;
                 societySelect.appendChild(option);
             });
+
+            // Listen for society selection to auto-generate Member ID
+            societySelect.addEventListener('change', async function() {
+                const society = this.value;
+                if (society) {
+                    await generateMemberId(society);
+                } else {
+                    document.getElementById('memberId').value = '';
+                    document.getElementById('memberIdHint').textContent = 'Your Member ID will be generated after selecting a society';
+                }
+            });
         });
+
+        // Generate next available Member ID for selected society
+        async function generateMemberId(society) {
+            const memberIdField = document.getElementById('memberId');
+            const hintField = document.getElementById('memberIdHint');
+            
+            memberIdField.value = 'Generating...';
+            hintField.textContent = 'Checking available Member ID...';
+            
+            try {
+                const prefix = SOCIETY_PREFIXES[society] || 'MEM';
+                const response = await fetch(`${API_BASE_URL}/auth/next-member-id?society=${encodeURIComponent(society)}`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to generate Member ID');
+                }
+                
+                const data = await response.json();
+                memberIdField.value = data.member_id;
+                hintField.textContent = `Your Member ID: ${data.member_id}`;
+                hintField.style.color = '#10b981';
+            } catch (error) {
+                console.error('Error generating Member ID:', error);
+                memberIdField.value = '';
+                hintField.textContent = 'Error generating Member ID. Please try again.';
+                hintField.style.color = '#ef4444';
+            }
+        }
 
         function showError(message) {
             const errorElement = document.getElementById('formError');
