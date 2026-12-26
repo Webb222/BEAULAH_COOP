@@ -1,10 +1,9 @@
 """
-Email utility for sending notifications via Gmail SMTP
+Email utility for sending notifications via Resend API
+More reliable than SMTP and works on cloud platforms like Railway
 """
-import smtplib
+import resend
 import os
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 from typing import Optional
 import logging
 
@@ -18,7 +17,7 @@ def send_email(
     body_text: Optional[str] = None
 ) -> bool:
     """
-    Send email via Gmail SMTP
+    Send email via Resend API
     
     Args:
         to_email: Recipient email address
@@ -30,38 +29,32 @@ def send_email(
         bool: True if email sent successfully, False otherwise
     """
     try:
-        # Get SMTP settings from environment
-        smtp_server = os.getenv("SMTP_SERVER", "smtp.gmail.com")
-        smtp_port = int(os.getenv("SMTP_PORT", "587"))
-        smtp_email = os.getenv("SMTP_EMAIL")
-        smtp_password = os.getenv("SMTP_PASSWORD")
+        # Get API key from environment (fetch each time, not at module load)
+        api_key = os.getenv("RESEND_API_KEY")
+        sender_email = os.getenv("SENDER_EMAIL", "onboarding@resend.dev")
         
-        if not smtp_email or not smtp_password:
-            logger.error("SMTP credentials not configured in .env file")
+        if not api_key:
+            logger.error("RESEND_API_KEY not configured in environment variables")
             return False
         
-        # Create message
-        msg = MIMEMultipart('alternative')
-        msg['From'] = f"Beulah Cooperative <{smtp_email}>"
-        msg['To'] = to_email
-        msg['Subject'] = subject
+        # Set API key for this request
+        resend.api_key = api_key
         
-        # Attach plain text version (fallback)
+        # Send email via Resend API
+        params = {
+            "from": f"Beulah Cooperative <{sender_email}>",
+            "to": [to_email],
+            "subject": subject,
+            "html": body_html,
+        }
+        
+        # Add plain text version if provided
         if body_text:
-            part1 = MIMEText(body_text, 'plain')
-            msg.attach(part1)
+            params["text"] = body_text
         
-        # Attach HTML version
-        part2 = MIMEText(body_html, 'html')
-        msg.attach(part2)
+        response = resend.Emails.send(params)
         
-        # Connect to Gmail SMTP server and send
-        with smtplib.SMTP(smtp_server, smtp_port) as server:
-            server.starttls()  # Secure the connection
-            server.login(smtp_email, smtp_password)
-            server.send_message(msg)
-        
-        logger.info(f"Email sent successfully to {to_email}")
+        logger.info(f"Email sent successfully to {to_email} (ID: {response.get('id', 'unknown')})")
         return True
         
     except Exception as e:

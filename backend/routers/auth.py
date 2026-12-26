@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from sqlalchemy.orm import Session
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -85,7 +85,12 @@ def get_next_member_id(society: str, db: Session = Depends(get_db)):
 
 @router.post("/register", response_model=schemas.TokenOut, status_code=status.HTTP_201_CREATED)
 @limiter.limit("3/hour")  # Limit registration to 3 per hour per IP
-def register(request: Request, payload: schemas.RegisterRequest, db: Session = Depends(get_db)):
+def register(
+    request: Request, 
+    payload: schemas.RegisterRequest, 
+    db: Session = Depends(get_db),
+    background_tasks: BackgroundTasks = None
+):
     # Duplicate checks
     if db.query(models.User).filter(models.User.email == payload.email.lower()).first():
         raise HTTPException(status_code=400, detail="Email already registered.")
@@ -104,19 +109,19 @@ def register(request: Request, payload: schemas.RegisterRequest, db: Session = D
     db.refresh(user)
     _seed_accounts(user, db)
 
-    # Send welcome email (non-blocking - don't fail registration if email fails)
-    try:
-        send_welcome_email(
+    # Create token and return response IMMEDIATELY
+    token = security.create_access_token(user.id)
+    
+    # Send welcome email in background AFTER response is sent
+    if background_tasks:
+        background_tasks.add_task(
+            send_welcome_email,
             member_email=user.email,
             member_name=user.full_name,
             member_id=user.member_id,
             society=user.society
         )
-    except Exception as e:
-        # Log the error but don't fail the registration
-        print(f"Failed to send welcome email to {user.email}: {str(e)}")
-
-    token = security.create_access_token(user.id)
+    
     return schemas.TokenOut(access_token=token, user=schemas.UserOut.model_validate(user))
 
 

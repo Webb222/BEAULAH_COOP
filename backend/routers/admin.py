@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from decimal import Decimal
@@ -106,6 +106,7 @@ def approve_withdrawal_request(
     withdrawal_id: int,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user),
+    background_tasks: BackgroundTasks = None
 ):
     """Approve a withdrawal request, process the debit, and delete the request (admin only)"""
     # TODO: Add admin role check
@@ -179,19 +180,18 @@ def approve_withdrawal_request(
         
         db.commit()  # Atomically commits balance update, ledger entry, and notification
         
-        # Send email notification (non-blocking)
-        try:
+        # Send email notification in background AFTER response
+        if background_tasks:
             user = db.query(models.User).filter(models.User.id == user_id).first()
             if user:
-                send_withdrawal_status_email(
+                background_tasks.add_task(
+                    send_withdrawal_status_email,
                     member_email=user.email,
                     member_name=user.full_name,
                     amount=float(amount),
                     account_type=module.value.capitalize(),
                     status="Approved"
                 )
-        except Exception as e:
-            print(f"Failed to send withdrawal approval email: {str(e)}")
         
         return {"message": "Withdrawal approved and processed"}
     except HTTPException:
@@ -209,6 +209,7 @@ def reject_withdrawal_request(
     reason: str = "Your withdrawal request has been reviewed and cannot be processed at this time.",
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user),
+    background_tasks: BackgroundTasks = None
 ):
     """Reject a withdrawal request, send notification, and delete the request (admin only)"""
     # TODO: Add admin role check
@@ -250,11 +251,12 @@ def reject_withdrawal_request(
     
     db.commit()
     
-    # Send email notification (non-blocking)
-    try:
+    # Send email notification in background AFTER response
+    if background_tasks:
         user = db.query(models.User).filter(models.User.id == user_id).first()
         if user:
-            send_withdrawal_status_email(
+            background_tasks.add_task(
+                send_withdrawal_status_email,
                 member_email=user.email,
                 member_name=user.full_name,
                 amount=float(amount),
@@ -262,8 +264,6 @@ def reject_withdrawal_request(
                 status="Rejected",
                 reason=reason
             )
-    except Exception as e:
-        print(f"Failed to send withdrawal rejection email: {str(e)}")
     
     return {"message": "Withdrawal request rejected"}
 
