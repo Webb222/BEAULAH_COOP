@@ -180,14 +180,83 @@ async def get_pending_payments(
     db: Session = Depends(get_db)
 ):
     """
-    Get list of potential pending payments for this user.
+    Get list of successful Paystack payments that haven't been logged yet.
     
-    This queries localStorage on frontend to find payment references
-    that were initiated but may not have been confirmed.
+    Queries Paystack API for user's recent transactions and checks which ones
+    are missing from our database.
     """
-    # This endpoint is a placeholder - the actual pending payment tracking
-    # will be done on the frontend using localStorage
+    headers = {
+        "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        # Query Paystack for transactions (last 100)
+        response = requests.get(
+            "https://api.paystack.co/transaction",
+            headers=headers,
+            params={
+                "perPage": 100,
+                "customer": current_user.email  # Filter by user's email
+            },
+            timeout=10
+        )
+        response.raise_for_status()
+        result = response.json()
+    except requests.exceptions.RequestException as e:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Failed to fetch transactions from Paystack: {str(e)}"
+        )
+    
+    if not result.get("status"):
+        raise HTTPException(
+            status_code=400,
+            detail=result.get("message", "Failed to fetch transactions")
+        )
+    
+    paystack_transactions = result.get("data", [])
+    pending_payments = []
+    
+    # Check each successful transaction to see if it's logged
+    for txn in paystack_transactions:
+        if txn.get("status") != "success":
+            continue  # Skip failed/pending transactions
+        
+        reference = txn.get("reference", "")
+        
+        # Check if already in database
+        existing_tx = db.query(models.Transaction).filter(
+            models.Transaction.description.like(f"%{reference}%")
+        ).first()
+        
+        if not existing_tx:
+            # This payment is not logged yet!
+            amount_kobo = txn.get("amount", 0)
+            amount_naira = float(amount_kobo) / 100
+            
+            # Determine module from reference
+            module = "unknown"
+            if reference.startswith("DEPOSIT_"):
+                module = "deposits"
+            elif reference.startswith("SAVINGS_"):
+                module = "savings"
+            elif reference.startswith("SHARES_"):
+                module = "shares"
+            elif reference.startswith("LOAN_REPAY_"):
+                module = "loans"
+            
+            pending_payments.append({
+                "reference": reference,
+                "amount": amount_naira,
+                "module": module,
+                "paid_at": txn.get("paid_at"),
+                "channel": txn.get("channel")
+            })
+    
     return {
-        "message": "Check your browser's payment history",
-        "help": "If you made a payment but it wasn't recorded, use the 'Verify Payment' button with your payment reference"
+        "status": "success",
+        "count": len(pending_payments),
+        "pending_payments": pending_payments,
+        "message": f"Found {len(pending_payments)} unlogged payment(s)" if pending_payments else "All payments are up to date!"
     }

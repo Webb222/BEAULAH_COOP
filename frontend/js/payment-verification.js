@@ -70,19 +70,9 @@ async function verifyPayment(reference) {
 
 /**
  * Revalidate the most recent pending payment (smart single-click verification)
- * This is the main user-facing function - checks only the latest payment
+ * Now fetches unlogged payments directly from Paystack API via backend
  */
 async function revalidateLastPayment() {
-    const pendingPayments = getPendingPayments();
-    
-    if (pendingPayments.length === 0) {
-        alert('✅ No pending payments found. All payments are up to date!');
-        return;
-    }
-
-    // Get the most recent payment (last in array)
-    const latestPayment = pendingPayments[pendingPayments.length - 1];
-    
     // Show loading indicator
     const loadingDiv = document.createElement('div');
     loadingDiv.id = 'revalidateLoading';
@@ -101,9 +91,9 @@ async function revalidateLastPayment() {
     `;
     loadingDiv.innerHTML = `
         <div class="spinner" style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #FFC107; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;"></div>
-        <p style="margin: 0; font-weight: 600;">Verifying payment...</p>
+        <p style="margin: 0; font-weight: 600;">Checking for unlogged payments...</p>
         <p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: #666;">
-            ${latestPayment.module.toUpperCase()}: ₦${Number(latestPayment.amount).toLocaleString('en-NG', {minimumFractionDigits: 2})}
+            Querying Paystack for your transactions
         </p>
     `;
     
@@ -119,32 +109,76 @@ async function revalidateLastPayment() {
     document.body.appendChild(loadingDiv);
 
     try {
-        const result = await verifyPayment(latestPayment.reference);
+        // Fetch unlogged payments from backend
+        const response = await fetch(`${API_BASE_URL}/payments/pending`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${getAuthToken()}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || 'Failed to fetch pending payments');
+        }
+
+        const pendingPayments = result.pending_payments || [];
+
+        if (pendingPayments.length === 0) {
+            loadingDiv.remove();
+            alert('✅ No unlogged payments found. All transactions are up to date!');
+            return;
+        }
+
+        // Update loading message
+        loadingDiv.innerHTML = `
+            <div class="spinner" style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #FFC107; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;"></div>
+            <p style="margin: 0; font-weight: 600;">Found ${pendingPayments.length} unlogged payment(s)!</p>
+            <p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: #666;">
+                Verifying now...
+            </p>
+        `;
+
+        // Verify all pending payments
+        let successCount = 0;
+        let failCount = 0;
+        const results = [];
+
+        for (const payment of pendingPayments) {
+            try {
+                const verifyResult = await verifyPayment(payment.reference);
+                
+                if (verifyResult.status === 'success') {
+                    successCount++;
+                    results.push(`✅ ${payment.module.toUpperCase()}: ₦${payment.amount.toLocaleString('en-NG', {minimumFractionDigits: 2})}`);
+                } else {
+                    failCount++;
+                    results.push(`⚠️ ${payment.module.toUpperCase()}: ${verifyResult.message}`);
+                }
+            } catch (error) {
+                failCount++;
+                results.push(`❌ ${payment.module.toUpperCase()}: ${error.message}`);
+            }
+        }
 
         // Remove loading
         loadingDiv.remove();
 
-        if (result.status === 'success') {
-            // Payment verified successfully
-            removePendingPayment(latestPayment.reference);
-            alert(`✅ ${result.message}\n\nYour balance will update now.`);
+        // Show results
+        if (successCount > 0) {
+            alert(`✅ Verified ${successCount} payment(s)!\n\n${results.join('\n')}\n\nYour balance will update now.`);
             setTimeout(() => {
                 window.location.reload();
             }, 500);
-            
-        } else if (result.status === 'already_processed') {
-            // Already recorded
-            removePendingPayment(latestPayment.reference);
-            alert(`ℹ️ This payment was already recorded.\n\nReference: ${latestPayment.reference}`);
-            
         } else {
-            // Payment not found or failed
-            alert(`⚠️ ${result.message || 'Payment not confirmed by Paystack yet.'}\n\nPlease wait a few minutes and try again.`);
+            alert(`⚠️ No payments could be verified.\n\n${results.join('\n')}`);
         }
         
     } catch (error) {
         loadingDiv.remove();
-        alert(`❌ Verification failed: ${error.message}\n\nPlease try again or contact support.`);
+        alert(`❌ Failed to check for unlogged payments: ${error.message}\n\nPlease try again or contact support.`);
     }
 }
 
