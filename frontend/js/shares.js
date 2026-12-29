@@ -4,6 +4,22 @@
 // API_BASE_URL and PAYSTACK_PUBLIC_KEY are loaded from config.js
 const MODULE = 'shares';
 
+// Fetch Paystack public key from backend on load
+async function loadPaystackKey() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/config/paystack-key`);
+        const data = await response.json();
+        if (data.public_key) {
+            // Update the global variable from config.js
+            window.PAYSTACK_PUBLIC_KEY = data.public_key;
+            PAYSTACK_PUBLIC_KEY = data.public_key;
+            console.log('✅ Paystack key loaded from backend');
+        }
+    } catch (error) {
+        console.error('Failed to load Paystack key:', error);
+    }
+}
+
 // ============================
 // Utility Functions
 // ============================
@@ -270,6 +286,9 @@ async function init() {
         redirectToLogin();
         return;
     }
+
+    // Load Paystack key from backend first
+    await loadPaystackKey();
 
     // Setup event listeners
     document.getElementById('creditBtn').addEventListener('click', () => openModal('creditModal'));

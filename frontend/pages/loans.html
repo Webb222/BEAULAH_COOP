@@ -329,7 +329,8 @@
                 font-size: 0.75rem !important;
             }
             
-            .btn-secondary span:last-child {
+            /* Hide Dashboard text on back button, but NOT on loan action buttons */
+            .top-bar .btn-secondary span:last-child {
                 display: none; /* Hide "Dashboard" text on mobile */
             }
             
@@ -455,11 +456,12 @@
                 justify-content: center !important;
             }
             
-            .btn-secondary span:last-child {
+            /* Hide Dashboard text on back button only */
+            .top-bar .btn-secondary span:last-child {
                 display: none;
             }
             
-            .btn-secondary span:first-child {
+            .top-bar .btn-secondary span:first-child {
                 font-size: 1rem !important;
             }
             
@@ -684,8 +686,8 @@
                     </div>
                 </div>
 
-                <!-- Revalidate Payment Button -->
-                <div style="margin-bottom: var(--space-6); display: block !important;">
+                <!-- Revalidate Payment Button (hidden by default, shown only when needed) -->
+                <div style="margin-bottom: var(--space-6); display: none;" id="revalidateSection">
                     <div style="max-width: 400px; margin: 0 auto;">
                         <button id="revalidateBtn" onclick="revalidateLastPayment()" style="
                             width: 100%;
@@ -697,7 +699,7 @@
                             font-weight: 600;
                             font-size: 0.875rem;
                             cursor: pointer;
-                            display: flex !important;
+                            display: flex;
                             align-items: center;
                             justify-content: center;
                             gap: var(--space-2);
