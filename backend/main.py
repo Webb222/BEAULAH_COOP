@@ -16,7 +16,7 @@ import security
 # Create all tables
 models.Base.metadata.create_all(bind=engine)
 
-from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks, notifications, payment_verification
+from routers import auth, transactions, dashboard, loans, withdrawals, admin, webhooks, notifications, payment_verification, dva, dva_webhook
 
 app = FastAPI(
     title="Coop Union API",
@@ -64,6 +64,8 @@ app.include_router(admin.router)
 app.include_router(webhooks.router)  # ✅ Paystack webhooks
 app.include_router(notifications.router)  # ✅ Notification system
 app.include_router(payment_verification.router)  # ✅ Payment verification/revalidation
+app.include_router(dva.router)  # ✅ DVA (Dedicated Virtual Account) management
+app.include_router(dva_webhook.router)  # ✅ DVA webhook handler
 
 # ── Serve frontend static files ───────────────────────────────────────────────
 # Updated for new folder structure (frontend/ directory)

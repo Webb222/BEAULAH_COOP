@@ -703,6 +703,73 @@
                         </div>
                     </div>
 
+                    <!-- Bank Transfer Account (DVA) Card -->
+                    <div class="info-card">
+                        <div class="info-card-header">
+                            <div class="info-card-icon" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+                                💳
+                            </div>
+                            <div class="info-card-title">
+                                <h3>Bank Transfer Account</h3>
+                                <p id="dvaSubtitle">For instant payments</p>
+                            </div>
+                        </div>
+                        
+                        <!-- DVA Account Details (shown when activated) -->
+                        <div id="dvaAccountDetails" style="display: none;">
+                            <div style="background: #f5f5f5; padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                                <div style="margin-bottom: 12px;">
+                                    <div style="font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">ACCOUNT NUMBER</div>
+                                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                                        <div id="dvaAccountNumber" style="font-size: 20px; font-weight: 700; font-family: monospace;">-</div>
+                                        <button onclick="copyToClipboard(document.getElementById('dvaAccountNumber').textContent, 'Account number')" style="background: #2196F3; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">Copy</button>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 12px;">
+                                    <div style="font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">BANK NAME</div>
+                                    <div id="dvaBankName" style="font-size: 16px; font-weight: 600;">-</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 11px; color: #666; margin-bottom: 4px; text-transform: uppercase; font-weight: 600;">ACCOUNT NAME</div>
+                                    <div id="dvaAccountName" style="font-size: 14px;">-</div>
+                                </div>
+                            </div>
+                            <div style="background: #e8f5e9; border: 1px solid #4CAF50; padding: 12px; border-radius: 8px; font-size: 13px; color: #2e7d32;">
+                                <div style="font-weight: 600; margin-bottom: 4px;">✅ Transfer to this account instantly</div>
+                                <div style="font-size: 12px;">Add reference (e.g., SHARES_123) in narration for automatic crediting</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Activate DVA Button (shown when not activated) -->
+                        <div id="dvaActivateSection" style="display: none;">
+                            <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                                <div style="font-weight: 600; margin-bottom: 8px; color: #856404;">💡 Get Your Bank Account</div>
+                                <div style="font-size: 13px; color: #856404; margin-bottom: 12px;">
+                                    Activate bank transfer to get your dedicated account number. Transfer directly from your bank app for lower fees and instant credit!
+                                </div>
+                                <ul style="font-size: 12px; color: #856404; margin: 0; padding-left: 20px;">
+                                    <li>Lower transaction fees (₦50 flat)</li>
+                                    <li>Instant automatic credit</li>
+                                    <li>No payment links needed</li>
+                                </ul>
+                            </div>
+                            <button onclick="activateDVA()" class="btn-submit" style="background: #4CAF50; width: 100%;">
+                                <span>🚀</span>
+                                <span id="activateBtnText">Activate Bank Transfer</span>
+                                <span id="activateBtnSpinner" style="display: none;">
+                                    <span class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></span>
+                                    <span style="margin-left: 8px;">Activating...</span>
+                                </span>
+                            </button>
+                        </div>
+                        
+                        <!-- Loading State -->
+                        <div id="dvaLoadingSection" style="text-align: center; padding: 24px;">
+                            <div class="spinner" style="width: 32px; height: 32px; border-width: 3px; margin: 0 auto;"></div>
+                            <div style="margin-top: 12px; font-size: 14px; color: #666;">Loading account info...</div>
+                        </div>
+                    </div>
+
                     <!-- Security Card -->
                     <div class="info-card">
                         <div class="info-card-header">

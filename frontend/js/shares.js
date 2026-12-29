@@ -79,11 +79,19 @@ function hideError(elementId) {
 }
 
 function openModal(modalId) {
-    document.getElementById(modalId).classList.add('active');
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('active');
+    } else {
+        console.error(`Modal not found: ${modalId}`);
+    }
 }
 
 function closeModal(modalId) {
-    document.getElementById(modalId).classList.remove('active');
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('active');
+    }
 }
 
 // Make closeModal available globally
@@ -252,7 +260,7 @@ function handleCreditSubmit(event) {
 
     showLoading();
     
-    // Initialize Paystack
+    // Initialize Paystack (DVA feature disabled for now)
     initializePaystack(amount, userData.email, async (reference) => {
         try {
             // After successful payment, record the deposit
@@ -268,7 +276,6 @@ function handleCreditSubmit(event) {
             closeModal('creditModal');
             document.getElementById('creditForm').reset();
             document.getElementById('customDescriptionGroup').style.display = 'none';
-            // Success - UI already updated, no alert needed
             
         } catch (error) {
             showError('creditError', error.message);
@@ -277,6 +284,203 @@ function handleCreditSubmit(event) {
         }
     });
 }
+
+/* ============================
+   DVA PAYMENT FEATURE - DISABLED
+   Waiting for Paystack DVA approval
+   ============================
+
+// Store payment details for later use
+window.pendingPayment = {
+    amount,
+    description,
+    email: userData.email
+};
+
+// Close credit modal and show payment method selection
+closeModal('creditModal');
+openModal('paymentMethodModal');
+
+// Handle DVA (Bank Transfer) payment option
+async function handleDVAPayment() {
+    const { amount, description } = window.pendingPayment;
+    
+    closeModal('paymentMethodModal');
+    showLoading();
+    
+    try {
+        // Generate reference
+        const reference = `SHARES_${Date.now()}${Math.floor(Math.random() * 1000)}`;
+        
+        // Initialize DVA payment
+        const response = await fetch(`${API_BASE_URL}/dva/init`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${getAuthToken()}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                module: MODULE,
+                amount: amount,
+                reference: reference
+            })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.detail || 'Failed to initialize payment');
+        }
+        
+        const data = await response.json();
+        
+        // Show DVA transfer instructions
+        displayDVAInstructions(data.payment, description);
+        
+    } catch (error) {
+        hideLoading();
+        alert(error.message);
+        openModal('creditModal'); // Go back to amount input
+    }
+}
+
+// Display DVA transfer instructions
+function displayDVAInstructions(payment, description) {
+    hideLoading();
+    
+    // Populate DVA modal
+    document.getElementById('dvaAccountNumber').textContent = payment.account.account_number;
+    document.getElementById('dvaBankName').textContent = payment.account.bank_name;
+    document.getElementById('dvaAccountName').textContent = payment.account.account_name;
+    document.getElementById('dvaAmount').textContent = formatCurrency(payment.amount);
+    document.getElementById('dvaReference').textContent = payment.reference;
+    
+    // Store for polling
+    window.currentPaymentReference = payment.reference;
+    window.currentPaymentDescription = description;
+    
+    // Setup copy buttons
+    document.getElementById('copyAccountBtn').onclick = () => {
+        navigator.clipboard.writeText(payment.account.account_number);
+        showTemporaryMessage('Account number copied!');
+    };
+    
+    document.getElementById('copyReferenceBtn').onclick = () => {
+        navigator.clipboard.writeText(payment.reference);
+        showTemporaryMessage('Reference copied!');
+    };
+    
+    openModal('dvaInstructionsModal');
+    
+    // Start polling for payment confirmation
+    startPaymentPolling(payment.reference, description);
+}
+
+// Poll backend to check if payment has been received
+let pollingInterval;
+function startPaymentPolling(reference, description) {
+    // Clear any existing polling
+    if (pollingInterval) {
+        clearInterval(pollingInterval);
+    }
+    
+    // Poll every 5 seconds
+    pollingInterval = setInterval(async () => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/dva/pending/${reference}`, {
+                headers: {
+                    'Authorization': `Bearer ${getAuthToken()}`
+                }
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                
+                if (data.payment.status === 'completed') {
+                    // Payment received!
+                    clearInterval(pollingInterval);
+                    closeModal('dvaInstructionsModal');
+                    
+                    // Refresh balance and transactions
+                    const balance = await fetchBalance();
+                    const transactions = await fetchTransactions();
+                    
+                    if (balance) updateBalance(balance);
+                    if (transactions) updateTransactionTable(transactions);
+                    
+                    document.getElementById('creditForm').reset();
+                    document.getElementById('customDescriptionGroup').style.display = 'none';
+                    
+                    showTemporaryMessage(`✅ Payment received! ₦${payment.amount} credited.`, 5000);
+                }
+            }
+        } catch (error) {
+            console.error('Polling error:', error);
+        }
+    }, 5000);
+}
+
+// Handle Paystack (Card/Other) payment option
+function handlePaystackPayment() {
+    const { amount, description, email } = window.pendingPayment;
+    
+    closeModal('paymentMethodModal');
+    showLoading();
+    
+    // Initialize Paystack
+    initializePaystack(amount, email, async (reference) => {
+        try {
+            // After successful payment, record the deposit
+            await makeDeposit(amount, description + ` (Ref: ${reference})`);
+            
+            // Refresh data
+            const balance = await fetchBalance();
+            const transactions = await fetchTransactions();
+            
+            if (balance) updateBalance(balance);
+            if (transactions) updateTransactionTable(transactions);
+            
+            document.getElementById('creditForm').reset();
+            document.getElementById('customDescriptionGroup').style.display = 'none';
+            
+        } catch (error) {
+            showError('creditError', error.message);
+        } finally {
+            hideLoading();
+        }
+    });
+}
+
+// Show temporary message
+function showTemporaryMessage(message, duration = 3000) {
+    const msgDiv = document.createElement('div');
+    msgDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4CAF50;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        font-size: 14px;
+    `;
+    msgDiv.textContent = message;
+    document.body.appendChild(msgDiv);
+    
+    setTimeout(() => {
+        msgDiv.style.opacity = '0';
+        msgDiv.style.transition = 'opacity 0.3s';
+        setTimeout(() => msgDiv.remove(), 300);
+    }, duration);
+}
+
+// Make these functions globally available
+window.handleDVAPayment = handleDVAPayment;
+window.handlePaystackPayment = handlePaystackPayment;
+
+   END OF DVA CODE - DISABLED
+   ============================ */
 
 // ============================
 // Initialization

@@ -54,11 +54,19 @@ class User(Base):
     society    = Column(String,  nullable=True)  # Society/Group name
     phone_number = Column(String, nullable=True)  # User phone number
     created_at = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
+    
+    # DVA (Dedicated Virtual Account) fields
+    dva_account_number = Column(String, nullable=True)  # Virtual account number
+    dva_bank_name = Column(String, nullable=True)  # Bank name (e.g., "Wema Bank")
+    dva_account_name = Column(String, nullable=True)  # Account name shown to user
+    dva_customer_id = Column(String, nullable=True)  # Paystack customer ID
+    dva_created_at = Column(TIMESTAMP(timezone=True), nullable=True)
 
     accounts     = relationship("Account",     back_populates="user", cascade="all, delete-orphan")
     transactions = relationship("Transaction", back_populates="user", cascade="all, delete-orphan")
     loans        = relationship("Loan",        back_populates="user", cascade="all, delete-orphan")
     notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
+    pending_payments = relationship("PendingPayment", back_populates="user", cascade="all, delete-orphan")
 
 
 class Account(Base):
@@ -174,4 +182,28 @@ class Notification(Base):
     created_at = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="notifications")
+
+
+class PaymentStatus(str, enum.Enum):
+    pending = "pending"
+    completed = "completed"
+    failed = "failed"
+    expired = "expired"
+
+
+class PendingPayment(Base):
+    """Track pending DVA payments before they're confirmed by Paystack webhook."""
+    __tablename__ = "pending_payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    reference = Column(String, unique=True, index=True, nullable=False)  # e.g., SHARES_164496480
+    module = Column(Enum(ModuleType), nullable=False)
+    amount = Column(Numeric(10, 2), nullable=False)
+    status = Column(Enum(PaymentStatus), default=PaymentStatus.pending)
+    payment_method = Column(String, default="dva")  # 'dva' or 'paystack'
+    created_at = Column(TIMESTAMP(timezone=True), default=lambda: datetime.now(timezone.utc))
+    completed_at = Column(TIMESTAMP(timezone=True), nullable=True)
+    
+    user = relationship("User", back_populates="pending_payments")
 

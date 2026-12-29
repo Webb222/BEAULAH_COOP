@@ -89,6 +89,33 @@ async function changePassword(data) {
     return await response.json();
 }
 
+async function fetchDVAAccount() {
+    const response = await fetch(`${API_BASE_URL}/auth/profile/dva`, {
+        headers: {
+            'Authorization': `Bearer ${getAuthToken()}`
+        }
+    });
+
+    if (!response.ok) throw new Error('Failed to fetch DVA account');
+    return await response.json();
+}
+
+async function activateDVAAccount() {
+    const response = await fetch(`${API_BASE_URL}/auth/profile/dva/activate`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${getAuthToken()}`
+        }
+    });
+
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to activate DVA');
+    }
+
+    return await response.json();
+}
+
 // ============================
 // UI Update Functions
 // ============================
@@ -125,9 +152,94 @@ function displayUserProfile(user) {
     localStorage.setItem('user_data', JSON.stringify(user));
 }
 
+function displayDVAAccount(dvaData) {
+    const loadingSection = document.getElementById('dvaLoadingSection');
+    const activateSection = document.getElementById('dvaActivateSection');
+    const detailsSection = document.getElementById('dvaAccountDetails');
+    
+    // Hide loading
+    if (loadingSection) loadingSection.style.display = 'none';
+    
+    if (dvaData.status === 'active' && dvaData.account) {
+        // Show account details
+        document.getElementById('dvaAccountNumber').textContent = dvaData.account.account_number;
+        document.getElementById('dvaBankName').textContent = dvaData.account.bank_name;
+        document.getElementById('dvaAccountName').textContent = dvaData.account.account_name;
+        document.getElementById('dvaSubtitle').textContent = 'Active • Ready to receive transfers';
+        
+        if (activateSection) activateSection.style.display = 'none';
+        if (detailsSection) detailsSection.style.display = 'block';
+    } else {
+        // Show activate button
+        if (detailsSection) detailsSection.style.display = 'none';
+        if (activateSection) activateSection.style.display = 'block';
+        document.getElementById('dvaSubtitle').textContent = 'Not activated yet';
+    }
+}
+
+function copyToClipboard(text, label = 'Text') {
+    navigator.clipboard.writeText(text).then(() => {
+        showTemporaryMessage(`${label} copied!`);
+    }).catch(() => {
+        alert(`${label}: ${text}`);
+    });
+}
+
+function showTemporaryMessage(message, duration = 3000) {
+    const msgDiv = document.createElement('div');
+    msgDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4CAF50;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        font-size: 14px;
+    `;
+    msgDiv.textContent = message;
+    document.body.appendChild(msgDiv);
+    
+    setTimeout(() => {
+        msgDiv.style.opacity = '0';
+        msgDiv.style.transition = 'opacity 0.3s';
+        setTimeout(() => msgDiv.remove(), 300);
+    }, duration);
+}
+
+// Make globally available
+window.copyToClipboard = copyToClipboard;
+
 // ============================
 // Event Handlers
 // ============================
+async function activateDVA() {
+    const btnText = document.getElementById('activateBtnText');
+    const btnSpinner = document.getElementById('activateBtnSpinner');
+    
+    btnText.style.display = 'none';
+    btnSpinner.style.display = 'inline-flex';
+    
+    try {
+        const result = await activateDVAAccount();
+        
+        if (result.status === 'activated' || result.status === 'already_active') {
+            displayDVAAccount(result);
+            showTemporaryMessage('✅ Bank transfer activated!', 5000);
+        }
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        btnText.style.display = 'inline';
+        btnSpinner.style.display = 'none';
+    }
+}
+
+// Make globally available
+window.activateDVA = activateDVA;
+
 function handleChangePassword(event) {
     event.preventDefault();
     hideError('passwordError');
@@ -207,6 +319,19 @@ async function init() {
         const user = await fetchUserProfile();
         if (user) {
             displayUserProfile(user);
+        }
+        
+        // Load DVA account info
+        try {
+            const dvaData = await fetchDVAAccount();
+            displayDVAAccount(dvaData);
+        } catch (error) {
+            console.error('Error loading DVA:', error);
+            // Hide loading, show activate button as fallback
+            const loadingSection = document.getElementById('dvaLoadingSection');
+            const activateSection = document.getElementById('dvaActivateSection');
+            if (loadingSection) loadingSection.style.display = 'none';
+            if (activateSection) activateSection.style.display = 'block';
         }
     } catch (error) {
         console.error('Error loading profile:', error);

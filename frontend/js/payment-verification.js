@@ -82,17 +82,19 @@ async function revalidateLastPayment() {
         left: 50%;
         transform: translate(-50%, -50%);
         background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        padding: 2rem 1.5rem;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
         z-index: 10000;
         text-align: center;
         min-width: 300px;
+        max-width: 85vw;
+        width: auto;
     `;
     loadingDiv.innerHTML = `
-        <div class="spinner" style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #FFC107; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem;"></div>
-        <p style="margin: 0; font-weight: 600;">Checking for unlogged payments...</p>
-        <p style="margin: 0.5rem 0 0; font-size: 0.875rem; color: #666;">
+        <div class="spinner" style="width: 48px; height: 48px; border: 4px solid #f3f3f3; border-top: 4px solid #FFC107; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1.5rem;"></div>
+        <p style="margin: 0; font-weight: 700; font-size: 1.125rem; color: #000000 !important; line-height: 1.5;">Checking for unlogged payments...</p>
+        <p style="margin: 0.75rem 0 0; font-size: 0.9375rem; color: #333333 !important; line-height: 1.6; font-weight: 500;">
             Querying Paystack for your transactions
         </p>
     `;
