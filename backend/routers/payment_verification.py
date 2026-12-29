@@ -146,29 +146,47 @@ async def verify_payment(
     old_balance = account.balance
     account.balance = (account.balance + amount_naira).quantize(Decimal('0.01'))
     
-    # Create transaction record
+    # Parse Paystack's paid_at timestamp
+    paid_at_str = data.get("paid_at")
+    paid_at = None
+    if paid_at_str:
+        try:
+            # Paystack returns ISO format: "2026-12-29T13:11:23.000Z"
+            paid_at = datetime.fromisoformat(paid_at_str.replace('Z', '+00:00'))
+        except (ValueError, AttributeError):
+            # If parsing fails, use current time as fallback
+            paid_at = datetime.now(timezone.utc)
+    else:
+        paid_at = datetime.now(timezone.utc)
+    
+    # Create transaction record with actual payment time
     transaction = models.Transaction(
         user_id=current_user.id,
         module=module,
         tx_type=models.TxType.credit,
         amount=amount_naira,
-        description=f"Payment verified - {module.value.capitalize()} (Ref: {reference})",
-        balance_after=account.balance
+        description=f"Monthly {module.value} payment (Ref: {reference})",
+        balance_after=account.balance,
+        created_at=paid_at  # Use Paystack's payment time, not validation time
     )
     db.add(transaction)
     
     db.commit()
     db.refresh(transaction)
     
+    # Format payment time for user message
+    paid_at_formatted = paid_at.strftime("%d %b %Y, %H:%M")
+    
     return {
         "status": "success",
-        "message": f"Payment verified! ₦{amount_naira:,.2f} credited to your {module.value} account",
+        "message": f"Payment verified! ₦{amount_naira:,.2f} credited to your {module.value} account (Paid: {paid_at_formatted})",
         "transaction": {
             "id": transaction.id,
             "amount": float(amount_naira),
             "module": module.value,
             "old_balance": float(old_balance),
             "new_balance": float(account.balance),
+            "paid_at": paid_at.isoformat(),
             "created_at": transaction.created_at.isoformat()
         }
     }
@@ -184,6 +202,9 @@ async def get_pending_payments(
     
     Queries Paystack API for user's recent transactions and checks which ones
     are missing from our database.
+    
+    Note: Paystack's 'customer' filter parameter doesn't work reliably,
+    so we fetch ALL recent transactions and filter by email in Python.
     """
     headers = {
         "Authorization": f"Bearer {PAYSTACK_SECRET_KEY}",
@@ -191,13 +212,13 @@ async def get_pending_payments(
     }
     
     try:
-        # Query Paystack for transactions (last 100)
+        # Query Paystack for ALL recent transactions (last 100)
+        # We filter by email in Python because Paystack's customer param is unreliable
         response = requests.get(
             "https://api.paystack.co/transaction",
             headers=headers,
             params={
-                "perPage": 100,
-                "customer": current_user.email  # Filter by user's email
+                "perPage": 100
             },
             timeout=10
         )
@@ -217,11 +238,20 @@ async def get_pending_payments(
     
     paystack_transactions = result.get("data", [])
     pending_payments = []
+    user_email_lower = current_user.email.lower()
     
-    # Check each successful transaction to see if it's logged
+    # Filter transactions for this user and check if logged
     for txn in paystack_transactions:
+        # Only check successful transactions
         if txn.get("status") != "success":
-            continue  # Skip failed/pending transactions
+            continue
+        
+        # Filter by user's email
+        customer = txn.get("customer", {})
+        txn_email = customer.get("email", "").lower()
+        
+        if txn_email != user_email_lower:
+            continue  # Skip transactions from other users
         
         reference = txn.get("reference", "")
         
