@@ -5,6 +5,8 @@
   "server": {
     "cleartext": true,
     "allowNavigation": [
+      "https://beulahcooperative.com",
+      "https://www.beulahcooperative.com",
       "https://web-production-963eceac.up.railway.app",
       "https://*.railway.app"
     ],

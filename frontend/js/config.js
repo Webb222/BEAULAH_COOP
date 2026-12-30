@@ -6,7 +6,7 @@ const isCapacitor = window.Capacitor !== undefined ||
 
 // IMPORTANT: Declare as var (not const) so it's globally accessible from other scripts
 var API_BASE_URL = isCapacitor
-    ? 'https://web-production-963eceac.up.railway.app/api'  // Android app (Capacitor) - use Railway
+    ? 'https://beulahcooperative.com/api'  // Android app (Capacitor) - use custom domain
     : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://127.0.0.1:5000/api'  // Web localhost dev
     : window.location.hostname.includes('railway.app')
