@@ -1060,7 +1060,7 @@
                 <div class="hero-buttons">
                     <a href="pages/register.html" class="btn btn-white btn-hero">Start Your Journey</a>
                     <a href="pages/login.html" class="btn btn-outline-white btn-hero">Member Login</a>
-                    <a href="https://github.com/Webb222/BEAULAH_COOP/releases/download/v1.5/beulah-coop-v1.5-debug.apk" class="btn btn-download btn-hero" download>
+                    <a href="https://github.com/Webb222/BEAULAH_COOP/releases/download/v1.5/beulah-coop-v1.5-debug.apk" class="btn btn-download btn-hero" download onclick="handleDownloadClick(this, event)">
                         📱 Download Android App v1.5
                     </a>
                 </div>
@@ -1258,6 +1258,41 @@
                 }
             });
         });
+    </script>
+
+    <script>
+        // Prevent double-clicking on download button
+        function handleDownloadClick(button, event) {
+            // Check if button is already disabled
+            if (button.classList.contains('downloading')) {
+                event.preventDefault();
+                return false;
+            }
+
+            // Disable the button
+            button.classList.add('downloading');
+            button.style.opacity = '0.6';
+            button.style.cursor = 'not-allowed';
+            button.style.pointerEvents = 'none';
+
+            // Change button text
+            const originalText = button.innerHTML;
+            button.innerHTML = '⏳ Downloading...';
+
+            // Re-enable after 5 seconds (download should start by then)
+            setTimeout(() => {
+                button.classList.remove('downloading');
+                button.style.opacity = '1';
+                button.style.cursor = 'pointer';
+                button.style.pointerEvents = 'auto';
+                button.innerHTML = '✅ Download Started - Click to Download Again';
+                
+                // Reset to original text after 3 more seconds
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                }, 3000);
+            }, 5000);
+        }
     </script>
 </body>
 </html>
