@@ -40,27 +40,16 @@ def send_email(
         # Set API key for this request
         resend.api_key = api_key
         
-        # TEMPORARY: In testing mode, send all emails to verified address
-        # TODO: Verify domain at resend.com/domains to send to any email
-        actual_recipient = to_email
-        testing_mode = os.getenv("ENVIRONMENT") == "production"  # Resend free tier restriction
+        # Resend will handle delivery based on domain verification
+        # No testing mode needed - Resend automatically handles this
         
-        if testing_mode:
-            # Send to verified email but add note in subject
-            to_email = "arielyehuda85@gmail.com"
-            subject = f"[FOR: {actual_recipient}] {subject}"
-            # Add note to email body
-            body_html = f"""
-            <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin-bottom: 20px;">
-                <strong>⚠️ Testing Mode:</strong> This email was intended for <strong>{actual_recipient}</strong>
-                <br><small>Verify a domain at resend.com/domains to send to real users</small>
-            </div>
-            {body_html}
-            """
+        # Get sender email (use RESEND_FROM_EMAIL if set, fallback to SENDER_EMAIL)
+        from_email = os.getenv("RESEND_FROM_EMAIL", sender_email)
+        from_name = os.getenv("RESEND_FROM_NAME", "Beulah Cooperative")
         
         # Send email via Resend API
         params = {
-            "from": f"Beulah Cooperative <{sender_email}>",
+            "from": f"{from_name} <{from_email}>",
             "to": [to_email],
             "subject": subject,
             "html": body_html,
@@ -68,13 +57,11 @@ def send_email(
         
         # Add plain text version if provided
         if body_text:
-            if testing_mode:
-                body_text = f"[FOR: {actual_recipient}]\n\n{body_text}"
             params["text"] = body_text
         
         response = resend.Emails.send(params)
         
-        logger.info(f"Email sent successfully to {to_email} (intended for {actual_recipient}, ID: {response.get('id', 'unknown')})")
+        logger.info(f"Email sent successfully to {to_email} (ID: {response.get('id', 'unknown')})")
         return True
         
     except Exception as e:
