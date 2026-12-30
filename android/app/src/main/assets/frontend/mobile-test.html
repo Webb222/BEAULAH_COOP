@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobile Brand Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f0f0;
+        }
+        
+        .top-bar {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem;
+        }
+        
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        
+        .menu-toggle span {
+            width: 24px;
+            height: 2px;
+            background: #111827;
+            border-radius: 2px;
+        }
+        
+        .mobile-brand {
+            display: none !important;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 0.75rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+        
+        .mobile-brand-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+        
+        .mobile-brand-text {
+            font-size: 1.125rem;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        
+        .page-title-section h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .page-title-section p {
+            font-size: 0.8125rem;
+            color: #6b7280;
+        }
+        
+        .debug-info {
+            padding: 1rem;
+            margin: 1rem;
+            background: #fff;
+            border-radius: 8px;
+            border: 2px solid #2563eb;
+        }
+        
+        .debug-info h2 {
+            margin-bottom: 0.5rem;
+            color: #2563eb;
+        }
+        
+        .debug-info p {
+            margin: 0.25rem 0;
+            font-family: monospace;
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex !important;
+            }
+            
+            .mobile-brand {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+            
+            .page-title-section {
+                display: none !important;
+            }
+            
+            .top-bar-left {
+                flex: 1;
+                justify-content: flex-start;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .mobile-brand-text {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <button class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="mobile-brand">
+                <span class="mobile-brand-icon">💰</span>
+                <span class="mobile-brand-text">Coop Union</span>
+            </div>
+            <div class="page-title-section">
+                <h1>Dashboard</h1>
+                <p>Overview of your accounts</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="debug-info">
+        <h2>🔍 Debug Information</h2>
+        <p><strong>Screen Width:</strong> <span id="screenWidth"></span>px</p>
+        <p><strong>Mobile Brand Display:</strong> <span id="mobileBrandDisplay"></span></p>
+        <p><strong>Mobile Brand Visibility:</strong> <span id="mobileBrandVisibility"></span></p>
+        <p><strong>Page Title Display:</strong> <span id="pageTitleDisplay"></span></p>
+        <p><strong>Menu Toggle Display:</strong> <span id="menuToggleDisplay"></span></p>
+    </div>
+    
+    <div class="debug-info">
+        <h2>📱 Testing Instructions</h2>
+        <p>1. Resize your browser window to be narrow (< 768px wide)</p>
+        <p>2. Or use Chrome DevTools Device Toolbar (F12 → Toggle Device Toolbar)</p>
+        <p>3. Select "iPhone 11" or another mobile device</p>
+        <p>4. You should see "💰 Coop Union" appear next to the hamburger menu</p>
+        <p>5. The "Dashboard" title should disappear on mobile</p>
+    </div>
+    
+    <script>
+        function updateDebugInfo() {
+            const mobileBrand = document.querySelector('.mobile-brand');
+            const pageTitle = document.querySelector('.page-title-section');
+            const menuToggle = document.querySelector('.menu-toggle');
+            
+            document.getElementById('screenWidth').textContent = window.innerWidth;
+            document.getElementById('mobileBrandDisplay').textContent = 
+                window.getComputedStyle(mobileBrand).display;
+            document.getElementById('mobileBrandVisibility').textContent = 
+                window.getComputedStyle(mobileBrand).visibility;
+            document.getElementById('pageTitleDisplay').textContent = 
+                window.getComputedStyle(pageTitle).display;
+            document.getElementById('menuToggleDisplay').textContent = 
+                window.getComputedStyle(menuToggle).display;
+        }
+        
+        updateDebugInfo();
+        window.addEventListener('resize', updateDebugInfo);
+    </script>
+</body>
+</html>

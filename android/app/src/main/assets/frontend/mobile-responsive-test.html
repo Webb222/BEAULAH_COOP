@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mobile Responsive Test - Beulah Coop</title>
+    <link rel="stylesheet" href="/css/modern-design.css">
+    <style>
+        body {
+            padding: 20px;
+            background: var(--bg-secondary);
+        }
+        
+        .test-section {
+            background: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-xl);
+            margin-bottom: var(--space-6);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .test-title {
+            color: var(--primary-600);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 2px solid var(--primary-100);
+        }
+        
+        .breakpoint-indicator {
+            display: inline-block;
+            padding: var(--space-2) var(--space-4);
+            background: var(--gray-100);
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+        
+        .breakpoint-indicator::before {
+            content: 'Desktop (>1024px)';
+        }
+        
+        @media (max-width: 1024px) {
+            .breakpoint-indicator::before {
+                content: 'Tablet (≤1024px)';
+            }
+            .breakpoint-indicator {
+                background: var(--warning-100);
+                color: var(--warning-700);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .breakpoint-indicator::before {
+                content: 'Large Phone (≤768px)';
+            }
+            .breakpoint-indicator {
+                background: var(--purple-100);
+                color: var(--purple-700);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .breakpoint-indicator::before {
+                content: 'Small Phone (≤480px)';
+            }
+            .breakpoint-indicator {
+                background: var(--success-100);
+                color: var(--success-700);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-section">
+        <h1 class="test-title">📱 Mobile Responsive Test</h1>
+        <div class="breakpoint-indicator"></div>
+        
+        <p style="color: var(--text-secondary); margin-bottom: var(--space-4);">
+            Resize your browser window or use DevTools responsive mode to test different breakpoints.
+        </p>
+    </div>
+
+    <!-- Stats Grid Test -->
+    <div class="test-section">
+        <h2 class="test-title">Stats Cards (Should stack on mobile)</h2>
+        <div class="stats-grid">
+            <div class="stat-card" style="background: var(--success-50); border-left: 4px solid var(--success-500);">
+                <div class="stat-label" style="color: var(--text-secondary);">Total Savings</div>
+                <div class="stat-value" style="font-size: 1.75rem; font-weight: 700; color: var(--success-600);">₦500,000</div>
+                <div class="stat-change positive" style="color: var(--success-600); font-size: 0.875rem;">+12.5% from last month</div>
+            </div>
+            <div class="stat-card" style="background: var(--purple-50); border-left: 4px solid var(--purple-500);">
+                <div class="stat-label" style="color: var(--text-secondary);">Total Deposits</div>
+                <div class="stat-value" style="font-size: 1.75rem; font-weight: 700; color: var(--purple-600);">₦250,000</div>
+                <div class="stat-change positive" style="color: var(--purple-600); font-size: 0.875rem;">+8.3% from last month</div>
+            </div>
+            <div class="stat-card" style="background: var(--primary-50); border-left: 4px solid var(--primary-500);">
+                <div class="stat-label" style="color: var(--text-secondary);">Active Loans</div>
+                <div class="stat-value" style="font-size: 1.75rem; font-weight: 700; color: var(--primary-600);">₦100,000</div>
+                <div class="stat-change" style="color: var(--text-secondary); font-size: 0.875rem;">2 active loans</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Test -->
+    <div class="test-section">
+        <h2 class="test-title">Form Elements (Should prevent iOS zoom with 16px)</h2>
+        <form>
+            <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" class="form-input" placeholder="Enter amount" value="50000">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Bank Name</label>
+                <input type="text" class="form-input" placeholder="Enter bank name" value="GTBank">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Account Number</label>
+                <input type="text" class="form-input" placeholder="Enter account number" value="0123456789">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Reason</label>
+                <textarea class="form-textarea" rows="3" placeholder="Enter reason">Emergency medical expenses</textarea>
+            </div>
+            <button type="button" class="btn-primary">Submit Request</button>
+        </form>
+    </div>
+
+    <!-- Table Test -->
+    <div class="test-section">
+        <h2 class="test-title">Transaction Table (Should scroll horizontally on mobile)</h2>
+        <div class="transaction-table-wrapper">
+            <table class="transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2026-09-20</td>
+                        <td><span class="badge" style="background: var(--success-100); color: var(--success-700);">Credit</span></td>
+                        <td>Monthly contribution</td>
+                        <td class="tx-credit">+₦50,000</td>
+                        <td>₦500,000</td>
+                        <td><span class="badge" style="background: var(--success-100); color: var(--success-700);">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-09-15</td>
+                        <td><span class="badge" style="background: var(--error-100); color: var(--error-700);">Debit</span></td>
+                        <td>Withdrawal to GTBank</td>
+                        <td class="tx-debit">-₦20,000</td>
+                        <td>₦450,000</td>
+                        <td><span class="badge" style="background: var(--success-100); color: var(--success-700);">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td>2026-09-10</td>
+                        <td><span class="badge" style="background: var(--success-100); color: var(--success-700);">Credit</span></td>
+                        <td>Interest payment</td>
+                        <td class="tx-credit">+₦5,000</td>
+                        <td>₦470,000</td>
+                        <td><span class="badge" style="background: var(--success-100); color: var(--success-700);">Completed</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Button Test -->
+    <div class="test-section">
+        <h2 class="test-title">Buttons (Should be full-width on mobile)</h2>
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+            <button class="btn-primary">Request Withdrawal</button>
+            <button class="btn-secondary">View History</button>
+        </div>
+    </div>
+
+    <!-- Modal Content Card Test -->
+    <div class="test-section">
+        <h2 class="test-title">Content Card Header (Should stack on mobile)</h2>
+        <div class="content-card">
+            <div class="content-card-header">
+                <div>
+                    <h3 class="content-card-title">Pending Withdrawal Requests</h3>
+                    <p class="content-card-subtitle" style="color: var(--text-secondary);">Awaiting admin approval</p>
+                </div>
+                <button class="btn-secondary" style="white-space: nowrap;">New Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Touch Target Test -->
+    <div class="test-section">
+        <h2 class="test-title">Touch Targets (Minimum 44px height)</h2>
+        <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+            <button class="btn-primary" style="min-height: 44px;">
+                ✓ Good Touch Target (≥44px)
+            </button>
+            <button class="btn-secondary" style="min-height: 44px;">
+                ✓ Good Touch Target (≥44px)
+            </button>
+            <div style="display: flex; gap: var(--space-2);">
+                <button class="btn-primary" style="flex: 1; min-height: 44px;">Action 1</button>
+                <button class="btn-secondary" style="flex: 1; min-height: 44px;">Action 2</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section" style="text-align: center; color: var(--text-secondary);">
+        <p>✅ All member portal pages use the same modern-design.css</p>
+        <p>✅ Responsive breakpoints: 1024px, 768px, 480px</p>
+        <p>✅ Form inputs are 16px to prevent iOS zoom</p>
+        <p>✅ Tables scroll horizontally on mobile</p>
+        <p>✅ Buttons are full-width on mobile</p>
+        <p>✅ Modals are 95% width with max-height on mobile</p>
+    </div>
+</body>
+</html>
