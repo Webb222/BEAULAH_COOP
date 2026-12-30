@@ -4,6 +4,9 @@
 // API_BASE_URL and PAYSTACK_PUBLIC_KEY are loaded from config.js
 const MODULE = 'loans';
 
+// Paystack fee configuration (1.8% to cover their 1.5% + buffer)
+const PAYSTACK_FEE_PERCENTAGE = 0.018; // 1.8%
+
 // Fetch Paystack public key from backend on load
 async function loadPaystackKey() {
     try {
@@ -49,6 +52,65 @@ function formatCurrency(amount) {
         currency: 'NGN',
         minimumFractionDigits: 2
     }).format(amount);
+}
+
+// ============================
+// Paystack Fee Calculation
+// ============================
+function calculateTotalWithFee(baseAmount) {
+    const fee = baseAmount * PAYSTACK_FEE_PERCENTAGE;
+    const total = baseAmount + fee;
+    return {
+        baseAmount: baseAmount,
+        fee: fee,
+        total: total
+    };
+}
+
+function formatNumberWithCommas(value) {
+    const cleanValue = value.toString().replace(/[^\d.]/g, '');
+    const parts = cleanValue.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1];
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+}
+
+function handleRepaymentAmountInput(event) {
+    const input = event.target;
+    const cursorPosition = input.selectionStart;
+    const oldValue = input.value;
+    const oldLength = oldValue.length;
+    const rawValue = oldValue.replace(/,/g, '');
+    const formattedValue = formatNumberWithCommas(rawValue);
+    input.value = formattedValue;
+    const newLength = formattedValue.length;
+    const lengthDiff = newLength - oldLength;
+    input.setSelectionRange(cursorPosition + lengthDiff, cursorPosition + lengthDiff);
+    updateRepaymentAmountDisplay();
+}
+
+function updateRepaymentAmountDisplay() {
+    const amountInput = document.getElementById('debitAmount');
+    const feeDisplay = document.getElementById('repayFeeDisplay');
+    
+    if (!amountInput) return;
+    
+    const baseAmount = parseFloat(amountInput.value.replace(/,/g, '')) || 0;
+    
+    if (baseAmount > 0) {
+        const calculation = calculateTotalWithFee(baseAmount);
+        
+        if (feeDisplay) {
+            feeDisplay.innerHTML = `
+                <div style="color: #2563eb; font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">
+                    Total to Pay (incl. processing fee): ${formatCurrency(calculation.total)}
+                </div>
+            `;
+        }
+    } else {
+        if (feeDisplay) feeDisplay.innerHTML = '';
+    }
 }
 
 function formatDate(dateString) {
@@ -98,7 +160,7 @@ function initializePaystack(amount, email, onSuccess) {
         const handler = PaystackPop.setup({
             key: PAYSTACK_PUBLIC_KEY,
             email: email,
-            amount: amount * 100, // Convert to kobo
+            amount: Math.round(amount * 100), // Convert to kobo and ensure integer
             currency: 'NGN',
             ref: 'LOAN_REPAY_' + Math.floor((Math.random() * 1000000000) + 1),
             callback: function(response) {
@@ -478,11 +540,11 @@ function handleDebitSubmit(event) {
     }
 
     const amountInput = document.getElementById('debitAmount');
-    const amount = parseFloat(amountInput.value);
+    const baseAmount = parseFloat(amountInput.value.replace(/,/g, ''));
     const description = document.getElementById('debitDescription').value.trim() || 'Loan repayment';
     const outstanding = parseFloat(document.getElementById('modalOutstanding').textContent.replace(/[^0-9.]/g, ''));
 
-    console.log('Loan Repayment - Amount entered:', amount, 'Outstanding:', outstanding);
+    console.log('Loan Repayment - Amount entered:', baseAmount, 'Outstanding:', outstanding);
     console.log('Loan details:', {
         tenure: currentActiveLoan.tenure_months,
         disbursed: currentActiveLoan.disbursed_at,
@@ -492,12 +554,12 @@ function handleDebitSubmit(event) {
     });
 
     // Validation
-    if (!amount || isNaN(amount)) {
+    if (!baseAmount || isNaN(baseAmount) || baseAmount <= 0) {
         showError('debitError', 'Please enter a valid amount');
         return;
     }
     
-    if (amount < 100) {
+    if (baseAmount < 100) {
         showError('debitError', 'Minimum repayment amount is ₦100');
         return;
     }
@@ -511,7 +573,7 @@ function handleDebitSubmit(event) {
     console.log('Months elapsed:', monthsElapsed, 'Tenure:', currentActiveLoan.tenure_months, 'Is last month:', isLastMonth);
     
     // Last month rule: Must pay full outstanding (or more)
-    if (isLastMonth && amount < outstanding) {
+    if (isLastMonth && baseAmount < outstanding) {
         showError('debitError', `This is the final month of your loan. You must pay at least ${formatCurrency(outstanding)} to clear your outstanding balance.`);
         return;
     }
@@ -521,6 +583,17 @@ function handleDebitSubmit(event) {
 
     console.log('Validation passed. Initiating Paystack payment...');
 
+    // Calculate total with Paystack fee
+    const calculation = calculateTotalWithFee(baseAmount);
+    const totalAmount = calculation.total;
+    
+    console.log('Payment calculation:', {
+        baseAmount: baseAmount,
+        fee: calculation.fee,
+        totalAmount: totalAmount,
+        totalAmountKobo: Math.round(totalAmount * 100)
+    });
+
     // Get user email from localStorage
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
     
@@ -529,8 +602,8 @@ function handleDebitSubmit(event) {
         return;
     }
 
-    // Initialize Paystack for payment
-    initializePaystack(amount, userData.email, async (reference) => {
+    // Initialize Paystack with TOTAL amount (base + fee)
+    initializePaystack(totalAmount, userData.email, async (reference) => {
         console.log('Payment successful, reference:', reference);
         
         try {
@@ -544,7 +617,7 @@ function handleDebitSubmit(event) {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    amount: amount,
+                    amount: baseAmount,
                     note: `${description} (Ref: ${reference})`
                 })
             });
@@ -567,10 +640,11 @@ function handleDebitSubmit(event) {
             
             closeModal('debitModal');
             document.getElementById('debitForm').reset();
+            updateRepaymentAmountDisplay(); // Clear fee display
             currentActiveLoan = null; // Clear the stored loan
             
             // Check if loan is fully paid
-            const newOutstanding = outstanding - amount;
+            const newOutstanding = outstanding - baseAmount;
             if (newOutstanding <= 0) {
                 alert('🎉 Congratulations! Your loan has been fully repaid!');
             } else {
@@ -622,7 +696,10 @@ async function init() {
         btn.addEventListener('click', function() {
             const type = this.getAttribute('data-type');
             const amount = this.querySelector('div:last-child').textContent.replace(/[^0-9.]/g, '');
-            document.getElementById('debitAmount').value = amount;
+            const amountInput = document.getElementById('debitAmount');
+            amountInput.value = amount;
+            // Format with commas and update fee display
+            handleRepaymentAmountInput({ target: amountInput });
         });
     });
 

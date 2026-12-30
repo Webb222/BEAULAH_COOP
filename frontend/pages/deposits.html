@@ -872,7 +872,8 @@
                 <form id="creditForm">
                     <div class="form-group">
                         <label for="creditAmount">Amount (₦)</label>
-                        <input type="number" id="creditAmount" class="form-input" placeholder="Enter amount" min="100" step="100" required>
+                        <input type="text" id="creditAmount" class="form-input" placeholder="Enter amount" required oninput="handleAmountInput(event)">
+                        <div id="feeDisplay"></div>
                     </div>
                     <div class="form-group">
                         <label for="creditDescription">Description</label>

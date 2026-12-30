@@ -4,6 +4,9 @@
 // API_BASE_URL and PAYSTACK_PUBLIC_KEY are loaded from config.js
 const MODULE = 'savings';
 
+// Paystack fee configuration (1.8% to cover their 1.5% + buffer)
+const PAYSTACK_FEE_PERCENTAGE = 0.018; // 1.8%
+
 // Fetch Paystack public key from backend on load
 async function loadPaystackKey() {
     try {
@@ -49,6 +52,71 @@ function formatCurrency(amount) {
         currency: 'NGN',
         minimumFractionDigits: 2
     }).format(amount);
+}
+
+// ============================
+// Paystack Fee Calculation
+// ============================
+function calculateTotalWithFee(baseAmount) {
+    const fee = baseAmount * PAYSTACK_FEE_PERCENTAGE;
+    const total = baseAmount + fee;
+    return {
+        baseAmount: baseAmount,
+        fee: fee,
+        total: total
+    };
+}
+
+function formatNumberWithCommas(value) {
+    const cleanValue = value.toString().replace(/[^\d.]/g, '');
+    const parts = cleanValue.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1];
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+}
+
+function handleAmountInput(event) {
+    const input = event.target;
+    const cursorPosition = input.selectionStart;
+    const oldValue = input.value;
+    const oldLength = oldValue.length;
+    const rawValue = oldValue.replace(/,/g, '');
+    const formattedValue = formatNumberWithCommas(rawValue);
+    input.value = formattedValue;
+    const newLength = formattedValue.length;
+    const lengthDiff = newLength - oldLength;
+    input.setSelectionRange(cursorPosition + lengthDiff, cursorPosition + lengthDiff);
+    updateAmountDisplay();
+}
+
+function updateAmountDisplay() {
+    const amountInput = document.getElementById('creditAmount');
+    const feeDisplay = document.getElementById('feeDisplay');
+    const totalDisplay = document.getElementById('totalDisplay');
+    
+    if (!amountInput) return;
+    
+    const baseAmount = parseFloat(amountInput.value.replace(/,/g, '')) || 0;
+    
+    if (baseAmount > 0) {
+        const calculation = calculateTotalWithFee(baseAmount);
+        
+        if (feeDisplay) {
+            feeDisplay.innerHTML = `
+                <div style="color: #2563eb; font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">
+                    Total to Pay (incl. processing fee): ${formatCurrency(calculation.total)}
+                </div>
+            `;
+        }
+        
+        if (totalDisplay) {
+            totalDisplay.textContent = formatCurrency(calculation.total);
+        }
+    } else {
+        if (feeDisplay) feeDisplay.innerHTML = '';
+        if (totalDisplay) totalDisplay.textContent = '';
+    }
 }
 
 function formatDate(dateString) {
@@ -508,13 +576,17 @@ function handleCreditSubmit(event) {
     event.preventDefault();
     hideError('creditError');
 
-    const amount = parseFloat(document.getElementById('creditAmount').value);
+    const baseAmount = parseFloat(document.getElementById('creditAmount').value.replace(/,/g, ''));
     const description = document.getElementById('creditDescription').value.trim() || 'Savings deposit';
 
-    if (!amount || amount <= 0) {
+    if (!baseAmount || baseAmount <= 0) {
         showError('creditError', 'Please enter a valid amount');
         return;
     }
+
+    // Calculate total with Paystack fee
+    const calculation = calculateTotalWithFee(baseAmount);
+    const totalAmount = calculation.total;
 
     // Get user email from localStorage
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
@@ -524,14 +596,14 @@ function handleCreditSubmit(event) {
         return;
     }
 
-    // Initialize Paystack for payment
-    initializePaystack(amount, userData.email, async (reference) => {
+    // Initialize Paystack for payment with TOTAL amount (base + fee)
+    initializePaystack(totalAmount, userData.email, async (reference) => {
         console.log('Payment successful, reference:', reference);
         
         try {
             showLoading();
             
-            // After successful payment, record the savings credit
+            // Record the BASE amount (what user intended to save)
             const response = await fetch(`${API_BASE_URL}/${MODULE}/credit`, {
                 method: 'POST',
                 headers: {
@@ -539,7 +611,7 @@ function handleCreditSubmit(event) {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    amount: amount,
+                    amount: baseAmount,
                     description: `${description} (Ref: ${reference})`
                 })
             });
@@ -560,6 +632,7 @@ function handleCreditSubmit(event) {
             
             closeModal('creditModal');
             document.getElementById('creditForm').reset();
+            updateAmountDisplay(); // Clear fee display
             alert('Savings deposit successful!');
             
         } catch (error) {

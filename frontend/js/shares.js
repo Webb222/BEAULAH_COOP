@@ -4,6 +4,9 @@
 // API_BASE_URL and PAYSTACK_PUBLIC_KEY are loaded from config.js
 const MODULE = 'shares';
 
+// Paystack fee configuration (1.8% to cover their 1.5% + buffer)
+const PAYSTACK_FEE_PERCENTAGE = 0.018; // 1.8%
+
 // Fetch Paystack public key from backend on load
 async function loadPaystackKey() {
     try {
@@ -50,6 +53,89 @@ function formatCurrency(amount) {
         currency: 'NGN',
         minimumFractionDigits: 2
     }).format(amount);
+}
+
+// ============================
+// Paystack Fee Calculation
+// ============================
+function calculateTotalWithFee(baseAmount) {
+    const fee = baseAmount * PAYSTACK_FEE_PERCENTAGE;
+    const total = baseAmount + fee;
+    return {
+        baseAmount: baseAmount,
+        fee: fee,
+        total: total
+    };
+}
+
+function formatNumberWithCommas(value) {
+    // Remove all non-digit characters except decimal point
+    const cleanValue = value.toString().replace(/[^\d.]/g, '');
+    
+    // Split into integer and decimal parts
+    const parts = cleanValue.split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1];
+    
+    // Add commas to integer part
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    
+    // Return with decimal if exists
+    return decimalPart !== undefined ? `${formattedInteger}.${decimalPart}` : formattedInteger;
+}
+
+function handleAmountInput(event) {
+    const input = event.target;
+    const cursorPosition = input.selectionStart;
+    const oldValue = input.value;
+    const oldLength = oldValue.length;
+    
+    // Get raw number value (remove commas)
+    const rawValue = oldValue.replace(/,/g, '');
+    
+    // Format with commas
+    const formattedValue = formatNumberWithCommas(rawValue);
+    
+    // Update input value
+    input.value = formattedValue;
+    
+    // Adjust cursor position after formatting
+    const newLength = formattedValue.length;
+    const lengthDiff = newLength - oldLength;
+    input.setSelectionRange(cursorPosition + lengthDiff, cursorPosition + lengthDiff);
+    
+    // Update fee display
+    updateAmountDisplay();
+}
+
+function updateAmountDisplay() {
+    const amountInput = document.getElementById('creditAmount');
+    const feeDisplay = document.getElementById('feeDisplay');
+    const totalDisplay = document.getElementById('totalDisplay');
+    
+    if (!amountInput) return;
+    
+    // Get raw number (remove commas)
+    const baseAmount = parseFloat(amountInput.value.replace(/,/g, '')) || 0;
+    
+    if (baseAmount > 0) {
+        const calculation = calculateTotalWithFee(baseAmount);
+        
+        if (feeDisplay) {
+            feeDisplay.innerHTML = `
+                <div style="color: #2563eb; font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">
+                    Total to Pay (incl. processing fee): ${formatCurrency(calculation.total)}
+                </div>
+            `;
+        }
+        
+        if (totalDisplay) {
+            totalDisplay.textContent = formatCurrency(calculation.total);
+        }
+    } else {
+        if (feeDisplay) feeDisplay.innerHTML = '';
+        if (totalDisplay) totalDisplay.textContent = '';
+    }
 }
 
 function formatDate(dateString) {
@@ -243,13 +329,18 @@ function handleCreditSubmit(event) {
     event.preventDefault();
     hideError('creditError');
 
-    const amount = parseFloat(document.getElementById('creditAmount').value);
+    // Get raw number (remove commas)
+    const baseAmount = parseFloat(document.getElementById('creditAmount').value.replace(/,/g, ''));
     const description = document.getElementById('creditDescription').value.trim();
     
     if (!description) {
         showError('creditError', 'Please enter or select a purpose');
         return;
     }
+    
+    // Calculate total with Paystack fee
+    const calculation = calculateTotalWithFee(baseAmount);
+    const totalAmount = calculation.total;
     
     const userData = JSON.parse(localStorage.getItem('user_data') || '{}');
 
@@ -260,11 +351,11 @@ function handleCreditSubmit(event) {
 
     showLoading();
     
-    // Initialize Paystack (DVA feature disabled for now)
-    initializePaystack(amount, userData.email, async (reference) => {
+    // Initialize Paystack with TOTAL amount (base + fee)
+    initializePaystack(totalAmount, userData.email, async (reference) => {
         try {
-            // After successful payment, record the deposit
-            await makeDeposit(amount, description + ` (Ref: ${reference})`);
+            // Record the BASE amount (what user intended to pay)
+            await makeDeposit(baseAmount, description + ` (Ref: ${reference})`);
             
             // Refresh data
             const balance = await fetchBalance();
@@ -276,6 +367,7 @@ function handleCreditSubmit(event) {
             closeModal('creditModal');
             document.getElementById('creditForm').reset();
             document.getElementById('customDescriptionGroup').style.display = 'none';
+            updateAmountDisplay(); // Clear fee display
             
         } catch (error) {
             showError('creditError', error.message);
