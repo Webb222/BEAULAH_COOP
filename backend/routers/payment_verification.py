@@ -96,7 +96,12 @@ async def verify_payment(
     data = result.get("data", {})
     payment_status = data.get("status")
     amount_kobo = data.get("amount", 0)
-    amount_naira = Decimal(str(amount_kobo)) / Decimal('100')
+    amount_total_naira = Decimal(str(amount_kobo)) / Decimal('100')
+    
+    # Remove the 1.8% processing fee to get the base amount
+    # Total = Base × 1.018, so Base = Total / 1.018
+    amount_naira = (amount_total_naira / Decimal('1.018')).quantize(Decimal('0.01'))
+    
     customer_email = data.get("customer", {}).get("email", "")
     
     # Validate payment status
@@ -263,7 +268,11 @@ async def get_pending_payments(
         if not existing_tx:
             # This payment is not logged yet!
             amount_kobo = txn.get("amount", 0)
-            amount_naira = float(amount_kobo) / 100
+            amount_total_naira = float(amount_kobo) / 100
+            
+            # Remove the 1.8% processing fee to get the base amount
+            # Total = Base × 1.018, so Base = Total / 1.018
+            amount_naira = round(amount_total_naira / 1.018, 2)
             
             # Determine module from reference
             module = "unknown"
